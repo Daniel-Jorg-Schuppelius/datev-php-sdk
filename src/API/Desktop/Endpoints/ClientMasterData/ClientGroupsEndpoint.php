@@ -53,4 +53,14 @@ class ClientGroupsEndpoint extends EndpointAbstract implements SearchableEndpoin
             return ClientGroups::fromJson($response, self::$logger);
         }, 'Searching ClientGroups');
     }
+
+    /**
+     * Die Liste ersetzt die Gruppenzuordnung des Mandanten; neue Zuordnungen brauchen eine eigene GUID als id.
+     */
+    public function updateForClient(ID $clientId, ClientGroups $clientGroups): bool {
+        return $this->logDebugWithTimer(
+            fn () => parent::putContents($clientGroups->toArray(), [], "{$this->getServiceUrl()}/clients/{$clientId->toString()}/client-groups", 204) === 'success',
+            "Updating ClientGroups (Client: {$clientId->toString()})"
+        );
+    }
 }

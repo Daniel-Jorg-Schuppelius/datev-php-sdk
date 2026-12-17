@@ -13,11 +13,33 @@ declare(strict_types=1);
 namespace Datev\API\Desktop\Endpoints\Payroll;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
+use APIToolkit\Entities\ID;
 use Datev\Contracts\Abstracts\API\Desktop\Payroll\PayrollEndpointAbstract;
-use Datev\Entities\Payroll\Data\Personal\PersonalData;
+use Datev\Entities\Payroll\BatchResponse\BatchResponse;
+use Datev\Entities\Payroll\Data\Personal\{PersonalData, PersonalDatum};
+use InvalidArgumentException;
 
 class PersonalDataEndpoint extends PayrollEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpointSuffix = 'personal-data';
+
+    /**
+     * Persönliche Daten eines Mitarbeiters des gesetzten Mandanten.
+     */
+    public function get(?ID $employeeId = null): ?PersonalDatum {
+        if (is_null($employeeId)) {
+            $this->logErrorAndThrow(InvalidArgumentException::class, 'Employee ID is required');
+        }
+
+        return $this->logDebugWithTimer(function () use ($employeeId) {
+            $response = parent::getContents([], [], $this->employeeUrl($employeeId));
+
+            if (empty($response) || $response === '[]') {
+                return null;
+            }
+
+            return PersonalDatum::fromJson($response, self::$logger);
+        }, "Fetching PersonalData for Employee (ID: {$employeeId->toString()})");
+    }
 
     /**
      * @param array<string, mixed> $options
@@ -33,5 +55,15 @@ class PersonalDataEndpoint extends PayrollEndpointAbstract implements Searchable
 
             return PersonalData::fromJson($response, self::$logger);
         }, "Searching PersonalData");
+    }
+
+    public function update(ID $employeeId, PersonalDatum $personalDatum): bool {
+        return $this->logDebugWithTimer(function () use ($employeeId, $personalDatum) {
+            return parent::putContents($personalDatum->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+        }, "Updating PersonalData for Employee (ID: {$employeeId->toString()})");
+    }
+
+    public function updateBatch(PersonalData $personalData): ?BatchResponse {
+        return $this->logDebugWithTimer(fn () => $this->updateObjects($this->resourceUrl(), $personalData), 'Updating PersonalData');
     }
 }

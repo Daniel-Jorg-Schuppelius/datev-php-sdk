@@ -93,4 +93,14 @@ class ClientCategoriesEndpoint extends EndpointAbstract implements SearchableEnd
     protected function getEndpointUrl(): string {
         return str_replace('{client-id}', $this->clientID->toString(), parent::getEndpointUrl());
     }
+
+    /**
+     * Die Liste ersetzt alle Kategoriezuordnungen des Mandanten; vorher abrufen, sonst gehen fehlende verloren.
+     */
+    public function updateForClient(ID $clientId, ClientCategories $clientCategories): bool {
+        return $this->logDebugWithTimer(
+            fn () => parent::putContents($clientCategories->toArray(), [], "{$this->getServiceUrl()}/clients/{$clientId->toString()}/client-categories", 204) === 'success',
+            "Updating ClientCategories (Client: {$clientId->toString()})"
+        );
+    }
 }

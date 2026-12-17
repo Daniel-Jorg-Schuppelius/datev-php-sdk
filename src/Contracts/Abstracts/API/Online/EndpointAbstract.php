@@ -14,12 +14,14 @@ namespace Datev\Contracts\Abstracts\API\Online;
 
 use APIToolkit\API\Pagination\LinkHeaderPaginator;
 use APIToolkit\Contracts\Abstracts\API\EndpointAbstract as APIEndpointAbstract;
-use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
+use APIToolkit\Contracts\Interfaces\{NamedEntityInterface, NamedValueInterface};
 use APIToolkit\Entities\ID;
 use APIToolkit\Exceptions\ApiException;
+use Datev\Contracts\Traits\OpenApiQuery;
 use Generator;
 use InvalidArgumentException;
 use Psr\Http\Message\{ResponseInterface, StreamInterface};
+use Stringable;
 
 /**
  * Basisklasse für Endpoints der DATEV-Online-Dienste.
@@ -32,6 +34,8 @@ use Psr\Http\Message\{ResponseInterface, StreamInterface};
  * merge-patch+json sowie Binary-Downloads mit Accept-Negotiation.
  */
 abstract class EndpointAbstract extends APIEndpointAbstract {
+    use OpenApiQuery;
+
     /**
      * Default-Implementierung des EndpointInterface; Endpoints mit
      * Einzelressourcen-GET überschreiben diese Methode (Parameter-Widening
@@ -39,6 +43,17 @@ abstract class EndpointAbstract extends APIEndpointAbstract {
      */
     public function get(?ID $id = null): ?NamedEntityInterface {
         return null;
+    }
+
+    /**
+     * Normalisiert eine ID (NamedValue, Stringable oder string) auf ihren Stringwert.
+     */
+    protected static function idToString(NamedValueInterface|Stringable|string $id): string {
+        if ($id instanceof NamedValueInterface) {
+            return (string) $id->getValue();
+        }
+
+        return (string) $id;
     }
 
     /**
@@ -135,9 +150,12 @@ abstract class EndpointAbstract extends APIEndpointAbstract {
      * @param array<int, array<string, mixed>> $multipart Guzzle-Multipart-Elemente
      * @param int|array<int, int> $expectedStatusCodes
      * @param array<string, mixed> $headers
+     * @param array<string, mixed> $options Weitere Request-Optionen, z. B. retry_non_idempotent
      */
-    protected function postMultipartRequest(array $multipart, ?string $urlPath = null, int|array $expectedStatusCodes = [200, 201, 202], array $headers = []): ResponseInterface {
-        $options = ['multipart' => $multipart];
+    protected function postMultipartRequest(array $multipart, ?string $urlPath = null, int|array $expectedStatusCodes = [200, 201, 202], array $headers = [], array $options = []): ResponseInterface {
+        $options['multipart'] = $multipart;
+        // Ein Upload legt an; ein zweiter Versuch nach verlorener Antwort legte doppelt an.
+        $options['retry_non_idempotent'] ??= false;
         if (!empty($headers)) {
             $options['headers'] = $headers;
         }
@@ -171,6 +189,7 @@ abstract class EndpointAbstract extends APIEndpointAbstract {
         $options = [
             'body' => $body,
             'headers' => $headers + ['Content-Type' => $contentType],
+            'retry_non_idempotent' => false,
         ];
 
         return $this->requestResponse('POST', $urlPath, $options, $expectedStatusCodes);
@@ -197,14 +216,7 @@ abstract class EndpointAbstract extends APIEndpointAbstract {
      * @param array<string, mixed> $queryParams
      */
     protected function getBinary(?string $urlPath = null, string $accept = 'application/pdf', array $queryParams = []): ResponseInterface {
-        $urlPath ??= $this->getEndpointUrl();
-
-        $queryString = http_build_query($queryParams);
-        if ($queryString !== '') {
-            $urlPath .= "?{$queryString}";
-        }
-
-        return $this->requestResponse('GET', $urlPath, ['headers' => ['Accept' => $accept]], 200);
+        return $this->requestResponse('GET', self::withQuery($urlPath ?? $this->getEndpointUrl(), $queryParams), ['headers' => ['Accept' => $accept]], 200);
     }
 
     /**

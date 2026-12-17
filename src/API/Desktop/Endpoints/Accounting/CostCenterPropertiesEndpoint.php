@@ -14,11 +14,11 @@ namespace Datev\API\Desktop\Endpoints\Accounting;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
+use Datev\Contracts\Abstracts\API\Desktop\Accounting\AccountingEndpointAbstract;
 use Datev\Entities\Accounting\CostCenterProperties\{CostCenterProperties, CostCenterProperty};
 use InvalidArgumentException;
 
-class CostCenterPropertiesEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
+class CostCenterPropertiesEndpoint extends AccountingEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpointPrefix = 'accounting/v1';
     protected string $endpoint = 'clients';
 
@@ -91,5 +91,9 @@ class CostCenterPropertiesEndpoint extends EndpointAbstract implements Searchabl
 
             return CostCenterProperties::fromJson($response, self::$logger);
         }, 'Searching CostCenterProperties');
+    }
+
+    public function update(ID $id, CostCenterProperty $costCenterProperty): bool {
+        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$id->toString()}", $costCenterProperty, $id), "Updating CostCenterProperty (ID: {$id->toString()})");
     }
 }

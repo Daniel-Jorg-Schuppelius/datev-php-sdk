@@ -13,12 +13,15 @@ declare(strict_types=1);
 namespace Datev\Entities\ClientMasterData\Addresses;
 
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\CountryCodes\Code\CountryCode;
 use Datev\Entities\Common\Addresses\Address as CommonAddress;
 use Datev\Enums\AddressType;
 use Psr\Log\LoggerInterface;
 
 class Address extends CommonAddress {
+    use DateOnlyFormat;
+
     protected AddressType $type;
     protected ?CountryCode $country_code;
     protected ?string $post_office_box;

@@ -10,20 +10,23 @@ Ein PHP SDK für die **DATEV Desktop API** (DATEVconnect) und die **DATEV Online
 
 - **Flexible Authentifizierung**: Basic Auth, Bearer Token und OAuth2 über austauschbare Authentication-Klassen
 - **Domain-Driven Design**: Strikte Trennung zwischen API-Clients, Endpoints, Entities und Contracts
-- **Über 120 Desktop-Endpoints** für umfassende DATEVconnect-Integration:
-    - Buchhaltung (Accounting) - 34 Endpoints
-    - Mandantenstammdaten (Client Master Data) - 19 Endpoints
-    - Lohn & Gehalt (Payroll/HR) - 32 Endpoints
-    - Dokumentenmanagement (DMS) - 11 Endpoints
-    - Auftragsverwaltung (Order Management) - 21 Endpoints
-    - Rechtswesen (Law) - 15 Endpoints
-    - Öffentlicher Sektor (Public Sector) - 12 Endpoints
-    - Identity & Access Management (SCIM) - 5 Endpoints
-    - Diagnostics - 2 Endpoints
-- **14 DATEV Online-Dienste (Cloud)** mit 111 Operationen vollständig abgedeckt:
-    - accounting-clients, accounting:documents (Belegbilderservice), accounting:dxso-jobs, accounting:extf-files, Accounting Data Exchange (Buchungsdatenservice)
-    - hr:exchange, hr:exports, hr:files, hr:payrollreports, hr:eau, Datenservice Dokumente Personalwirtschaft
-    - cashregister:import (Kassenarchiv), Health-Endpunkte (master-data, my-tax)
+- **Jede Operation der DATEV-Spezifikationen**: 593 Operationen aus den 34 OpenAPI-Dokumenten des DATEV Developer Portals, lesend und schreibend. Ein Test hält die Vollständigkeit fest (siehe [Tests](#-tests)).
+- **Über 120 Desktop-Endpoints** (DATEVconnect) mit 371 Operationen:
+    - Buchhaltung (Accounting) - 34 Endpoints, 70 Operationen
+    - Mandantenstammdaten (Client Master Data) - 19 Endpoints, 43 Operationen
+    - Lohn & Gehalt (Payroll/HR) - 32 Endpoints, 125 Operationen
+    - Dokumentenmanagement (DMS) - 11 Endpoints, 29 Operationen
+    - Auftragsverwaltung (Order Management) - 21 Endpoints, 28 Operationen
+    - Rechtswesen (Law) - 15 Endpoints, 33 Operationen
+    - Öffentlicher Sektor (Public Sector) - 12 Endpoints, 26 Operationen
+    - Identity & Access Management (SCIM) - 5 Endpoints, 15 Operationen
+    - Diagnostics - 2 Endpoints, 2 Operationen
+- **25 DATEV Online-Dienste (Cloud)** mit 222 Operationen:
+    - accounting-clients, accounting:documents (Belegbilderservice), accounting:dxso-jobs, accounting:extf-files, accounting:file-import, Accounting Data Exchange (Buchungsdatenservice)
+    - hr:exchange, hr:exports, hr:files, hr:payrollreports, hr:eau (auch Sandbox), Datenservice Dokumente Personalwirtschaft
+    - master-data:master-clients, my-tax:income-tax-documents, property-tax-files:upload
+    - cashregister:import (Kassenarchiv), traffiqx:invoice, smarttransfer:inbound und :outbound (E-Rechnung über b4value.net)
+    - Health-Endpunkte (master-data, my-tax, hr:documents, hr:exchange, hr:files)
 - **Async-Job-Unterstützung** (202 + Location, State-Polling, mehrstufige Jobs) über einen konfigurierbaren `JobPoller`
 
 ## 📋 Voraussetzungen
@@ -104,6 +107,25 @@ $employees = $endpoint->search(['reference-date' => '2024-01-01']);
 $employee  = $endpoint->get($employeeId, expand: 'all', referenceDate: new DateTime('2024-01-01'));
 ```
 
+### Beispiel: Schreiben (Payroll)
+
+```php
+use Datev\API\Desktop\Endpoints\Payroll\MonthRecordsEndpoint;
+use Datev\Entities\Common\Clients\ClientID;
+
+$endpoint = new MonthRecordsEndpoint($client, clientID: new ClientID('<mandanten-guid>'));
+$endpoint->setReferenceDate(new DateTime('2024-06-01'));   // reference-date geht an jeden Lese- und Schreibweg
+
+$created = $endpoint->create($monthlyRecord);              // ?CreatedID
+$result  = $endpoint->updateBatch($monthlyRecords);        // ?BatchResponse, auch wenn Sätze scheitern
+
+if ($result?->getFailed()?->count()) {
+    // abgelehnte Sätze mit Grund
+}
+```
+
+Anlegende Aufrufe werden nie automatisch wiederholt, auch wenn der Client Wiederholungen für POST erlaubt. Sammeländerungen in Lohn und Buchhaltung antworten je Satz; das SDK gibt die Antwort zurück, statt bei einzelnen Fehlern zu werfen.
+
 ### Beispiel: Echo-Test (Verbindung prüfen)
 
 ```php
@@ -119,9 +141,14 @@ $response = $echoEndpoint->get();
 
 ## 🏗️ Projektstruktur
 
-```
+```text
 src/
 ├── API/
+│   ├── Online/
+│   │   ├── Client.php              # Online-Client je Dienst (OAuth2 oder ApiKey)
+│   │   ├── OnlineService.php       # 25 Dienste: Host, Basispfad, Header
+│   │   ├── Endpoints/              # ein Ordner je Dienst
+│   │   └── Support/                # JobPoller, JobLocation, Paging
 │   └── Desktop/
 │       ├── Client.php              # API Client (unterstützt alle Auth-Typen)
 │       └── Endpoints/
@@ -142,6 +169,8 @@ src/
 ```
 
 ## 🔌 API-Endpunkte
+
+Jede Operation der Desktop-Spezifikationen hat eine Methode, auch Anlegen, Ändern, Löschen und Sammeländerungen. Die Tabellen nennen die wichtigsten Endpoints.
 
 ### Accounting (`accounting/v1`)
 
@@ -269,7 +298,7 @@ Verbindungstests und Systemdiagnose.
 
 ## ☁️ DATEV Online-APIs (Cloud)
 
-Neben der lokalen Desktop API deckt das SDK alle 14 DATEV-Online-Dienste vollständig ab (`src/API/Online/`). Jeder Dienst hat einen eigenen Host (`https://<service>.api.datev.de/platform[-sandbox]/vN`); die Dienstfakten (Host, Basispfad, Header-Schreibweise) kapselt das Enum `Datev\API\Online\OnlineService`.
+Neben der lokalen Desktop API deckt das SDK alle 25 Online-Dienste des DATEV Developer Portals vollständig ab (`src/API/Online/`). Jeder Dienst hat einen eigenen Host (`https://<service>.api.datev.de/platform[-sandbox]/vN`); die Dienstfakten (Host, Basispfad, Header-Schreibweise) kapselt das Enum `Datev\API\Online\OnlineService`.
 
 ### Client und Authentifizierung
 
@@ -324,6 +353,22 @@ if ($job?->getResult() === ExtfJobResult::Failed) {
 }
 ```
 
+### Beispiel: E-Rechnungseingang (smarttransfer)
+
+```php
+use Datev\API\Online\Endpoints\SmartTransferInbound\{DocumentsEndpoint, InboxEndpoint};
+use Datev\Entities\Online\SmartTransfer\ODataQuery;
+
+$client = Client::forApiKey(OnlineService::SmartTransferInbound, $clientId, $clientSecret);
+$inbox = new InboxEndpoint($client, $traffiqxApiKey);      // X-API-Key, im Log geschwärzt
+
+$ids = $inbox->getWaitingDocumentIds();
+$file = (new DocumentsEndpoint($client, $traffiqxApiKey))->download($ids[0]);   // BinaryDocument (PDF) oder Dokumentdaten
+$inbox->commitDownload($ids);
+
+$documents = $inbox->search(new ODataQuery(filter: 'id gt 445566', orderBy: 'id desc', top: 50));
+```
+
 ### Online-Dienste im Überblick
 
 | Dienst (`OnlineService::…`)          | Endpoints                 | Besonderheiten                                       |
@@ -332,17 +377,24 @@ if ($job?->getResult() === ExtfJobResult::Failed) {
 | `AccountingDocuments`                | Belegbilderservice        | Multipart-Uploads, stapled Documents                 |
 | `AccountingDxsoJobs`                 | DXSO-Datentransfer        | create → addFile → finalize → Status/Protokoll       |
 | `AccountingExtfFiles`                | EXTF-Import               | octet-stream + `Filename`-Header, 202 + Location     |
-| `AccountingDataExchange`             | Buchungsdatenservice      | ndjson-Antworten, Header-Paging, Export-Jobs         |
+| `AccountingDataExchange`             | Buchungsdatenservice      | ndjson-Antworten, Header-Paging, Export-Jobs, offene Posten als Job |
+| `AccountingFileImport`               | Datei-Import Buchhaltung  | 303 + Location als `JobLocation`, Importprotokolle   |
 | `CashRegister`                       | Kassenarchiv              | Tenant-Adressierung, ApiKey-only                     |
 | `HrExchange`                         | Lohn-Datenaustausch       | Alle Writes 202-async, Lese-Jobs, RestHooks          |
-| `HrExports`                          | Lohn-Auswertungsdaten     | Zeitraumfilter, Arbeitnehmer-/Mandantenebene         |
+| `HrExports`                          | Lohn-Auswertungsdaten     | Zeitraumfilter, Monatslisten über `…List()`, Lohn-Buchungssätze |
 | `HrFiles`                            | Lohn-Importdateien        | Multipart ≤3 MB, Job-Status                          |
 | `HrPayrollReports`                   | Auswertungs-PDFs          | PDF/ZIP-Download via Accept-Negotiation              |
 | `HrEau`                              | eAU-Anfragen              | Verbundnummer + Personalnummer                       |
+| `HrEauSandbox`                       | eAU-Sandbox               | eigener Basispfad, nutzt die Endpoints von `HrEau`   |
 | `HrDocuments`                        | Personalakte-Dokumente    | Duale Adressierung (GUID/Verbundnummer)              |
-| `MasterClientsHealth`, `MyTaxHealth` | Healthchecks              | ApiKey-only                                          |
+| `MasterClients`                      | Mandantenstammdaten       | ETag (304 ergibt `null`), Cursor-Paging, `Total-Count` |
+| `MyTaxIncomeTaxDocuments`            | Belege Einkommensteuer    | `Accept-Language` Pflicht, Ordner und Steuerjahre    |
+| `PropertyTaxFiles`                   | Grundsteuer-Dateien       | Upload mit 202, Sandbox unter `/datev-sandbox`       |
+| `TraffiqxInvoice`                    | E-Rechnungen (traffiqx)   | `X-App-Display-Name` Pflicht, Ausgang als ZIP oder Status |
+| `SmartTransferInbound`, `SmartTransferOutbound` | E-Rechnungsein- und -ausgang | `X-API-Key`, OData-Abfragen, Multipart, Workflow (Eingang) |
+| `MasterClientsHealth`, `MyTaxHealth`, `HrDocumentsHealth`, `HrExchangeHealth`, `HrFilesHealth` | Healthchecks | ApiKey-only |
 
-Die Abdeckung lässt sich jederzeit prüfen: `php tools/OpenApiCoverageAnalyzer.php --type=Online`.
+Die Abdeckung je Dienst zeigt `php tools/OpenApiCoverageAnalyzer.php --type=Online`.
 
 ## 🧪 Tests
 
@@ -383,11 +435,14 @@ DATEV_SKIP_API_TESTS=0 DATEV_FORCE_MOCK=1 vendor/bin/phpunit
 
 Drei Offline-Prüfungen laufen immer mit und vergleichen das SDK mit den OpenAPI-Dateien unter `docs/OpenAPI/Desktop` und `docs/OpenAPI/Online`:
 
-- `tests/API/OpenApiPathTest.php` ruft jede öffentliche Methode der Endpunkte auf und verlangt, dass jeder gebaute Pfad in der Spec steht; bei Desktop zusätzlich, dass er den deklarierten `endpointSuffix` enthält. Methoden ohne Gegenstück in der Spec sind `@deprecated` und stehen mit Grund in einer Ausnahmeliste.
+- `tests/API/OpenApiPathTest.php` ruft jede öffentliche Methode der Endpunkte auf und prüft beide Richtungen:
+    - Jeder gebaute Pfad steht in der Spec, bei Desktop mit dem deklarierten `endpointSuffix`. Methoden ohne Gegenstück in der Spec sind `@deprecated` und stehen mit Grund in einer Ausnahmeliste.
+    - Jede Operation der Spec wird erreicht. Was nach einem Spec-Update noch fehlt, steht in `tests/API/baselines/missing-operations.php`; die Liste darf nur schrumpfen und ist derzeit leer.
+    - Jeder POST sagt ausdrücklich, ob das Toolkit ihn wiederholen darf.
 - `tests/API/OpenApiResponseTest.php` liest für jede GET-Operation ein aus dem Antwortschema erzeugtes Beispiel mit der zurückgegebenen Entität ein und verlangt jedes Feld zurück, auch in verschachtelten Objekten und Listen. Außerdem müssen die Feldtypen zur Spec passen und Enums alle Spec-Werte kennen.
 - `tests/Entities/OpenApiSchemaCoverageTest.php` prüft Schemas, die über keine GET-Operation erreichbar sind (Anfrage-Bodies, eingebettete Objekte), Feld für Feld.
 
-**Bekannte Grenze:** Entitäten bilden JSON-Schlüssel direkt auf Properties ab. Schlüssel, die kein PHP-Bezeichner sind, kommen deshalb nicht an: im Auftragswesen die Verkaufswerte (`time_costs (sales_value)` und Geschwister in Monatswerten und Teilaufträgen), in der Benutzerverwaltung (SCIM) `$ref` und die `urn:ietf:params:scim:…`-Erweiterungen.
+JSON-Schlüssel, die kein PHP-Bezeichner sind (`$ref`, die SCIM-Erweiterungen `urn:ietf:params:scim:…`, im Auftragswesen `time_costs (sales_value)` und Geschwister), führt die Entität über den Baustein `Datev\Contracts\Traits\ApiKeyAliases` unter einem Property-Namen. Gelesen und geschrieben wird unter dem API-Schlüssel.
 
 > **Hinweis:** Die Endpoint-Tests erfordern standardmäßig eine laufende DATEV-Installation und sind daher deaktiviert (`DATEV_SKIP_API_TESTS=1` in `phpunit.xml.dist`). Im Mock-Modus werden die Antworten aus den OpenAPI-Spezifikationen in `docs/OpenAPI/` generiert.
 >
@@ -395,16 +450,18 @@ Drei Offline-Prüfungen laufen immer mit und vergleichen das SDK mit den OpenAPI
 
 ## 📖 Abhängigkeiten
 
-- [php-api-toolkit](https://github.com/daniel-jorg-schuppelius/php-api-toolkit) (^2.0) - Basis-Klassen für Clients, Endpoints und Entities
+- [php-api-toolkit](https://github.com/daniel-jorg-schuppelius/php-api-toolkit) (^2.12) - Basis-Klassen für Clients, Endpoints und Entities
+- [php-common-toolkit](https://github.com/DSchuppelius/php-common-toolkit) (^2.14) - Wertobjekte (`Money`), Helfer für Zahlen und Daten
 - [GuzzleHttp](https://github.com/guzzle/guzzle) - HTTP Client
 - [PSR-3 Logger](https://www.php-fig.org/psr/psr-3/) - Logging-Interface
 
 ## 🔧 Tools
 
-Das SDK enthält ein **OpenAPI Coverage Analyzer** Tool zur Analyse der API-Abdeckung:
+Der **OpenAPI Coverage Analyzer** zählt je Domäne, wie viele Operationen der Spezifikationen das SDK aufruft. Er nutzt dieselbe Zählung wie `OpenApiPathTest`:
 
 ```bash
-php tools/OpenApiCoverageAnalyzer.php
+php tools/OpenApiCoverageAnalyzer.php            # Desktop und Online
+php tools/OpenApiCoverageAnalyzer.php --missing  # fehlende Operationen auflisten
 ```
 
 Dokumentation: [docs/OpenApiCoverageAnalyzer.md](docs/OpenApiCoverageAnalyzer.md)

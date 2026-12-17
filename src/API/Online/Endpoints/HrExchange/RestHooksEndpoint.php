@@ -68,7 +68,7 @@ class RestHooksEndpoint extends ClientScopedEndpointAbstract implements Searchab
         $data = $restHook instanceof RestHook ? $restHook->toArray() : $restHook;
 
         $this->logDebugWithTimer(function () use ($data) {
-            parent::postContents($data, [], null, 201);
+            parent::postContents($data, ['retry_non_idempotent' => false], null, 201);
         }, 'Creating RestHook');
     }
 
@@ -99,7 +99,7 @@ class RestHooksEndpoint extends ClientScopedEndpointAbstract implements Searchab
      */
     public function test(string $uuid): void {
         $this->logDebugWithTimer(function () use ($uuid) {
-            parent::postContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($uuid) . '/test', 202);
+            parent::postContents([], ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/" . rawurlencode($uuid) . '/test', 202);
         }, "Testing RestHook (UUID: {$uuid})");
     }
 }

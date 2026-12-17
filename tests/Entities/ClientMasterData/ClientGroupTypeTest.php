@@ -22,7 +22,7 @@ class ClientGroupTypeTest extends EntityTest {
             "name" => "Rechnungsgruppe A",
             "note" => "Bemerkung zu Rechnungsgruppe A",
             "short_name" => "RG A",
-            "timestamp" => "2019-03-31T00:00:00.000+00:00",
+            "timestamp" => "2019-03-31",
         ];
 
         $clientGroupType = new ClientGroupType($data);

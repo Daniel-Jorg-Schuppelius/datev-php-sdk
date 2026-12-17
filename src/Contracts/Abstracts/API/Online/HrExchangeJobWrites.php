@@ -29,6 +29,9 @@ trait HrExchangeJobWrites {
         if ($method !== 'DELETE') {
             $options['json'] = $data;
         }
+        if ($method === 'POST') {
+            $options['retry_non_idempotent'] = false;
+        }
         if (!empty($headers)) {
             $options['headers'] = $headers;
         }

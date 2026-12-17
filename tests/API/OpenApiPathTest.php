@@ -14,7 +14,7 @@ namespace Tests\API;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\OpenApiProbe;
+use Tests\Support\{OpenApiCoverage, OpenApiProbe};
 
 /**
  * Jeder Pfad, den ein Endpunkt baut, muss in der mitgelieferten Spec stehen und
@@ -40,8 +40,8 @@ final class OpenApiPathTest extends TestCase {
         'OrderManagement\CostCentersEndpoint::get' => 'Spec kennt nur die Liste.',
         'OrderManagement\EmployeeCapacitiesEndpoint::get' => 'Spec kennt nur die Liste.',
         'OrderManagement\EmployeesCostRateEndpoint::get' => 'Spec kennt nur die Liste.',
-        'OrderManagement\EmployeesEndpoint::get' => 'Ressource fehlt in Order Management 1.4.8.',
-        'OrderManagement\EmployeesEndpoint::search' => 'Ressource fehlt in Order Management 1.4.8.',
+        'OrderManagement\EmployeesEndpoint::get' => 'Ressource fehlt in Order Management 1.4.9.',
+        'OrderManagement\EmployeesEndpoint::search' => 'Ressource fehlt in Order Management 1.4.9.',
         'OrderManagement\EmployeesQualificationEndpoint::get' => 'Spec kennt nur die Liste.',
         'OrderManagement\EmployeesWithGroupEndpoint::get' => 'Spec kennt nur die Liste.',
         'OrderManagement\ExpensePostingsEndpoint::get' => 'Spec kennt nur die Liste.',
@@ -74,6 +74,9 @@ final class OpenApiPathTest extends TestCase {
 
         $violations = [];
         foreach ($calls as $call) {
+            if ($call['variant']) {
+                continue;
+            }
             if ($call['template'] === null && !isset(self::WITHOUT_SPEC_OPERATION[$call['operation']])) {
                 $violations[] = "{$call['operation']}: {$call['method']} {$call['path']}";
             }
@@ -88,7 +91,7 @@ final class OpenApiPathTest extends TestCase {
     public function test_declared_suffix_is_part_of_every_request_path(): void {
         $violations = [];
         foreach (OpenApiProbe::calls('Desktop') as $call) {
-            if ($call['suffix'] === '' || isset(self::WITHOUT_SPEC_OPERATION[$call['operation']])) {
+            if ($call['variant'] || $call['suffix'] === '' || isset(self::WITHOUT_SPEC_OPERATION[$call['operation']])) {
                 continue;
             }
 
@@ -100,14 +103,54 @@ final class OpenApiPathTest extends TestCase {
         $this->assertSame([], array_values(array_unique($violations)), 'Der deklarierte endpointSuffix fehlt im Pfad.');
     }
 
+    /**
+     * Ein POST legt an oder ändert, außer er sucht; das Toolkit wiederholt ihn nur auf
+     * ausdrücklichen Wunsch. Jeder POST sagt es selbst, damit ein client-weites Opt-in
+     * keine Doppelbuchung erzeugt.
+     */
+    #[DataProvider('kinds')]
+    public function test_every_post_decides_about_retries(string $kind): void {
+        $undecided = [];
+        foreach (OpenApiProbe::calls($kind) as $call) {
+            if ($call['method'] === 'POST' && !is_bool($call['retry'])) {
+                $undecided[] = "{$call['operation']}: POST {$call['path']}";
+            }
+        }
+
+        $this->assertSame([], array_values(array_unique($undecided)), "POST ohne 'retry_non_idempotent'.");
+    }
+
     public function test_exceptions_still_apply(): void {
         $offSpec = [];
         foreach (OpenApiProbe::calls('Desktop') as $call) {
-            if ($call['template'] === null) {
+            if (!$call['variant'] && $call['template'] === null) {
                 $offSpec[$call['operation']] = true;
             }
         }
 
         $this->assertSame([], array_keys(array_diff_key(self::WITHOUT_SPEC_OPERATION, $offSpec)), 'Ausnahmen ohne Wirkung: Eintrag entfernen.');
+    }
+
+    /**
+     * Gegenrichtung: Jede Operation der Spezifikationen braucht einen Weg im SDK.
+     * Was noch fehlt, steht in baselines/missing-operations.php; die Liste darf nur schrumpfen.
+     */
+    public function test_every_spec_operation_is_reachable_through_the_sdk(): void {
+        $missing = array_diff_key(OpenApiCoverage::specOperations(), OpenApiCoverage::coveredOperations(), self::baseline());
+
+        $this->assertSame([], array_keys($missing), 'Operationen ohne Methode im SDK.');
+    }
+
+    public function test_missing_operations_baseline_only_shrinks(): void {
+        $stale = array_intersect_key(self::baseline(), OpenApiCoverage::coveredOperations() + array_diff_key(self::baseline(), OpenApiCoverage::specOperations()));
+
+        $this->assertSame([], array_keys($stale), 'Eintrag in baselines/missing-operations.php ist erledigt oder unbekannt: entfernen.');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function baseline(): array {
+        return require __DIR__ . '/baselines/missing-operations.php';
     }
 }

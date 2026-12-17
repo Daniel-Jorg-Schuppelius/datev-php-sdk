@@ -24,9 +24,6 @@ use Throwable;
 /**
  * Für jede GET-Operation der Endpunkte: Das Antwortschema der Spec muss vollständig
  * und typgerecht in der zurückgegebenen Entität ankommen.
- *
- * Schlüssel, die kein PHP-Bezeichner sind ("time_costs (sales_value)", SCIM "$ref"),
- * kann NamedEntity nicht abbilden; sie bleiben außen vor.
  */
 final class OpenApiResponseTest extends TestCase {
     /**
@@ -143,7 +140,7 @@ final class OpenApiResponseTest extends TestCase {
                 continue;
             }
 
-            $schema = OpenApiProbe::responseItemSchema($call['template']['spec'], $call['template']['operation'], $list);
+            $schema = OpenApiProbe::responseItemSchema($call['template']['spec'], $call['template']['operation'], $list, $entity);
             if ($schema === null || !isset($schema['properties'])) {
                 continue;
             }
@@ -187,17 +184,18 @@ final class OpenApiResponseTest extends TestCase {
         $visited[$key] = true;
 
         foreach (OpenApiProbe::resolve($spec, $schema)['properties'] ?? [] as $name => $property) {
-            if (!is_string($name) || !OpenApiProbe::mappable($name) || !property_exists($entity, $name)) {
+            $propertyName = is_string($name) ? OpenApiProbe::propertyName($entity, $name) : null;
+            if ($propertyName === null || !property_exists($entity, $propertyName)) {
                 continue;
             }
 
-            $type = (new ReflectionProperty($entity, $name))->getType();
+            $type = (new ReflectionProperty($entity, $propertyName))->getType();
             if (!$type instanceof ReflectionNamedType) {
                 continue;
             }
 
             $property = OpenApiProbe::resolve($spec, $property);
-            $fields[] = [$entity, $name, $property, $type->getName()];
+            $fields[] = [$entity, $propertyName, $property, $type->getName()];
 
             if (is_subclass_of($type->getName(), NamedEntity::class) && isset($property['properties'])) {
                 $this->collect($type->getName(), $spec, $property, $fields, $visited, $depth + 1);
@@ -252,9 +250,6 @@ final class OpenApiResponseTest extends TestCase {
 
         $missing = [];
         foreach ($expected as $name => $value) {
-            if (!OpenApiProbe::mappable((string) $name)) {
-                continue;
-            }
             if (!is_array($actual) || !array_key_exists($name, $actual)) {
                 $missing[] = $prefix . $name;
                 continue;

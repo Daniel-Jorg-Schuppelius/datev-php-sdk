@@ -13,44 +13,41 @@ declare(strict_types=1);
 namespace Tests\Mocks;
 
 use Datev\API\Online\OnlineService;
+use Tests\Support\OpenApiSpecs;
 
 /**
  * Generiert Mock-Daten aus OpenAPI-Spezifikationen.
  *
- * Desktop-Domains werden über die statische Dateizuordnung aufgelöst,
- * Online-Domains ("online-<service>") versionsunabhängig über
- * OnlineService::specFilePattern(). Online-Mock-Keys sind dienst-relativ
+ * Desktop- und Online-Domains ("online-<service>") werden versionsunabhängig
+ * über OpenApiSpecs aufgelöst. Online-Mock-Keys sind dienst-relativ
  * (ohne Basispfad), passend zu den URIs der Online-Endpoints.
  */
 class OpenApiMockGenerator {
-    private const OPENAPI_PATH = __DIR__ . '/../../docs/OpenAPI';
-
     /**
      * @var array<array-key, mixed>
      */
     private static array $loadedSpecs = [];
 
     /**
-     * Mapping von Domain-Namen zu OpenAPI-Dateinamen (Desktop).
-     * @var array<array-key, mixed>
+     * Domain-Namen der Mock-Tests → Spezifikation (OpenApiSpecs::DESKTOP).
+     * @var array<string, string>
      */
-    private static array $domainToFile = [
-        'diagnostics' => 'Desktop/Diagnostics and Functional Tests-1.1.2.json',
-        'clientmasterdata' => 'Desktop/Client Master Data-1.7.1.json',
-        'master-data' => 'Desktop/Client Master Data-1.7.1.json',
-        'accounting' => 'Desktop/Accounting-1.7.4.1.json',
-        'payroll' => 'Desktop/Payroll-3.1.1.json',
-        'hr' => 'Desktop/Payroll-3.1.1.json',
-        'law' => 'Desktop/Law-0.2.2.json',
-        'order-management' => 'Desktop/Order Management-1.4.8.json',
-        'ordermanagement' => 'Desktop/Order Management-1.4.8.json',
-        'dms' => 'Desktop/document management-2.3.1.json',
-        'documentmanagement' => 'Desktop/document management-2.3.1.json',
-        // Beachte: Der Dateiname enthält einen En-Dash (–) statt eines normalen Bindestrichs (-)
-        'iam' => "Desktop/Identity and Access Management \u{2013} User Administration-1.1.2.json",
-        'identitymanagement' => "Desktop/Identity and Access Management \u{2013} User Administration-1.1.2.json",
-        'public-sector' => 'Desktop/Public Sector - Citizen Portal-1.0.4.json',
-        'publicsector' => 'Desktop/Public Sector - Citizen Portal-1.0.4.json',
+    private static array $domainToSpec = [
+        'diagnostics' => 'Diagnostics',
+        'clientmasterdata' => 'ClientMasterData',
+        'master-data' => 'ClientMasterData',
+        'accounting' => 'Accounting',
+        'payroll' => 'Payroll',
+        'hr' => 'Payroll',
+        'law' => 'Law',
+        'order-management' => 'OrderManagement',
+        'ordermanagement' => 'OrderManagement',
+        'dms' => 'DocumentManagement',
+        'documentmanagement' => 'DocumentManagement',
+        'iam' => 'IdentityAndAccessManagement',
+        'identitymanagement' => 'IdentityAndAccessManagement',
+        'public-sector' => 'PublicSector',
+        'publicsector' => 'PublicSector',
     ];
 
     /**
@@ -83,10 +80,9 @@ class OpenApiMockGenerator {
             if ($service === null) {
                 return null;
             }
-            $files = glob(self::OPENAPI_PATH . '/Online/' . $service->specFilePattern() . '*.json');
-            $filePath = $files[0] ?? null;
-        } elseif (isset(self::$domainToFile[$domain])) {
-            $filePath = self::OPENAPI_PATH . '/' . self::$domainToFile[$domain];
+            $filePath = OpenApiSpecs::online($service);
+        } elseif (isset(self::$domainToSpec[$domain])) {
+            $filePath = OpenApiSpecs::desktop(self::$domainToSpec[$domain]);
         } else {
             return null;
         }
@@ -500,7 +496,7 @@ class OpenApiMockGenerator {
     public static function getAvailableDomains(): array {
         $onlineDomains = array_map(fn (OnlineService $service) => $service->mockDomain(), OnlineService::cases());
 
-        return array_merge(array_keys(self::$domainToFile), $onlineDomains);
+        return array_merge(array_keys(self::$domainToSpec), $onlineDomains);
     }
 
     /**

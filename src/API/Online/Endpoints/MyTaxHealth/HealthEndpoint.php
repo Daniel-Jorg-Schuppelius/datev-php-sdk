@@ -12,25 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\API\Online\Endpoints\MyTaxHealth;
 
-use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Online\EndpointAbstract;
-use Datev\Entities\Online\Common\Health\Health;
+use Datev\Contracts\Abstracts\API\Online\HealthEndpointAbstract;
 
 /**
  * my-tax:mytax-income-tax-documents-health: Spring-Boot-Actuator-Healthcheck.
  */
-class HealthEndpoint extends EndpointAbstract {
-    protected string $endpoint = 'actuator/health';
-
-    public function get(?ID $id = null): ?Health {
-        return $this->logDebugWithTimer(function () {
-            $response = parent::getContents();
-
-            if (empty($response)) {
-                return null;
-            }
-
-            return Health::fromJson($response, self::$logger);
-        }, 'Fetching Health');
-    }
-}
+class HealthEndpoint extends HealthEndpointAbstract {}

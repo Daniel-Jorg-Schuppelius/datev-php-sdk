@@ -43,7 +43,7 @@ abstract class DateTimeNamedValue extends NamedValue {
     /**
      * @return array<array-key, mixed>
      */
-    public function toArray(bool $fullEntity = false, string $dateFormat = DateTime::RFC3339_EXTENDED): array {
+    public function toArray(bool $fullEntity = false, string $dateFormat = 'Y-m-d'): array {
         $result = [];
 
         if ($fullEntity) {

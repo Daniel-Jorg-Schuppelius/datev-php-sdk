@@ -23,7 +23,7 @@ class ClientsEndpoint extends EndpointAbstract implements SearchableEndpointInte
     protected string $endpoint = 'selfclients';
 
     /**
-     * @deprecated Die DATEV-Spezifikation Order Management 1.4.8 kennt keinen Einzelabruf; search() verwenden.
+     * @deprecated Die DATEV-Spezifikation Order Management 1.4.9 kennt keinen Einzelabruf; search() verwenden.
      */
     public function get(?ID $id = null): ?Client {
         if ($id instanceof GUID) {
@@ -33,7 +33,7 @@ class ClientsEndpoint extends EndpointAbstract implements SearchableEndpointInte
     }
 
     /**
-     * @deprecated Die DATEV-Spezifikation Order Management 1.4.8 kennt keinen Einzelabruf; search() verwenden.
+     * @deprecated Die DATEV-Spezifikation Order Management 1.4.9 kennt keinen Einzelabruf; search() verwenden.
      */
     public function getByGuid(?GUID $id = null): ?Client {
         if (is_null($id)) {

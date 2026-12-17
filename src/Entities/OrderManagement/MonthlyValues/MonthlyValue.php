@@ -16,9 +16,11 @@ use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Traits\ApiKeyAliases;
 use Psr\Log\LoggerInterface;
 
 class MonthlyValue extends NamedEntity {
+    use ApiKeyAliases;
     use MoneyAccessorTrait;
 
     protected ?MonthlyValueID $id;
@@ -43,6 +45,12 @@ class MonthlyValue extends NamedEntity {
     protected ?float $material_costs_not_invoiced;
     protected ?float $expenses_costs;
     protected ?float $expenses_costs_not_invoiced;
+    protected ?float $time_costs_sales_value;
+    protected ?float $time_costs_not_invoiced_sales_value;
+    protected ?float $material_costs_sales_value;
+    protected ?float $material_costs_not_invoiced_sales_value;
+    protected ?float $expenses_costs_sales_value;
+    protected ?float $expenses_costs_not_invoiced_sales_value;
     protected ?float $external_costs;
     protected ?float $external_costs_not_invoiced;
     protected ?float $total_costs;
@@ -242,5 +250,43 @@ class MonthlyValue extends NamedEntity {
 
     public function getAdvanceOffset(): ?float {
         return $this->advance_offset ?? null;
+    }
+
+    public function getTimeCostsSalesValue(): ?Money {
+        return $this->toMoney($this->time_costs_sales_value ?? null);
+    }
+
+    public function getTimeCostsNotInvoicedSalesValue(): ?Money {
+        return $this->toMoney($this->time_costs_not_invoiced_sales_value ?? null);
+    }
+
+    public function getMaterialCostsSalesValue(): ?Money {
+        return $this->toMoney($this->material_costs_sales_value ?? null);
+    }
+
+    public function getMaterialCostsNotInvoicedSalesValue(): ?Money {
+        return $this->toMoney($this->material_costs_not_invoiced_sales_value ?? null);
+    }
+
+    public function getExpensesCostsSalesValue(): ?Money {
+        return $this->toMoney($this->expenses_costs_sales_value ?? null);
+    }
+
+    public function getExpensesCostsNotInvoicedSalesValue(): ?Money {
+        return $this->toMoney($this->expenses_costs_not_invoiced_sales_value ?? null);
+    }
+
+    /**
+     * Werte zum Kostensatz „Verkaufswert“ stehen in der API unter "… (sales_value)".
+     */
+    public static function apiKeyAliases(): array {
+        return [
+            'time_costs (sales_value)' => 'time_costs_sales_value',
+            'time_costs_not_invoiced (sales_value)' => 'time_costs_not_invoiced_sales_value',
+            'material_costs (sales_value)' => 'material_costs_sales_value',
+            'material_costs_not_invoiced (sales_value)' => 'material_costs_not_invoiced_sales_value',
+            'expenses_costs (sales_value)' => 'expenses_costs_sales_value',
+            'expenses_costs_not_invoiced (sales_value)' => 'expenses_costs_not_invoiced_sales_value',
+        ];
     }
 }

@@ -22,7 +22,7 @@ class ChargeRatesEndpoint extends EndpointAbstract implements SearchableEndpoint
     protected string $endpoint = 'chargerates';
 
     /**
-     * @deprecated Die DATEV-Spezifikation Order Management 1.4.8 kennt keinen Einzelabruf; search() verwenden.
+     * @deprecated Die DATEV-Spezifikation Order Management 1.4.9 kennt keinen Einzelabruf; search() verwenden.
      */
     public function get(?ID $id = null): ?ChargeRate {
         if (is_null($id)) {
@@ -42,7 +42,7 @@ class ChargeRatesEndpoint extends EndpointAbstract implements SearchableEndpoint
 
     /**
      * @param array<string, mixed> $queryParams
-     * @deprecated Die DATEV-Spezifikation Order Management 1.4.8 kennt keinen Einzelabruf; search() verwenden.
+     * @deprecated Die DATEV-Spezifikation Order Management 1.4.9 kennt keinen Einzelabruf; search() verwenden.
      */
     public function getForEmployee(GUID $employeeId, array $queryParams = []): ?ChargeRates {
         return $this->logDebugWithTimer(function () use ($employeeId, $queryParams) {

@@ -22,5 +22,9 @@ class EmailAddress extends BaseEmailAddress {
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
         $this->entityName = 'email';
+        // Das Toolkit schreibt die Adresse klein; zurückgeschrieben änderte das den DATEV-Bestand.
+        if (is_string($data)) {
+            $this->value = trim($data);
+        }
     }
 }

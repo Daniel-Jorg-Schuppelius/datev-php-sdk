@@ -14,11 +14,11 @@ namespace Datev\API\Desktop\Endpoints\Accounting;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
+use Datev\Contracts\Abstracts\API\Desktop\Accounting\AccountingEndpointAbstract;
 use Datev\Entities\Accounting\CostCenters\{CostCenter, CostCenters};
 use InvalidArgumentException;
 
-class CostCentersEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
+class CostCentersEndpoint extends AccountingEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpointPrefix = 'accounting/v1';
     protected string $endpoint = 'clients';
 
@@ -91,5 +91,9 @@ class CostCentersEndpoint extends EndpointAbstract implements SearchableEndpoint
 
             return CostCenters::fromJson($response, self::$logger);
         }, 'Searching CostCenters');
+    }
+
+    public function update(ID $id, CostCenter $costCenter): bool {
+        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$id->toString()}", $costCenter, $id), "Updating CostCenter (ID: {$id->toString()})");
     }
 }

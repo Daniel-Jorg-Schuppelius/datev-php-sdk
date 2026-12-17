@@ -15,9 +15,12 @@ namespace Datev\Entities\Payroll\InitialActivities;
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class InitialActivity extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
+
     protected InitialActivityID $id;
     protected ?DateTime $reference_date;
     protected ?string $activity_type;

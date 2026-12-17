@@ -16,6 +16,7 @@ use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInt
 use APIToolkit\Entities\ID;
 use DateTimeInterface;
 use Datev\Contracts\Abstracts\API\Desktop\Payroll\PayrollEndpointAbstract;
+use Datev\Entities\Payroll\BatchResponse\Succeeded\CreatedID;
 use Datev\Entities\Payroll\Employees\{Employee, Employees};
 use InvalidArgumentException;
 
@@ -60,5 +61,9 @@ class EmployeesEndpoint extends PayrollEndpointAbstract implements SearchableEnd
 
             return Employees::fromJson($response, self::$logger);
         }, "Searching Employees");
+    }
+
+    public function create(Employee $employee): ?CreatedID {
+        return $this->logDebugWithTimer(fn () => $this->createObject($this->resourceUrl(), $employee, true), 'Creating Employee');
     }
 }

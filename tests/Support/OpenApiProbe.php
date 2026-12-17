@@ -16,6 +16,7 @@ use APIToolkit\Contracts\Abstracts\{AbstractUuid, NamedEntity, NamedValue, Named
 use APIToolkit\Contracts\Interfaces\API\ApiClientInterface;
 use APIToolkit\Entities\ID;
 use BackedEnum;
+use Datev\API\Online\OnlineService;
 use Error;
 use Psr\Log\{LoggerInterface, NullLogger};
 use RecursiveDirectoryIterator;
@@ -38,25 +39,15 @@ use Throwable;
 final class OpenApiProbe {
     public const UUID = '11111111-2222-4333-8444-555555555555';
 
-    /** Online-Endpunktordner → Präfix der zugehörigen Spec-Datei. */
-    private const ONLINE_SPECS = [
-        'AccountingClients' => 'accounting-clients',
-        'AccountingDataExchange' => 'Accounting Data Exchange',
-        'AccountingDocuments' => 'accounting_documents',
-        'AccountingDxsoJobs' => 'accounting_dxso-jobs',
-        'AccountingExtfFiles' => 'accounting_extf-files',
-        'CashRegister' => 'cashregister_import',
-        'HrDocuments' => 'DATEV Datenservice Dokumente',
-        'HrEau' => 'hr_eau',
-        'HrExchange' => 'hr_exchange',
-        'HrExports' => 'hr_exports',
-        'HrFiles' => 'hr_files',
-        'HrPayrollReports' => 'hr_payrollreports',
-        'MasterClientsHealth' => 'master-data_master-clients-health',
-        'MyTaxHealth' => 'my-tax_mytax',
-    ];
+    /**
+     * default: alle Setter mit Platzhalter. Die übrigen Läufe finden Wege, die erst
+     * ohne Setter (globale Liste), mit eingeschalteten Bool-Settern
+     * (Adressaten-Löschprotokoll) oder mit null statt ID (Liste statt Einzelabruf)
+     * entstehen; sie zählen nur für die Abdeckung.
+     */
+    private const VARIANTS = ['default', 'without-setters', 'flags-on', 'nulls'];
 
-    /** @var array<string, list<array{endpoint: string, operation: string, method: string, path: string, suffix: string, returns: class-string|null, template: array{method: string, pattern: string, spec: array<string, mixed>, operation: array<string, mixed>, path: string}|null}>> */
+    /** @var array<string, list<array{endpoint: string, operation: string, method: string, path: string, suffix: string, returns: class-string|null, template: array{method: string, pattern: string, spec: array<string, mixed>, operation: array<string, mixed>, path: string}|null, variant: bool, retry: mixed}>> */
     private static array $calls = [];
 
     /** @var array<string, list<array{method: string, pattern: string, spec: array<string, mixed>, operation: array<string, mixed>, path: string}>> */
@@ -65,7 +56,7 @@ final class OpenApiProbe {
     /**
      * Alle aufgezeichneten Requests eines API-Typs mit zugeordneter Spec-Operation (oder null).
      *
-     * @return list<array{endpoint: string, operation: string, method: string, path: string, suffix: string, returns: class-string|null, template: array{method: string, pattern: string, spec: array<string, mixed>, operation: array<string, mixed>, path: string}|null}>
+     * @return list<array{endpoint: string, operation: string, method: string, path: string, suffix: string, returns: class-string|null, template: array{method: string, pattern: string, spec: array<string, mixed>, operation: array<string, mixed>, path: string}|null, variant: bool, retry: mixed}>
      */
     public static function calls(string $kind): array {
         if (isset(self::$calls[$kind])) {
@@ -95,37 +86,43 @@ final class OpenApiProbe {
             $templates = self::templatesFor($kind, $relative);
 
             foreach (self::operations($reflection) as $method) {
-                $client = new MockClient;
-                $endpoint = self::instantiate($reflection, $client);
-                if ($endpoint === null) {
-                    continue;
-                }
-
-                self::applySetters($reflection, $endpoint);
-
-                try {
-                    $method->invoke($endpoint, ...self::arguments($method));
-                } catch (Throwable $e) {
-                    self::failOnRecursion($e);
-                    // 404 des Mock-Clients oder fehlende Pflichtwerte; nur der Request zählt.
-                }
-
-                foreach ($client->getRecordedRequests() as $recorded) {
-                    $path = (string) parse_url($recorded['uri'], PHP_URL_PATH);
-                    if ($kind === 'Online') {
-                        $path = ltrim($path, '/');
+                foreach (self::VARIANTS as $variant) {
+                    $client = new MockClient;
+                    $endpoint = self::instantiate($reflection, $client);
+                    if ($endpoint === null) {
+                        continue;
                     }
-                    $httpMethod = strtoupper($recorded['method']);
 
-                    $calls[] = [
-                        'endpoint' => $relative,
-                        'operation' => "{$relative}::{$method->getName()}",
-                        'method' => $httpMethod,
-                        'path' => $path,
-                        'suffix' => $suffix,
-                        'returns' => self::returnedEntity($method),
-                        'template' => self::match($templates, $httpMethod, $path),
-                    ];
+                    if ($variant !== 'without-setters') {
+                        self::applySetters($reflection, $endpoint, $variant === 'flags-on');
+                    }
+
+                    try {
+                        $method->invoke($endpoint, ...self::arguments($method, $variant === 'nulls'));
+                    } catch (Throwable $e) {
+                        self::failOnRecursion($e);
+                        // 404 des Mock-Clients oder fehlende Pflichtwerte; nur der Request zählt.
+                    }
+
+                    foreach ($client->getRecordedRequests() as $recorded) {
+                        $path = (string) parse_url($recorded['uri'], PHP_URL_PATH);
+                        if ($kind === 'Online') {
+                            $path = ltrim($path, '/');
+                        }
+                        $httpMethod = strtoupper($recorded['method']);
+
+                        $calls[] = [
+                            'endpoint' => $relative,
+                            'operation' => "{$relative}::{$method->getName()}",
+                            'method' => $httpMethod,
+                            'path' => $path,
+                            'suffix' => $suffix,
+                            'returns' => self::returnedEntity($method),
+                            'template' => self::match($templates, $httpMethod, $path),
+                            'variant' => $variant !== 'default',
+                            'retry' => $recorded['options']['retry_non_idempotent'] ?? null,
+                        ];
+                    }
                 }
             }
         }
@@ -138,9 +135,10 @@ final class OpenApiProbe {
      *
      * @param array<string, mixed> $spec
      * @param array<string, mixed> $operation
+     * @param class-string|null $itemClass Eintragsklasse der Liste; beschreibt das Objekt sie selbst, ist es keine Hülle
      * @return array<string, mixed>|null
      */
-    public static function responseItemSchema(array $spec, array $operation, bool $list): ?array {
+    public static function responseItemSchema(array $spec, array $operation, bool $list, ?string $itemClass = null): ?array {
         foreach (['200', '201'] as $code) {
             $response = isset($operation['responses'][$code]) ? self::resolve($spec, $operation['responses'][$code]) : null;
             $schema = $response['schema'] ?? null;
@@ -157,7 +155,7 @@ final class OpenApiProbe {
             if (($resolved['type'] ?? '') === 'array') {
                 return self::resolve($spec, $resolved['items'] ?? []);
             }
-            if ($list) {
+            if ($list && !self::describes($itemClass, $resolved)) {
                 // Listen in einer Hülle (SCIM "Resources", "content" …)
                 foreach ($resolved['properties'] ?? [] as $property) {
                     $property = self::resolve($spec, $property);
@@ -171,6 +169,24 @@ final class OpenApiProbe {
         }
 
         return null;
+    }
+
+    /**
+     * Ein Objekt-Schema beschreibt die Eintragsklasse, wenn sie mindestens die Hälfte seiner Felder führt
+     * (hr:exports liefert für einen Zeitraum eine Liste der Monatsobjekte, die Spec nur das Objekt).
+     *
+     * @param class-string|null $itemClass
+     * @param array<string, mixed> $schema
+     */
+    private static function describes(?string $itemClass, array $schema): bool {
+        $properties = array_keys($schema['properties'] ?? []);
+        if ($itemClass === null || $properties === []) {
+            return false;
+        }
+
+        $known = array_filter($properties, static fn (int|string $name): bool => is_string($name) && property_exists($itemClass, $name));
+
+        return count($known) * 2 >= count($properties);
     }
 
     /**
@@ -230,7 +246,8 @@ final class OpenApiProbe {
             $object = [];
             foreach ($schema['properties'] as $name => $property) {
                 $object[$name] = self::example($spec, $property, null, $depth + 1);
-                $propertyType = $entity !== null && property_exists($entity, $name) ? (new ReflectionProperty($entity, $name))->getType() : null;
+                $propertyName = self::propertyName($entity, (string) $name);
+                $propertyType = $entity !== null && $propertyName !== null && property_exists($entity, $propertyName) ? (new ReflectionProperty($entity, $propertyName))->getType() : null;
                 if ($propertyType instanceof ReflectionNamedType && !$propertyType->isBuiltin()) {
                     $object[$name] = self::exampleForType($spec, $property, $propertyType->getName(), $object[$name], $depth);
                 }
@@ -282,10 +299,17 @@ final class OpenApiProbe {
     }
 
     /**
-     * Feldname gültig als PHP-Property? NamedEntity bildet JSON-Schlüssel direkt auf Properties ab.
+     * PHP-Property zu einem JSON-Schlüssel, null wenn keine passt. Abweichende Namen
+     * ("$ref", SCIM-URN, "… (sales_value)") nennt die Entität über ApiKeyAliases.
+     *
+     * @param class-string|null $entity
      */
-    public static function mappable(string $name): bool {
-        return preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) === 1;
+    public static function propertyName(?string $entity, string $name): ?string {
+        if ($entity !== null && method_exists($entity, 'apiKeyAliases')) {
+            $name = $entity::apiKeyAliases()[$name] ?? $name;
+        }
+
+        return preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) === 1 ? $name : null;
     }
 
     /**
@@ -348,13 +372,14 @@ final class OpenApiProbe {
     /**
      * @param ReflectionClass<object> $reflection
      */
-    private static function applySetters(ReflectionClass $reflection, object $endpoint): void {
+    private static function applySetters(ReflectionClass $reflection, object $endpoint, bool $flagsOn = false): void {
         foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $setter) {
             if (!str_starts_with($setter->getName(), 'set') || $setter->getNumberOfParameters() !== 1) {
                 continue;
             }
 
-            $value = self::dummy($setter->getParameters()[0]->getType());
+            $type = $setter->getParameters()[0]->getType();
+            $value = ($flagsOn && $type instanceof ReflectionNamedType && $type->getName() === 'bool') ? true : self::dummy($type);
             if ($value === null) {
                 continue;
             }
@@ -371,11 +396,19 @@ final class OpenApiProbe {
     /**
      * @return list<mixed>
      */
-    private static function arguments(ReflectionMethod $method): array {
+    private static function arguments(ReflectionMethod $method, bool $nulls = false): array {
         $arguments = [];
 
         foreach ($method->getParameters() as $parameter) {
             $type = $parameter->getType();
+            if ($nulls && $type !== null && $type->allowsNull()) {
+                $arguments[] = null;
+                continue;
+            }
+            if ($type === null) {
+                $arguments[] = self::untypedArgument($method);
+                continue;
+            }
             $isId = $type instanceof ReflectionNamedType && is_a($type->getName(), ID::class, true);
 
             $arguments[] = ($parameter->isOptional() && $parameter->getDefaultValue() !== null && !$isId)
@@ -384,6 +417,16 @@ final class OpenApiProbe {
         }
 
         return $arguments;
+    }
+
+    /**
+     * Untypisierte Parameter (PostableEndpointInterface::create($data)) erwarten meist die
+     * Entität, die die Methode auch zurückgibt.
+     */
+    private static function untypedArgument(ReflectionMethod $method): mixed {
+        $returned = self::returnedEntity($method);
+
+        return ($returned !== null && is_subclass_of($returned, NamedEntity::class)) ? (self::create($returned) ?? []) : [];
     }
 
     private static function dummy(?ReflectionType $type): mixed {
@@ -416,6 +459,7 @@ final class OpenApiProbe {
             $name === 'float' => 1.0,
             $name === 'array' => [],
             $name === ID::class => new ID(77),
+            enum_exists($name) => $name::cases()[0] ?? null,
             is_a($name, AbstractUuid::class, true) => new $name(self::UUID),
             is_a($name, ID::class, true) => new $name(42),
             class_exists($name) && !(new ReflectionClass($name))->isAbstract() => self::create($name),
@@ -461,22 +505,52 @@ final class OpenApiProbe {
     private static function templatesFor(string $kind, string $relative): array {
         if ($kind === 'Online') {
             $folder = explode('\\', $relative)[0];
-            $files = glob(dirname(__DIR__, 2) . '/docs/OpenAPI/Online/' . (self::ONLINE_SPECS[$folder] ?? '-') . '*.json') ?: [];
+            if (!isset(self::$templates["Online:{$folder}"])) {
+                $service = self::onlineService($folder);
+                $file = $service === null ? null : OpenApiSpecs::online($service);
+                self::$templates["Online:{$folder}"] = $file === null ? [] : self::mostSpecificFirst(self::parse($file, true));
+            }
 
-            return self::$templates["Online:{$folder}"] ??= $files === [] ? [] : self::parse($files[0], true);
+            return self::$templates["Online:{$folder}"];
         }
 
         if (!isset(self::$templates['Desktop'])) {
             $all = [];
-            foreach (glob(dirname(__DIR__, 2) . '/docs/OpenAPI/Desktop/*.json') ?: [] as $file) {
-                $all = array_merge($all, self::parse($file, false));
+            foreach (array_keys(OpenApiSpecs::DESKTOP) as $domain) {
+                $file = OpenApiSpecs::desktop($domain);
+                if ($file !== null) {
+                    $all = array_merge($all, self::parse($file, false));
+                }
             }
-            // Der spezifischste Pfad gewinnt (/clients/deletion-log vor /clients/{client-id}).
-            usort($all, static fn (array $a, array $b): int => substr_count($a['path'], '{') <=> substr_count($b['path'], '{'));
-            self::$templates['Desktop'] = $all;
+            self::$templates['Desktop'] = self::mostSpecificFirst($all);
         }
 
         return self::$templates['Desktop'];
+    }
+
+    /**
+     * Der spezifischste Pfad gewinnt (/clients/deletion-log vor /clients/{client-id}).
+     *
+     * @param list<array{method: string, pattern: string, spec: array<string, mixed>, operation: array<string, mixed>, path: string}> $templates
+     * @return list<array{method: string, pattern: string, spec: array<string, mixed>, operation: array<string, mixed>, path: string}>
+     */
+    private static function mostSpecificFirst(array $templates): array {
+        usort($templates, static fn (array $a, array $b): int => substr_count($a['path'], '{') <=> substr_count($b['path'], '{'));
+
+        return $templates;
+    }
+
+    /**
+     * Online-Endpunktordner tragen den Namen ihres Dienstes (OnlineService::domain()).
+     */
+    public static function onlineService(string $folder): ?OnlineService {
+        foreach (OnlineService::cases() as $service) {
+            if ($service->domain() === $folder) {
+                return $service;
+            }
+        }
+
+        return null;
     }
 
     /**

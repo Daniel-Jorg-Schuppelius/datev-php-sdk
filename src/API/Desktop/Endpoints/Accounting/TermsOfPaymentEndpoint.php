@@ -14,11 +14,11 @@ namespace Datev\API\Desktop\Endpoints\Accounting;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
-use Datev\Entities\Accounting\TermsOfPayment\{TermOfPayment, TermsOfPayment};
+use Datev\Contracts\Abstracts\API\Desktop\Accounting\AccountingEndpointAbstract;
+use Datev\Entities\Accounting\TermsOfPayment\{TermOfPayment, TermOfPaymentID, TermsOfPayment};
 use InvalidArgumentException;
 
-class TermsOfPaymentEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
+class TermsOfPaymentEndpoint extends AccountingEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpointPrefix = 'accounting/v1';
     protected string $endpoint = 'clients';
 
@@ -82,5 +82,17 @@ class TermsOfPaymentEndpoint extends EndpointAbstract implements SearchableEndpo
 
             return TermsOfPayment::fromJson($response, self::$logger);
         }, 'Searching TermsOfPayment');
+    }
+
+    public function create(TermOfPayment $termOfPayment): ?TermOfPaymentID {
+        return $this->logDebugWithTimer(function () use ($termOfPayment) {
+            $id = $this->createObject($this->getBaseUrl(), $termOfPayment);
+
+            return $id === null ? null : new TermOfPaymentID($id);
+        }, 'Creating TermOfPayment');
+    }
+
+    public function update(ID $id, TermOfPayment $termOfPayment): bool {
+        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$id->toString()}", $termOfPayment, $id), "Updating TermOfPayment (ID: {$id->toString()})");
     }
 }

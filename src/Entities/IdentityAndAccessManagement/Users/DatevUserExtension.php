@@ -59,4 +59,13 @@ class DatevUserExtension extends NamedEntity {
     public function getLinkedDatacenterIdentity(): ?LinkedDatacenterIdentity {
         return $this->linked_datacenter_identity ?? null;
     }
+
+    /**
+     * valid_from und valid_to sind in der Spec reine Datumsangaben.
+     *
+     * @return array<array-key, mixed>
+     */
+    protected function getArray(bool $asStringValues = false, bool $dateAsStringValues = true, string $dateFormat = 'Y-m-d'): array {
+        return parent::getArray($asStringValues, $dateAsStringValues, $dateFormat);
+    }
 }

@@ -23,22 +23,22 @@ class AddresseeTest extends EntityTest {
             "eu_vat_id_number" => "812277765",
             "short_names" => [
                 [
-                    "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                    "valid_from" => "2020-01-02",
                     "value" => "Muster",
                 ],
             ],
             "current_short_name" => "Muster",
             "status" => "active",
             "surrogate_name" => "Meier",
-            "timestamp" => "2017-03-31T00:00:00.000+00:00",
+            "timestamp" => "2017-03-31",
             "type" => "legal_person",
-            "date_of_birth" => "1980-03-31T00:00:00.000+00:00",
+            "date_of_birth" => "1980-03-31",
             "etin" => "abc",
             "firstname" => "Maria",
             "sex" => "male",
             "surnames" => [
                 [
-                    "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                    "valid_from" => "2020-01-02",
                     "value" => "Mustermeier",
                 ],
             ],
@@ -46,15 +46,15 @@ class AddresseeTest extends EntityTest {
             "tax_identification_number" => "abc",
             "company_names" => [
                 [
-                    "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                    "valid_from" => "2020-01-02",
                     "value" => "Mustermeier GmbH",
                 ],
             ],
             "current_company_name" => "Mustermeier GmbH",
-            "date_of_foundation" => "1970-04-01T00:00:00.000+00:00",
+            "date_of_foundation" => "1970-04-01",
             "legal_form_ids" => [
                 [
-                    "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                    "valid_from" => "2020-01-02",
                     "value" => "S00009",
                 ],
             ],
@@ -69,26 +69,26 @@ class AddresseeTest extends EntityTest {
                 "birth_name" => "Schmidtmuster",
                 "considerations" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "AUSBILDG",
                     ],
                 ],
                 "current_consideration" => "AUSBILDG",
                 "country_of_birth" => "DE",
-                "date_of_death" => "2010-01-15T00:00:00.000+00:00",
-                "date_of_expiry" => "2020-04-30T00:00:00.000+00:00",
-                "date_of_issue" => "2012-03-18T00:00:00.000+00:00",
+                "date_of_death" => "2010-01-15",
+                "date_of_expiry" => "2020-04-30",
+                "date_of_issue" => "2012-03-18",
                 "degree" => "Dr.",
                 "denominations" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "RK",
                     ],
                 ],
                 "current_denomination" => "RK",
                 "federal_states_of_natural_person" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "BAY",
                     ],
                 ],
@@ -97,14 +97,14 @@ class AddresseeTest extends EntityTest {
                 "issuing_authority" => "VGM Musterhausen",
                 "job_titles" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "Bäcker",
                     ],
                 ],
                 "current_job_title" => "Bäcker",
                 "marital_statuses" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "VH",
                     ],
                 ],
@@ -120,161 +120,161 @@ class AddresseeTest extends EntityTest {
                 "title_of_nobility" => "Graf",
                 "codes_of_classification_of_economic_activities_2008" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "43.32.0",
                     ],
                 ],
                 "current_code_of_classification_of_economic_activities_2008" => "43.32.0",
                 "descriptions_of_classification_of_economic_activities_2008" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "Bautischlerei und -schlosserei",
                     ],
                 ],
                 "current_description_of_classification_of_economic_activities_2008" => "Bautischlerei und -schlosserei",
                 "mad_codes_of_classification_of_economic_activities_2008" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "D01.00FF43.32.0000000000000000",
                     ],
                 ],
                 "current_mad_code_of_classification_of_economic_activities_2008" => "D01.00FF43.32.0000000000000000",
                 "codes_of_classification_of_economic_activities_2003" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "45.42.0",
                     ],
                 ],
                 "current_code_of_classification_of_economic_activities_2003" => "45.42.0",
                 "descriptions_of_classification_of_economic_activities_2003" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "Bautischlerei und -schlosserei",
                     ],
                 ],
                 "current_description_of_classification_of_economic_activities_2003" => "Bautischlerei und -schlosserei",
                 "mad_codes_of_classification_of_economic_activities_2003" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "01.00AFA45.42.0000000000000000",
                     ],
                 ],
                 "current_mad_code_of_classification_of_economic_activities_2003" => "01.00AFA45.42.0000000000000000",
                 "countries_of_head_office" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "DE",
                     ],
                 ],
                 "current_country_of_head_office" => "DE",
-                "date_of_memorandum_of_association" => "1970-04-10T00:00:00.000+00:00",
+                "date_of_memorandum_of_association" => "1970-04-10",
                 "distributions_of_profit" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "BRUCH",
                     ],
                 ],
                 "current_distribution_of_profit" => "BRUCH",
                 "enterprise_purposes" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "Schreinerei",
                     ],
                 ],
                 "current_enterprise_purpose" => "Schreinerei",
                 "federal_states_mad_of_legal_person" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => 2,
                     ],
                 ],
                 "current_federal_state_mad_of_legal_person" => 2,
                 "federal_states_of_legal_person" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "BAY",
                     ],
                 ],
                 "current_federal_state_of_legal_person" => "BAY",
                 "fiscal_years" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "01013112",
                     ],
                 ],
                 "current_fiscal_year" => "01013112",
                 "kind_of_register_courts" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "HAN",
                     ],
                 ],
                 "current_kind_of_register_court" => "HAN",
                 "locations_of_head_office" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "München",
                     ],
                 ],
                 "current_location_of_head_office" => "München",
                 "names_of_register_court" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "München",
                     ],
                 ],
                 "current_name_of_register_court" => "München",
                 "registered_company_names" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "Schreinerei Mustermeier GmbH",
                     ],
                 ],
                 "current_registered_company_name" => "Schreinerei Mustermeier GmbH",
-                "registration_date" => "2020-01-02T00:00:00.000+00:00",
+                "registration_date" => "2020-01-02",
                 "registration_numbers" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "HRB 123",
                     ],
                 ],
                 "current_registration_number" => "HRB 123",
                 "three_lined_company_names_first_line" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "Mustermeier GmbH",
                     ],
                 ],
                 "current_three_lined_company_name_first_line" => "Mustermeier",
                 "three_lined_company_names_second_line" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "Mustermeier GmbH",
                     ],
                 ],
                 "current_three_lined_company_name_second_line" => "Gesellschaft mit beschränkter Haftung",
                 "three_lined_company_names_third_line" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "Mustermeier GmbH",
                     ],
                 ],
                 "current_three_lined_company_name_third_line" => "Schreinerei",
                 "two_lined_company_names_first_line" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "Mustermeier GmbH",
                     ],
                 ],
                 "current_two_lined_company_name_first_line" => "Schreinerei Mustermeier",
                 "two_lined_company_names_second_line" => [
                     [
-                        "valid_from" => "2020-01-02T00:00:00.000+00:00",
+                        "valid_from" => "2020-01-02",
                         "value" => "Mustermeier GmbH",
                     ],
                 ],
                 "current_two_lined_company_name_second_line" => "Gesellschaft mit beschränkter Haftung",
-                "winding_up_date" => "2017-08-12T00:00:00.000+00:00",
+                "winding_up_date" => "2017-08-12",
                 "winding_up_proceedings" => "IA",
             ],
             "addresses" => [
@@ -294,8 +294,8 @@ class AddresseeTest extends EntityTest {
                     "address_manually_edited" => "abc",
                     "is_address_manually_edited" => false,
                     "note" => "Das ist eine Notiz zur Anschrift",
-                    "valid_from" => "2020-01-02T00:00:00.000+00:00",
-                    "valid_to" => "2021-01-02T00:00:00.000+00:00",
+                    "valid_from" => "2020-01-02",
+                    "valid_to" => "2021-01-02",
                     "currently_valid" => true,
                     "is_correspondence_address" => true,
                     "is_debitor_address" => true,
@@ -326,8 +326,8 @@ class AddresseeTest extends EntityTest {
                     "differing_account_holder" => "Max Mustermann",
                     "iban" => "DE12760501010003225553",
                     "note" => "Das ist eine Notiz zur Bankverbindung.",
-                    "valid_from" => "2015-03-31T00:00:00.000+00:00",
-                    "valid_to" => "2018-04-30T00:00:00.000+00:00",
+                    "valid_from" => "2015-03-31",
+                    "valid_to" => "2018-04-30",
                     "currently_valid" => true,
                     "is_main_bank_account" => true,
                 ],
@@ -342,8 +342,8 @@ class AddresseeTest extends EntityTest {
                     "tax_number_standardized" => "21634598763",
                     "tax_office_name" => "Erlangen",
                     "tax_office_number" => 9216,
-                    "valid_from" => "2016-01-01T00:00:00.000+00:00",
-                    "valid_to" => "2018-12-31T00:00:00.000+00:00",
+                    "valid_from" => "2016-01-01",
+                    "valid_to" => "2018-12-31",
                     "currently_valid" => true,
                     "is_competent_for_operational_income_tax" => true,
                     "is_competent_for_turnover_tax" => false,

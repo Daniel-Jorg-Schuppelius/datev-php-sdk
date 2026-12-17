@@ -1,0 +1,442 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "property-tax-files:upload",
+    "x-ibm-name": "datev-property-tax-file-upload-api",
+    "description": "The property tax file upload API provides a service for external users to upload a file with the corresponding metadata to the DATEV data\ncentre and forwarding to the onPremise DMS.\nService name - Property Tax File Upload to On Premise (ProFiToP)\n\n## Based on:\n  - Problem details for HTTP APIs [RFC780](https://tools.ietf.org/html/rfc7807)",
+    "x-datev-shortdescription": "The property tax file upload API is a service to upload a property tax file with the corresponding metadata \nto the DATEV data centre and forwarding to the onPremise DMS.",
+    "version": "2.1.5"
+  },
+  "servers": [
+    {
+      "url": "https://property-tax.api.datev.de/platform/v2",
+      "description": "The production API server incl. context root (property-tax)"
+    },
+    {
+      "url": "https://property-tax.api.datev.de/datev-sandbox/v2",
+      "description": "The sandbox API server incl. context root (property-tax)"
+    }
+  ],
+  "security": [
+    {
+      "datev-openid": [
+        "datev:property-tax:files:upload"
+      ],
+      "client_id": []
+    },
+    {
+      "datev-openid-sandbox": [
+        "datev:property-tax:files:upload"
+      ],
+      "client_id": []
+    },
+    {
+      "client_id": [],
+      "datev_idp_next": [
+        "datev:property-tax:files:upload"
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "name": "File Upload",
+      "description": "Services for upload a property tax file."
+    }
+  ],
+  "paths": {
+    "/master-clients/{master-client-id}/files": {
+      "post": {
+        "tags": [
+          "File Upload"
+        ],
+        "summary": "upload a file with the corresponding metadata and forwarding them to onPremise DMS.",
+        "description": "This operation provides a service to upload a single file with the corresponding metadata to the DATEV data centre and forwarding them to  OnPremise DMS. Error messages during the asynchronous part come via \"Datev Mitteilungen\". File must not be larger than 20 MB. Allowed file types are .pdf / .jpg / .jpeg / .png / .docx / .xlsx / .pptx / .txt / .tif / .tiff",
+        "operationId": "uploadFile",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MasterClientId"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "description": "A file is a binary object without any further structure, e.g., a pdf file of a purchase agreement.",
+                    "format": "binary"
+                  },
+                  "metadata": {
+                    "$ref": "#/components/schemas/Metadata"
+                  }
+                },
+                "required": [
+                  "file",
+                  "metadata"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "file accepted, successfully uploaded and forwarded to onPremise DMS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadOrderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "413": {
+            "$ref": "#/components/responses/413"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "424": {
+            "$ref": "#/components/responses/424"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "502": {
+            "$ref": "#/components/responses/502"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-codegen-request-body-name": "metadata"
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "MasterClientId": {
+        "name": "master-client-id",
+        "in": "path",
+        "description": "Master Client ID (stable technical identifier, also referred to as \"ZMOID\", short for \"Zentraler Mandant Online Identifier\"). This is the value to be used as the master-client-id parameter when accessing a single master client through this API.\n",
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"
+        },
+        "required": true,
+        "example": "76ace1ef-0c0a-446d-a35f-c8909e59708e"
+      }
+    },
+    "schemas": {
+      "Metadata": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "description": "Description of the property for which the file is uploaded. \nContent: If property/declaration of ownership: Street House number - File name (without extension).",
+            "type": "string",
+            "maxLength": 255,
+            "example": "Hauptstraße 11 - Flurplan01"
+          },
+          "file_creation_time": {
+            "description": "Time of creation of the file, timestamp according to ISO8601 'YYYY-MM-DDThh:mm:ss±hh:mm'",
+            "type": "string",
+            "format": "date-time",
+            "example": "2022-03-12T12:45:00+02:00"
+          },
+          "keywords": {
+            "description": "Other descriptive keywords for the property for the uploaded file.",
+            "type": "string",
+            "maxLength": 255,
+            "example": "Einfamilienhaus 90449 Nürnberg"
+          }
+        },
+        "required": [
+          "description",
+          "file_creation_time"
+        ]
+      },
+      "UploadOrderResponse": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "description": "ID of upload order, this will become the id of the file in DMS",
+            "type": "string",
+            "example": "BF00CD5C-0FE9-D106-5EC7-BA4FCF4A3951"
+          },
+          "file_name": {
+            "description": "Name of the file",
+            "type": "string",
+            "example": "Testrechnung-Eingang.pdf"
+          },
+          "file_size": {
+            "description": "File size in bytes",
+            "type": "integer",
+            "format": "int64",
+            "example": "300"
+          },
+          "upload_time": {
+            "description": "Import time in accordance with ISO8601 'YYYY-MM-DDThh:mm:ss±hh:mm'",
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProblemDetails": {
+        "description": "Problem Details for HTTP APIs [RFC7807]",
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "A URI reference [RFC3986] that identifies the\nproblem type. This specification encourages that, when\ndereferenced, it provide human-readable documentation for the\nproblem type (e.g., using HTML [W3C.REC-html5-20141028]).  When\nthis member is not present, its value is assumed to be\n\"about:blank\".\n",
+            "type": "string"
+          },
+          "title": {
+            "description": "A short, human-readable summary of the problem\ntype. It SHOULD NOT change from occurrence to occurrence of the\nproblem, except for purposes of localization (e.g., using\nproactive content negotiation; see [RFC7231], Section 3.4).\n",
+            "type": "string"
+          },
+          "status": {
+            "description": "The HTTP status code ([RFC7231], Section 6)\ngenerated by the origin server for this occurrence of the problem.\n",
+            "type": "number"
+          },
+          "detail": {
+            "description": "A human-readable explanation specific to this\noccurrence of the problem.\n",
+            "type": "string"
+          },
+          "instance": {
+            "description": "Contains a URI reference to a DATEV Hilfe-Center document that describes the problem encountered in detail and recommends solutions. \nThis attribute is only filled for problems where the end user can contribute to the solution himself. \nThe application using this API should pass the URI reference to the end user.\n",
+            "type": "string"
+          }
+        },
+        "example": {
+          "status": 424,
+          "title": "Failed Dependency",
+          "detail": "Abo does not exist",
+          "instance": "https://www.datev.de/hilfe/1024066"
+        }
+      }
+    },
+    "responses": {
+      "400": {
+        "description": "BAD REQUEST - possible reasons are:\n- parameter missing\n- wrong body format\n- virus scan reports an infestation\n- ZMOID-Format is wrong\n\nFor the reasons where the end user can contribute to the solution himself, \nthe ProblemDetails object in the responce body contains in the attribute 'instance' a URI reference to a DATEV Hilfe-Center document, \nwhich describes the occurred problem exactly and recommends solutions.\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "UNAUTHORIZED - possible reasons are:\n- the access token is missing, expired or was not accepted by a required DATEV API\n\nThe caller has to obtain a new access token and repeat the request.\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "FORBIDDEN - possible reasons are:\n- not allowed to execute\n\nThe ProblemDetails object in responce body contains in the attribute 'instance' a URI reference to a DATEV Hilfe-Center document, \nwhich describes the occurred problem exactly and recommends solutions.\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "NOT FOUND - possible reasons are:\n- ZMOID doesn't exist\n\nThe ProblemDetails object in responce body contains in the attribute 'instance' a URI reference to a DATEV Hilfe-Center document, \nwhich describes the occurred problem exactly and recommends solutions.\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "413": {
+        "description": "PAYLOAD TOO LARGE - possible reasons are:\n- The request entity is larger than limits defined by server. See description of file for upload limit.\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "415": {
+        "description": "WRONG MEDIATYPE - possible reasons are:\n- Content-type header missing\n- Content-type header wrong\n- file extension is wrong. See description of file for allowed file extension.\n\nThe ProblemDetails object in responce body contains in the attribute 'instance' a URI reference to a DATEV Hilfe-Center document, \nwhich describes the occurred problem exactly and recommends solutions.\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "424": {
+        "description": "FAILED DEPENDENCY - possible reasons are:\n- DMS-Abo is missing\n\nThe ProblemDetails object in responce body contains in the attribute 'instance' a URI reference to a DATEV Hilfe-Center document, \nwhich describes the occurred problem exactly and recommends solutions.\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Internal Server Error - various runtime errors\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "502": {
+        "description": "BAD GATEWAY - possible reasons are:\n- an error occurred at a service\n- a service does not respond\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "SERVICE UNAVAILABLE - possible reasons are:\n- server is down for maintenance\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "datev-openid": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-openid",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://login.datev.de/openid/authorize",
+            "tokenUrl": "https://api.datev.de/token",
+            "scopes": {
+              "datev:property-tax:files:upload": "upload file with the DATEV service Property Tax File Upload to On Premise (ProFiToP)"
+            }
+          }
+        }
+      },
+      "datev-openid-sandbox": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-openid-sandbox",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://login.datev.de/openidsandbox/authorize",
+            "tokenUrl": "https://sandbox-api.datev.de/token",
+            "scopes": {
+              "datev:property-tax:files:upload": "upload file with the DATEV service Property Tax File Upload to On Premise (ProFiToP)"
+            }
+          }
+        }
+      },
+      "client_id": {
+        "type": "apiKey",
+        "description": "",
+        "name": "X-Datev-Client-Id",
+        "in": "header",
+        "x-key-type": "client_id"
+      },
+      "datev_idp_next": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-idp-next",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/authorize",
+            "tokenUrl": "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/access_token",
+            "scopes": {
+              "datev:property-tax:files:upload": "upload file with the DATEV service Property Tax File Upload to On Premise (ProFiToP)"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ibm-configuration": {
+    "type": "rest",
+    "phase": "realized",
+    "enforced": true,
+    "testable": true,
+    "categories": [
+      "Online API",
+      "Tax"
+    ],
+    "cors": {
+      "enabled": true
+    },
+    "application-authentication": {
+      "certificate": false
+    },
+    "oauth-servers": {
+      "datev-openid": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://api.datev.de/token"
+          ],
+          "authorizationUrls": [
+            "https://login.datev.de/openid/authorize"
+          ],
+          "refreshUrls": []
+        }
+      },
+      "datev-openid-sandbox": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://sandbox-api.datev.de/token"
+          ],
+          "authorizationUrls": [
+            "https://login.datev.de/openidsandbox/authorize"
+          ],
+          "refreshUrls": []
+        }
+      },
+      "datev_idp_next": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/access_token"
+          ],
+          "authorizationUrls": [
+            "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/authorize"
+          ],
+          "refreshUrls": []
+        }
+      }
+    }
+  },
+  "x-ibm-endpoints": [
+    {
+      "url": "https://property-tax.api.datev.de/platform/v2",
+      "description": "The production API server incl. context root (property-tax)"
+    },
+    {
+      "url": "https://property-tax.api.datev.de/datev-sandbox/v2",
+      "description": "The sandbox API server incl. context root (property-tax)"
+    }
+  ]
+}

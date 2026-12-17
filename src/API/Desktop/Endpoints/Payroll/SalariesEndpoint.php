@@ -33,6 +33,14 @@ class SalariesEndpoint extends PayrollEndpointAbstract implements SearchableEndp
                 return null;
             }
 
+            // Die Spec nennt für GET /salaries/{salary-id} die Listenantwort, die Beschreibung einen Lohn.
+            if (str_starts_with(ltrim($response), '[')) {
+                $salaries = Salaries::fromJson($response, self::$logger);
+
+                return $salaries->find(static fn (Salary $salary): bool => ($salary->toArray()['id'] ?? null) === $id->toString())
+                    ?? $salaries->getFirstValue();
+            }
+
             return Salary::fromJson($response, self::$logger);
         }, "Fetching Salary (ID: {$id->toString()})");
     }
@@ -51,5 +59,32 @@ class SalariesEndpoint extends PayrollEndpointAbstract implements SearchableEndp
 
             return Salaries::fromJson($response, self::$logger);
         }, "Searching Salaries");
+    }
+
+    /**
+     * @param array<string, mixed> $queryParams
+     */
+    public function searchForEmployee(ID $employeeId, array $queryParams = []): ?Salaries {
+        return $this->logDebugWithTimer(function () use ($employeeId, $queryParams) {
+            $response = parent::getContents($queryParams, [], $this->employeeUrl($employeeId));
+
+            if (empty($response) || $response === '[]') {
+                return null;
+            }
+
+            return Salaries::fromJson($response, self::$logger);
+        }, "Searching Salaries for Employee (ID: {$employeeId->toString()})");
+    }
+
+    public function getForEmployee(ID $employeeId, ID $id): ?Salary {
+        return $this->logDebugWithTimer(function () use ($employeeId, $id) {
+            $response = parent::getContents([], [], $this->employeeUrl($employeeId, $id));
+
+            if (empty($response) || $response === '[]') {
+                return null;
+            }
+
+            return Salary::fromJson($response, self::$logger);
+        }, "Fetching Salary (ID: {$id->toString()}) for Employee (ID: {$employeeId->toString()})");
     }
 }

@@ -1,0 +1,769 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "accounting:file-import",
+    "description": "The web service is required for the data service \"\"DATEV Rechnungsdatenservice 2.0\" and transfers invoice data including the receipt link to the DATEV data center in unchanged form.\n\nThe delivered invoice data is converted there and transferred to the DATEV accounting programs (DATEV Kanzlei-Rechnungswesen, DATEV Mittelstand Faktura Rechnungswesen) for further processing.\n\nIt is recommended to use this API together with the following APIs:\naccounting:clients = query of metadata and to check whether the prerequisites for use (e.g. rights activation) are fulfilled on the customer side\naccounting:documents = transmission of digital documents incl. GUID (for the document link) to \"Belege online\" (part of \"Unternehmen online\")\n",
+    "termsOfService": "https://www.datev.de/web/de/m/ueber-datev/das-unternehmen/agb/?stat_Mparam=int_url_datev_agb",
+    "contact": {
+      "name": "DATEV Schnittstellenberatung",
+      "email": "schnittstellenberatung@datev.de"
+    },
+    "license": {
+      "name": "DATEV eG",
+      "url": "http://www.datev.de"
+    },
+    "version": "2.0.11",
+    "x-ibm-name": "accounting-file-import"
+  },
+  "servers": [
+    {
+      "url": "https://accounting-file-import.api.datev.de/platform/v2"
+    },
+    {
+      "url": "https://accounting-file-import.api.datev.de/platform-sandbox/v2"
+    }
+  ],
+  "security": [
+    {
+      "datev_openid": [
+        "datev:file:import"
+      ],
+      "client_id": []
+    },
+    {
+      "datev_openid_sandbox": [
+        "sandboxaccounting"
+      ],
+      "client_id": []
+    },
+    {
+      "datev_idp_next": [
+        "datev:file:import"
+      ],
+      "client_id": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "file-import",
+      "description": "Import a file"
+    },
+    {
+      "name": "import-logs",
+      "description": "Check status"
+    }
+  ],
+  "paths": {
+    "/clients/{client-id}/files/import": {
+      "post": {
+        "tags": [
+          "file-import"
+        ],
+        "summary": "Import files into DATEV systems for later processing",
+        "description": "This endpoits accepts invoice documents based on UN/CEFACT format.\n",
+        "operationId": "importInvoice",
+        "parameters": [
+          {
+            "name": "client-id",
+            "in": "path",
+            "description": "ID of the client associated with the file",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Request-Id",
+            "in": "header",
+            "description": "Eindeutige Id des eingehenden Requests\n",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Client-Application-Name",
+            "in": "header",
+            "description": "Name of the system uploading the file (will be overwritten by values used for the client registration)\n",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Client-Application-Version",
+            "in": "header",
+            "description": "Version of the system uploading the file (will be overwritten by values used for the client registration)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Client-Application-Vendor",
+            "in": "header",
+            "description": "Vendor of the system uploading the file (will be overwritten by values used for the client registration)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file",
+                  "source_client_id",
+                  "source_client_name",
+                  "source_client_uri",
+                  "source_user_email"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "description": "The filename must be unique and should be an UUID/GUID that identifies the uploaded file. Files with the same filename will be handled as one.\nUnallowed characters in filename will be automatically replaced by an underscore ('_') (for more details http://www.datev.de/hilfe/1023095).\n\nAlso there is no limit in file occurences per request, if there are multipile files uploaded, only the first file will be processed,\nall other files will be ignored.\n\nMax allowed size per file: 1MB\nMax allowed size per upload request: 100MB\n\nThe header fields of the request part must match the type of file:\n- Invoices\n  - Content-Type\n    - application/xml\n  - Content-Disposition\n    - form-data; name=\"file\" filename=\"&lt;unique identifier&gt;\"\n",
+                    "format": "binary"
+                  },
+                  "source_client_uri": {
+                    "type": "string",
+                    "description": "URI of the system uploading the invoice.\n"
+                  },
+                  "source_client_name": {
+                    "type": "string",
+                    "description": "Display name of the system uploading the invoice.\n"
+                  },
+                  "source_user_email": {
+                    "type": "string",
+                    "description": "Contact information for the source system.\n"
+                  },
+                  "source_client_id": {
+                    "type": "string",
+                    "description": "Identification for the source system.\n"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "303": {
+            "description": "All files have been succesfully received and are now being processed. The file will be deleted should it be infected by viruses or contain malicious bytecode. You will be able to query the status of all affected files with the returned url.\n",
+            "headers": {
+              "Retry-After": {
+                "description": "minimum period of time in seconds, to wait before import_log should be checked.\n",
+                "schema": {
+                  "type": "integer",
+                  "example": ""
+                }
+              },
+              "Location": {
+                "description": "redirect url to check import_log, as root relative url. Example:\n   /accounting/v2/import-logs/8a772151-6c21-40fe-96ae-4d42cbeeda5a\n",
+                "schema": {
+                  "type": "string"
+                },
+                "example": ""
+              }
+            }
+          },
+          "400": {
+            "description": "Request did not match specification",
+            "content": {
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Client or user could not be successfully authenticated."
+          },
+          "403": {
+            "description": "Importing a file is not allowed. This can be caused by the shop not having been granted the correct scopes or by a missing contract or the user has no permission.",
+            "content": {
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The client could not be found. This might indicate that the client from request path is wrong, incomplete or not valid anymore."
+          },
+          "413": {
+            "description": "File import failed as the complete file size exceeds the maximum size additional information about the affected part and the maximum size is provided as error-message. The number of files that have been uploaded correctly and a Id indentifying the upload request will be contained in the error-message.",
+            "content": {
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Complete import of invoices failed as the schema of one or more files could not be correctly validated. Please see the error-message as to which files have been accepted and which were not.",
+            "content": {
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unexpected error occurred",
+            "content": {
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clients/{client-id}/files/import-logs": {
+      "get": {
+        "tags": [
+          "import-logs"
+        ],
+        "summary": "Retrieves metadata of 10 files matching the given filter",
+        "operationId": "getImportLogs",
+        "parameters": [
+          {
+            "name": "client-id",
+            "in": "path",
+            "description": "ID of the client associated with the file",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "description": "Number of items to skip when retrieving the list\n",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "description": "Max number of items to return when querying the list. If no value is entered or a value greater than 10 is entered, then only 10 entries will be returned.\n",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metadata of the files",
+            "content": {
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportLog"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request could not be successfully authenticated."
+          },
+          "403": {
+            "description": "Retrieval of import logs is not allowed. This can be caused by the shop not having been granted the correct scopes or by a missing contract or the user has no permission."
+          },
+          "404": {
+            "description": "Retrieval of import logs is not allowed. This can be caused by the shop not having been granted the correct scopes or by a missing contract or the user has no permission."
+          },
+          "default": {
+            "description": "Unexpected error occurred",
+            "content": {
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clients/{client-id}/files/import-logs/{log-id}": {
+      "get": {
+        "tags": [
+          "import-logs"
+        ],
+        "summary": "Retrieves metadata of 10 files matching the given filter",
+        "operationId": "getImportLog",
+        "parameters": [
+          {
+            "name": "client-id",
+            "in": "path",
+            "description": "ID of the client associated with the file",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "log-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metadata of the files",
+            "content": {
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportLog"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request could not be successfully authenticated."
+          },
+          "403": {
+            "description": "Retrieval of import logs is not allowed. This can be caused by the shop not having been granted the correct scopes or by a missing contract or the user has no permission."
+          },
+          "404": {
+            "description": "Retrieval of import logs is not allowed. This can be caused by the shop not having been granted the correct scopes or by a missing contract or the user has no permission."
+          },
+          "default": {
+            "description": "Unexpected error occurred",
+            "content": {
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A URI reference [RFC3986](https://tools.ietf.org/html/rfc3986) that identifies the\nproblem type.  This specification encourages that, when\ndereferenced, it provides human-readable documentation for the\nproblem type (e.g., using HTML [W3C.REC-html5-20141028]).  When\nthis member is not present, its value is assumed to be\n\"about:blank\".\n"
+          },
+          "title": {
+            "type": "string",
+            "description": "A short, human-readable summary of the problem\ntype.  It SHOULD NOT change from occurrence to occurrence of the\nproblem, except for purposes of localization (e.g., using\nproactive content negotiation; see [RFC7231](https://tools.ietf.org/html/rfc7231#section-3.4), Section 3.4).\n"
+          },
+          "status": {
+            "type": "number",
+            "description": "The HTTP status code ([RFC7231](https://tools.ietf.org/html/rfc7231#section-6), Section 6)\ngenerated by the origin server for this occurrence of the problem.\n"
+          },
+          "detail": {
+            "type": "string",
+            "description": "A human-readable explanation specific to this\noccurrence of the problem.\n"
+          },
+          "instance": {
+            "type": "string",
+            "description": "A URI reference that identifies the specific\noccurrence of the problem.  It may or may not yield further\ninformation if dereferenced.\n"
+          },
+          "extensions": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              },
+              "additional_messages": {
+                "$ref": "#/components/schemas/AdditionalProblemMessages"
+              }
+            },
+            "description": "DATEV extension to [RFC7807](https://tools.ietf.org/html/rfc7807)"
+          }
+        },
+        "example": {
+          "title": "Problem Details for according to [RFC7807] for a bad request.",
+          "status": 400
+        }
+      },
+      "AdditionalProblemMessages": {
+        "type": "array",
+        "items": {
+          "required": [
+            "id",
+            "severity"
+          ],
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "message id"
+            },
+            "description": {
+              "type": "string",
+              "description": "message text"
+            },
+            "severity": {
+              "type": "string",
+              "description": "error, warning, information"
+            },
+            "help_uri": {
+              "type": "string",
+              "description": "http://www.datev.de/hilfe/123456"
+            },
+            "path": {
+              "type": "string",
+              "description": "Path information about affected resource."
+            },
+            "affected_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "field name ( e.g. json field name )"
+              }
+            }
+          }
+        }
+      },
+      "ImportLog": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identifies the import process"
+          },
+          "correlation_id": {
+            "type": "string",
+            "description": "Unique identifier of the common logical transaction as an end-to-end reference about all systems involved (like SEPA end-to-end reference). Default: Intitial Request-Id\n"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Timestamp when the service received the file (automatically created).",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "user": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "description": "Contact address of the user associated with the request."
+                  }
+                }
+              },
+              "application": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Name of the client application"
+                  },
+                  "vendor": {
+                    "type": "string",
+                    "description": "Vendor of the client application"
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "Version of the client application"
+                  }
+                }
+              },
+              "client": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Identifier of the requesting system"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Human-readable name of the requesting system"
+                  }
+                }
+              }
+            },
+            "description": "Information about the file source."
+          },
+          "affected_objects": {
+            "type": "array",
+            "description": "References to the affected objects.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "Identifies the type of associated object. Content-Disposition.name"
+                },
+                "id": {
+                  "type": "string",
+                  "description": "Identifier (unique id) of the associated object. Content-Disposition.filename"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "PROCESSING",
+                    "VIRUS_CHECK_FAILED",
+                    "CONTENT_VALIDATION_FAILED",
+                    "INVOICE_DATE_OUTDATED",
+                    "REJECTED",
+                    "PROCESSED"
+                  ]
+                },
+                "validation_errors": {
+                  "$ref": "#/components/schemas/AdditionalProblemMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "200-import-log": {
+        "description": "Metadata of the files",
+        "content": {
+          "application/json;charset=utf-8": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ImportLog"
+              }
+            }
+          }
+        }
+      },
+      "303-import": {
+        "description": "All files have been succesfully received and are now being processed. The file will be deleted should it be infected by viruses or contain malicious bytecode. You will be able to query the status of all affected files with the returned url.\n",
+        "headers": {
+          "Retry-After": {
+            "description": "minimum period of time in seconds, to wait before import_log should be checked.\n",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          "Location": {
+            "description": "redirect url to check import_log, as root relative url. Example:\n   /accounting/v2/import-logs/8a772151-6c21-40fe-96ae-4d42cbeeda5a\n",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {}
+      },
+      "400-import": {
+        "description": "Request did not match specification",
+        "content": {
+          "application/json;charset=utf-8": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "401-import": {
+        "description": "Client or user could not be successfully authenticated.",
+        "content": {}
+      },
+      "401-import-log": {
+        "description": "The request could not be successfully authenticated.",
+        "content": {}
+      },
+      "403-import": {
+        "description": "Importing a file is not allowed. This can be caused by the shop not having been granted the correct scopes or by a missing contract or the user has no permission.",
+        "content": {
+          "application/json;charset=utf-8": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "403-import-log": {
+        "description": "Retrieval of import logs is not allowed. This can be caused by the shop not having been granted the correct scopes or by a missing contract or the user has no permission.",
+        "content": {}
+      },
+      "404-import": {
+        "description": "The client could not be found. This might indicate that the client from request path is wrong, incomplete or not valid anymore.",
+        "content": {}
+      },
+      "404-import-log": {
+        "description": "The tenant or import log could not be found.",
+        "content": {}
+      },
+      "413-import": {
+        "description": "File import failed as the complete file size exceeds the maximum size additional information about the affected part and the maximum size is provided as error-message. The number of files that have been uploaded correctly and a Id indentifying the upload request will be contained in the error-message.",
+        "content": {
+          "application/json;charset=utf-8": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "422-import": {
+        "description": "Complete import of invoices failed as the schema of one or more files could not be correctly validated. Please see the error-message as to which files have been accepted and which were not.",
+        "content": {
+          "application/json;charset=utf-8": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "default": {
+        "description": "Unexpected error occurred",
+        "content": {
+          "application/json;charset=utf-8": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "client-id": {
+        "name": "client-id",
+        "in": "path",
+        "description": "ID of the client associated with the file",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "29098-100"
+      }
+    },
+    "securitySchemes": {
+      "client_secret": {
+        "type": "apiKey",
+        "name": "X-DATEV-Client-Secret",
+        "in": "header",
+        "x-key-type": "client_secret"
+      },
+      "client_id": {
+        "type": "apiKey",
+        "name": "X-DATEV-Client-Id",
+        "in": "header",
+        "x-key-type": "client_id"
+      },
+      "datev_openid": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-openid",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://login.datev.de/openid/authorize",
+            "tokenUrl": "https://api.datev.de/token",
+            "scopes": {
+              "datev:file:import": "Enables the transfer of invoice data in unchanged form to the DATEV data center for the generation of posting proposals in financial accounting."
+            }
+          }
+        }
+      },
+      "datev_openid_sandbox": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-openid-sandbox",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://login.datev.de/openidsandbox/authorize",
+            "tokenUrl": "https://sandbox-api.datev.de/token",
+            "scopes": {
+              "sandboxaccounting": "Enables the transfer of invoice data in unchanged form to the DATEV data center for the generation of posting proposals in financial accounting."
+            }
+          }
+        }
+      },
+      "datev_idp_next": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-idp-next",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/authorize",
+            "tokenUrl": "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/access_token",
+            "scopes": {
+              "datev:file:import": "Enables the transfer of invoice data in unchanged form to the DATEV data center for the generation of posting proposals in financial accounting."
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ibm-configuration": {
+    "cors": {
+      "enabled": true,
+      "policy": [
+        {
+          "allow-credentials": true,
+          "allow-origin": [
+            "https://datevdeveloper.datev.de"
+          ]
+        }
+      ]
+    },
+    "type": "rest",
+    "phase": "realized",
+    "enforced": true,
+    "testable": true,
+    "application-authentication": {
+      "certificate": false
+    },
+    "oauth-servers": {
+      "datev_openid": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://api.datev.de/token"
+          ],
+          "authorizationUrls": [
+            "https://login.datev.de/openid/authorize"
+          ],
+          "refreshUrls": []
+        }
+      },
+      "datev_openid_sandbox": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://sandbox-api.datev.de/token"
+          ],
+          "authorizationUrls": [
+            "https://login.datev.de/openidsandbox/authorize"
+          ],
+          "refreshUrls": []
+        }
+      },
+      "datev_idp_next": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/access_token"
+          ],
+          "authorizationUrls": [
+            "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/authorize"
+          ],
+          "refreshUrls": []
+        }
+      }
+    }
+  },
+  "x-ibm-endpoints": [
+    {
+      "url": "https://accounting-file-import.api.datev.de/platform/v2"
+    },
+    {
+      "url": "https://accounting-file-import.api.datev.de/platform-sandbox/v2"
+    }
+  ]
+}

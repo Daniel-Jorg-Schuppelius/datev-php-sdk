@@ -12,12 +12,11 @@ namespace Datev\API\Desktop\Endpoints\ClientMasterData;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
-use Datev\Entities\ClientMasterData\Addressees\{Addressee, Addressees};
+use Datev\Contracts\Abstracts\API\Desktop\ClientMasterData\MasterDataEndpointAbstract;
+use Datev\Entities\ClientMasterData\Addressees\{Addressee, AddresseeID, Addressees};
 use InvalidArgumentException;
 
-class AddresseesEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
-    protected string $endpointPrefix = 'master-data/v1';
+class AddresseesEndpoint extends MasterDataEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpoint = 'addressees';
 
     /**
@@ -54,5 +53,26 @@ class AddresseesEndpoint extends EndpointAbstract implements SearchableEndpointI
 
             return Addressees::fromJson($response, self::$logger);
         }, 'Searching Addressees');
+    }
+
+    /**
+     * $nationalRight ("german" oder "austrian") legt das Recht des Adressaten fest;
+     * ohne Angabe gilt das des installierten Produkts.
+     *
+     * @param 'german'|'austrian'|null $nationalRight
+     */
+    public function create(Addressee $addressee, ?string $nationalRight = null): ?AddresseeID {
+        return $this->logDebugWithTimer(function () use ($addressee, $nationalRight) {
+            $id = $this->createObject($this->getEndpointUrl(), $addressee, ['national-right' => $nationalRight]);
+
+            return $id === null ? null : new AddresseeID($id);
+        }, 'Creating Addressee');
+    }
+
+    public function update(ID $id, Addressee $addressee): bool {
+        return $this->logDebugWithTimer(
+            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$id->toString()}", $id, $addressee),
+            "Updating Addressee (ID: {$id->toString()})"
+        );
     }
 }

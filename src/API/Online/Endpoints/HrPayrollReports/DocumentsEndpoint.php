@@ -93,10 +93,7 @@ class DocumentsEndpoint extends ClientScopedEndpointAbstract {
     public function getDocumentsMetadata(array $queryParams = []): ?DocumentsMetadata {
         return $this->logDebugWithTimer(function () use ($queryParams) {
             $urlPath = "{$this->getEndpointUrl()}-metadata";
-            $queryString = http_build_query($queryParams);
-            if ($queryString !== '') {
-                $urlPath .= "?{$queryString}";
-            }
+            $urlPath = self::withQuery($urlPath, $queryParams);
 
             $response = parent::getContents([], [], $urlPath);
 

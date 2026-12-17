@@ -25,4 +25,15 @@ class FailedResponse extends NamedEntity {
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
     }
+
+    /**
+     * Position des Satzes in der gesendeten Liste.
+     */
+    public function getIndex(): ?int {
+        return $this->index ?? null;
+    }
+
+    public function getReason(): ?Reason {
+        return $this->reason ?? null;
+    }
 }

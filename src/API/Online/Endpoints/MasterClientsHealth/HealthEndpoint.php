@@ -12,25 +12,11 @@ declare(strict_types=1);
 
 namespace Datev\API\Online\Endpoints\MasterClientsHealth;
 
-use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Online\EndpointAbstract;
-use Datev\Entities\Online\Common\Health\Health;
+use Datev\Contracts\Abstracts\API\Online\HealthEndpointAbstract;
 
 /**
- * master-data:master-clients-health v3: Spring-Boot-Actuator-Healthcheck.
+ * master-data:master-clients-health v3: Spring-Boot-Actuator-Healthcheck (Pfad ohne actuator/).
  */
-class HealthEndpoint extends EndpointAbstract {
+class HealthEndpoint extends HealthEndpointAbstract {
     protected string $endpoint = 'health';
-
-    public function get(?ID $id = null): ?Health {
-        return $this->logDebugWithTimer(function () {
-            $response = parent::getContents();
-
-            if (empty($response)) {
-                return null;
-            }
-
-            return Health::fromJson($response, self::$logger);
-        }, 'Fetching Health');
-    }
 }

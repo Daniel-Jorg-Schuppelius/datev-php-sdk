@@ -16,6 +16,7 @@ use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInt
 use APIToolkit\Entities\ID;
 use Datev\Contracts\Abstracts\API\Desktop\Payroll\PayrollEndpointAbstract;
 use Datev\Entities\Payroll\Accounts\{Account, Accounts};
+use Datev\Entities\Payroll\BatchResponse\BatchResponse;
 use InvalidArgumentException;
 
 class AccountEndpoint extends PayrollEndpointAbstract implements SearchableEndpointInterface {
@@ -56,5 +57,15 @@ class AccountEndpoint extends PayrollEndpointAbstract implements SearchableEndpo
 
             return Accounts::fromJson($response, self::$logger);
         }, "Searching Accounts");
+    }
+
+    public function update(ID $employeeId, Account $account): bool {
+        return $this->logDebugWithTimer(function () use ($employeeId, $account) {
+            return parent::putContents($account->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+        }, "Updating Account for Employee (ID: {$employeeId->toString()})");
+    }
+
+    public function updateBatch(Accounts $accounts): ?BatchResponse {
+        return $this->logDebugWithTimer(fn () => $this->updateObjects($this->resourceUrl(), $accounts), 'Updating Accounts');
     }
 }

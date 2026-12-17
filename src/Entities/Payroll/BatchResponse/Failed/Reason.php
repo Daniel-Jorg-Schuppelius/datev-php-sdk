@@ -34,4 +34,16 @@ class Reason extends NamedEntity implements IdentifiableNamedEntityInterface {
     public function getID(): ?RequestID {
         return $this->request_id;
     }
+
+    public function getError(): ?string {
+        return $this->error ?? null;
+    }
+
+    public function getErrorDescription(): ?string {
+        return $this->error_description ?? null;
+    }
+
+    public function getAdditionalMessages(): ?AdditionalMessages {
+        return $this->additional_messages ?? null;
+    }
 }

@@ -32,7 +32,7 @@ class ReportsEndpoint extends TenantScopedEndpointAbstract {
         $tenantId = self::idToString($this->tenantId);
 
         $this->logDebugWithTimer(function () use ($report, $requestId) {
-            $options = [];
+            $options = ['retry_non_idempotent' => false];
             if ($requestId !== null) {
                 $options['headers'] = ['Request-Id' => $requestId];
             }

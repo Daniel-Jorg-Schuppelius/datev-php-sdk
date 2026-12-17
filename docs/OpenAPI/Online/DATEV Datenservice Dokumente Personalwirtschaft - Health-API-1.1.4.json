@@ -1,0 +1,204 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "version": "1.1.4",
+    "title": "DATEV Datenservice Dokumente Personalwirtschaft - Health-API",
+    "description": "Health-Check-API",
+    "x-ibm-name": "hr-documents-health",
+    "contact": {
+      "url": "https://developer.datev.de/en/help"
+    },
+    "x-datevInfo": {
+      "levelOfAssurance": 2,
+      "copyright": {
+        "description": "DATEV Licence",
+        "url": "https://go.datev.de/agb/"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://hr-documents.api.datev.de/platform/v1/",
+      "description": "Production URL"
+    },
+    {
+      "url": "https://hr-documents.api.datev.de/platform-sandbox/v1/"
+    }
+  ],
+  "x-ibm-configuration": {
+    "type": "rest",
+    "application-authentication": {
+      "certificate": false
+    },
+    "oauth-servers": {
+      "datev_openid": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://api.datev.de/token"
+          ],
+          "authorizationUrls": [
+            "https://login.datev.de/openid/authorize"
+          ],
+          "refreshUrls": []
+        }
+      },
+      "datev_openid_sandbox": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://sandbox-api.datev.de/token"
+          ],
+          "authorizationUrls": [
+            "https://login.datev.de/openidsandbox/authorize"
+          ],
+          "refreshUrls": []
+        }
+      },
+      "datev_idp_next": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/access_token"
+          ],
+          "authorizationUrls": [
+            "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/authorize"
+          ],
+          "refreshUrls": []
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "health"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "client_secret": {
+        "type": "apiKey",
+        "name": "X-Datev-Client-Secret",
+        "in": "header",
+        "x-key-type": "client_secret"
+      },
+      "client_id": {
+        "type": "apiKey",
+        "name": "X-Datev-Client-ID",
+        "in": "header",
+        "x-key-type": "client_id"
+      },
+      "datev_openid": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-openid",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://login.datev.de/openid/authorize",
+            "tokenUrl": "https://api.datev.de/token",
+            "scopes": {
+              "openid": "Standard Scope"
+            }
+          }
+        }
+      },
+      "datev_openid_sandbox": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-openid-sandbox",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://login.datev.de/openidsandbox/authorize",
+            "tokenUrl": "https://sandbox-api.datev.de/token",
+            "scopes": {
+              "openid": "Standard Scope"
+            }
+          }
+        }
+      },
+      "datev_idp_next": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-idp-next",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/authorize",
+            "tokenUrl": "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/access_token",
+            "scopes": {
+              "openid": "Standard Scope"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "HealthStatus": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "UP",
+              "DOWN"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/actuator/health": {
+      "get": {
+        "tags": [
+          "Actuator"
+        ],
+        "security": [
+          {
+            "client_id": [],
+            "client_secret": []
+          },
+          {
+            "client_id": [],
+            "datev_openid": [
+              "openid"
+            ]
+          },
+          {
+            "client_id": [],
+            "datev_openid_sandbox": [
+              "openid"
+            ]
+          },
+          {
+            "client_id": [],
+            "datev_idp_next": [
+              "openid"
+            ]
+          }
+        ],
+        "summary": "Actuator web endpoint 'health'",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                },
+                "example": [
+                  {
+                    "status": "UP"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ibm-endpoints": [
+    {
+      "url": "https://hr-documents.api.datev.de/platform/v1/",
+      "description": "Production URL"
+    },
+    {
+      "url": "https://hr-documents.api.datev.de/platform-sandbox/v1/"
+    }
+  ]
+}

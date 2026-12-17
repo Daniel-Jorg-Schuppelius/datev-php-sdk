@@ -44,4 +44,43 @@ abstract class IndividualReferencesAbstract extends EndpointAbstract implements 
             return IndividualReferences::fromJson($response, self::$logger);
         }, 'Searching IndividualReferences');
     }
+
+    /**
+     * Laut Spec antwortet DATEV mit einer Liste; geliefert wird ihr erster Eintrag.
+     * Nie wiederholt: ein zweiter Versuch legte den Wert doppelt an.
+     */
+    public function create(IndividualReference $reference): ?IndividualReference {
+        return $this->logDebugWithTimer(function () use ($reference) {
+            $payload = $reference->toArray();
+            unset($payload['id']);
+            $response = parent::postContents($payload, ['retry_non_idempotent' => false], $this->getEndpointUrl(), 200);
+
+            if ($response === '' || $response === '[]') {
+                return null;
+            }
+
+            if (str_starts_with(ltrim($response), '[')) {
+                return IndividualReferences::fromJson($response, self::$logger)->getValues()[0] ?? null;
+            }
+
+            return IndividualReference::fromJson($response, self::$logger);
+        }, 'Creating IndividualReference');
+    }
+
+    /**
+     * Die Spec verlangt die ID auch im Body; sie folgt dem Pfad.
+     */
+    public function update(ID $id, IndividualReference $reference): bool {
+        return $this->logDebugWithTimer(
+            fn () => parent::putContents(['id' => $id->toString()] + $reference->toArray(), [], "{$this->getEndpointUrl()}/{$id->toString()}", 204) === 'success',
+            "Updating IndividualReference (ID: {$id->toString()})"
+        );
+    }
+
+    public function delete(ID $id): bool {
+        return $this->logDebugWithTimer(
+            fn () => parent::deleteContents([], "{$this->getEndpointUrl()}/{$id->toString()}") === 'success',
+            "Deleting IndividualReference (ID: {$id->toString()})"
+        );
+    }
 }

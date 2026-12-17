@@ -19,25 +19,25 @@ use Psr\Log\LoggerInterface;
  * Fehlzeit für Lohn und Gehalt (LuG).
  */
 class AbsenceLug extends NamedEntity {
-    protected string $id;
+    protected ?string $id;
 
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected string $date_of_emergence;
+    protected ?string $date_of_emergence;
 
-    protected string $reason_for_absence;
+    protected ?string $reason_for_absence;
 
-    protected int $salary_type_id;
+    protected ?int $salary_type_id;
 
-    protected float $hours;
+    protected ?float $hours;
 
-    protected float $days;
+    protected ?float $days;
 
-    protected float $differing_factor;
+    protected ?float $differing_factor;
 
-    protected float $differing_pay_change;
+    protected ?float $differing_pay_change;
 
-    protected string $cost_center_id;
+    protected ?string $cost_center_id;
 
     /**
      * @param array<string, mixed>|object|null $data

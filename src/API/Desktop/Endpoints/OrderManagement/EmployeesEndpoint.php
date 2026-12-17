@@ -19,7 +19,7 @@ use Datev\Entities\OrderManagement\Employees\{Employee, Employees};
 use InvalidArgumentException;
 
 /**
- * @deprecated Die Ressource /employees fehlt in der DATEV-Spezifikation Order Management 1.4.8.
+ * @deprecated Die Ressource /employees fehlt in der DATEV-Spezifikation Order Management 1.4.9.
  */
 class EmployeesEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
     protected string $endpointPrefix = 'order-management/v1';

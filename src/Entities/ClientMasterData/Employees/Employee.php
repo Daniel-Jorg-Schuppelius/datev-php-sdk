@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Datev\Entities\ClientMasterData\Employees;
 
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\Establishments\ID\EstablishmentID;
 use Datev\Entities\ClientMasterData\FunctionalAreas\ID\FunctionalAreaID;
 use Datev\Entities\Common\{EmailAddress, FaxNumber, NaturalPersonID, OrganizationID};
@@ -20,6 +21,8 @@ use Datev\Entities\Common\Employees\Employee as BaseEmployee;
 use Datev\Enums\Status;
 
 class Employee extends BaseEmployee {
+    use DateOnlyFormat;
+
     protected ?string $display_name;
     protected ?EmailAddress $email;
     protected ?DateTime $entry_date;

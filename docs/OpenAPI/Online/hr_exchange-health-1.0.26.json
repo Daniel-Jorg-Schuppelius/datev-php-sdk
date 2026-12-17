@@ -1,0 +1,147 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "version": "1.0.26",
+    "title": "hr-exchange health",
+    "description": "Health-Check-API hr-exchange",
+    "x-ibm-name": "hr-exchange-health"
+  },
+  "servers": [
+    {
+      "url": "https://hr-exchange.api.datev.de/platform"
+    },
+    {
+      "url": "https://hr-exchange.api.datev.de/platform-sandbox"
+    }
+  ],
+  "tags": [
+    {
+      "name": "health"
+    }
+  ],
+  "paths": {
+    "/actuator/health": {
+      "get": {
+        "tags": [
+          "Actuator"
+        ],
+        "summary": "Actuator web endpoint 'health'",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                },
+                "example": [
+                  {
+                    "status": "UP"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "client_id": [],
+      "datev_openid": [
+        "openid"
+      ]
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "client_secret": {
+        "type": "apiKey",
+        "name": "X-Datev-Client-Secret",
+        "in": "header",
+        "x-key-type": "client_secret"
+      },
+      "client_id": {
+        "type": "apiKey",
+        "name": "X-Datev-Client-ID",
+        "in": "header",
+        "x-key-type": "client_id"
+      },
+      "datev_openid": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-openid",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://login.datev.de/openid/authorize",
+            "tokenUrl": "https://api.datev.de/token",
+            "scopes": {
+              "openid": "Standard Scope"
+            }
+          }
+        }
+      },
+      "datev_idp_next": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-idp-next",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/authorize",
+            "tokenUrl": "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/access_token",
+            "scopes": {
+              "openid": "Open ID Standard Scope"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "HealthStatus": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "UP",
+              "DOWN"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "x-ibm-configuration": {
+    "cors": {
+      "enabled": true
+    },
+    "type": "rest",
+    "phase": "realized",
+    "enforced": true,
+    "testable": true,
+    "application-authentication": {
+      "certificate": false
+    },
+    "oauth-servers": {
+      "datev_openid": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://api.datev.de/token"
+          ],
+          "authorizationUrls": [
+            "https://login.datev.de/openid/authorize"
+          ],
+          "refreshUrls": []
+        }
+      }
+    }
+  },
+  "x-ibm-endpoints": [
+    {
+      "url": "https://hr-exchange.api.datev.de/platform"
+    },
+    {
+      "url": "https://hr-exchange.api.datev.de/platform-sandbox"
+    }
+  ]
+}

@@ -52,4 +52,16 @@ class CostUnitsEndpoint extends PayrollEndpointAbstract implements SearchableEnd
             return CostUnits::fromJson($response, self::$logger);
         }, "Searching CostUnits");
     }
+
+    public function update(ID $id, CostUnit $costUnit): bool {
+        return $this->logDebugWithTimer(function () use ($id, $costUnit) {
+            return parent::putContents($costUnit->toArray(), [], $this->resourceUrl($id), 204) === 'success';
+        }, "Updating CostUnit (ID: {$id->toString()})");
+    }
+
+    public function delete(ID $id): bool {
+        return $this->logDebugWithTimer(function () use ($id) {
+            return parent::deleteContents([], $this->resourceUrl($id)) === 'success';
+        }, "Deleting CostUnit (ID: {$id->toString()})");
+    }
 }

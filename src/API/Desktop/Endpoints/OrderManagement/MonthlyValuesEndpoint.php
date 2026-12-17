@@ -22,7 +22,7 @@ class MonthlyValuesEndpoint extends EndpointAbstract implements SearchableEndpoi
     protected string $endpoint = 'orders/monthlyvalues';
 
     /**
-     * @deprecated Die DATEV-Spezifikation Order Management 1.4.8 kennt keinen Einzelabruf; search() verwenden.
+     * @deprecated Die DATEV-Spezifikation Order Management 1.4.9 kennt keinen Einzelabruf; search() verwenden.
      */
     public function get(?ID $id = null): ?MonthlyValue {
         if (is_null($id)) {
@@ -54,5 +54,22 @@ class MonthlyValuesEndpoint extends EndpointAbstract implements SearchableEndpoi
 
             return MonthlyValues::fromJson($response, self::$logger);
         }, 'Searching MonthlyValues');
+    }
+
+    /**
+     * Monatswerte eines Auftrags (GET /orders/{orderid}/monthlyvalues): costrate (1–9) und select.
+     *
+     * @param array<string, mixed> $queryParams
+     */
+    public function getForOrder(int $orderId, array $queryParams = []): ?MonthlyValues {
+        return $this->logDebugWithTimer(function () use ($orderId, $queryParams) {
+            $response = parent::getContents($queryParams, [], "{$this->getServiceUrl()}/orders/{$orderId}/monthlyvalues");
+
+            if (empty($response) || $response === '[]') {
+                return null;
+            }
+
+            return MonthlyValues::fromJson($response, self::$logger);
+        }, "Fetching MonthlyValues for Order (ID: {$orderId})");
     }
 }

@@ -15,10 +15,13 @@ namespace Datev\Entities\ClientMasterData\TaxAuthorities;
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\CountryCodes\Code\CountryCode;
 use Psr\Log\LoggerInterface;
 
 class TaxAuthority extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
+
     protected ?TaxAuthorityID $id;
     protected ?string $city;
     protected ?CountryCode $country_code;

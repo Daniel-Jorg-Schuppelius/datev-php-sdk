@@ -15,9 +15,12 @@ namespace Datev\Entities\ClientMasterData\ClientGroupTypes;
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class ClientGroupType extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
+
     protected ClientGroupTypeID $id;
     protected ?string $name;
     protected ?string $note;

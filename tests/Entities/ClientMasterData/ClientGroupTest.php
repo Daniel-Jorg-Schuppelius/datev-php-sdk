@@ -25,7 +25,7 @@ class ClientGroupTest extends EntityTest {
             "client_name" => "Mustermeier GmbH",
             "client_number" => 10000,
             "client_status" => "active",
-            "timestamp" => "2021-05-31T00:00:00.000+00:00",
+            "timestamp" => "2021-05-31",
         ];
 
         $clientGroup = new ClientGroup($data);

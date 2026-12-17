@@ -19,41 +19,41 @@ use Psr\Log\LoggerInterface;
  * Tätigkeitsdaten des Arbeitnehmers.
  */
 class Activity extends NamedEntity {
-    protected int $highest_level_of_professional_training;
+    protected ?int $highest_level_of_professional_training;
 
-    protected int $highest_level_of_education;
+    protected ?int $highest_level_of_education;
 
-    protected float $allocation_of_working_hours_monday;
+    protected ?float $allocation_of_working_hours_monday;
 
-    protected float $allocation_of_working_hours_tuesday;
+    protected ?float $allocation_of_working_hours_tuesday;
 
-    protected float $allocation_of_working_hours_wednesday;
+    protected ?float $allocation_of_working_hours_wednesday;
 
-    protected float $allocation_of_working_hours_thursday;
+    protected ?float $allocation_of_working_hours_thursday;
 
-    protected float $allocation_of_working_hours_friday;
+    protected ?float $allocation_of_working_hours_friday;
 
-    protected float $allocation_of_working_hours_saturday;
+    protected ?float $allocation_of_working_hours_saturday;
 
-    protected float $allocation_of_working_hours_sunday;
+    protected ?float $allocation_of_working_hours_sunday;
 
-    protected float $weekly_working_hours;
+    protected ?float $weekly_working_hours;
 
-    protected string $individual_cost_center_id;
+    protected ?string $individual_cost_center_id;
 
-    protected string $occupational_title;
+    protected ?string $occupational_title;
 
-    protected string $job_carried_out;
+    protected ?string $job_carried_out;
 
-    protected string $employee_type;
+    protected ?string $employee_type;
 
-    protected string $contractual_structure;
+    protected ?string $contractual_structure;
 
-    protected int $activity_type;
+    protected ?int $activity_type;
 
-    protected string $department_id;
+    protected ?string $department_id;
 
-    protected int $personnel_leasing;
+    protected ?int $personnel_leasing;
 
     /**
      * @param array<string, mixed>|object|null $data

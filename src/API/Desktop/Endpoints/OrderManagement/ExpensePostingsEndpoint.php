@@ -22,7 +22,7 @@ class ExpensePostingsEndpoint extends EndpointAbstract implements SearchableEndp
     protected string $endpoint = 'orders';
 
     /**
-     * @deprecated Die DATEV-Spezifikation Order Management 1.4.8 kennt keinen Einzelabruf; search() verwenden.
+     * @deprecated Die DATEV-Spezifikation Order Management 1.4.9 kennt keinen Einzelabruf; search() verwenden.
      */
     public function get(?ID $id = null): ?ExpensePosting {
         if (is_null($id)) {
@@ -76,7 +76,9 @@ class ExpensePostingsEndpoint extends EndpointAbstract implements SearchableEndp
      */
     public function create(int $orderId, int $suborderId, ExpensePosting $expensePosting, array $queryParams = []): bool {
         return $this->logDebugWithTimer(function () use ($orderId, $suborderId, $expensePosting, $queryParams) {
-            $response = parent::postContents($expensePosting->toArray(), $queryParams, "{$this->getEndpointUrl()}/{$orderId}/suborders/{$suborderId}/expensepostings");
+            // automaticintegration und deletemassdataonfailure sind Query-Parameter; nie wiederholen, sonst doppelte Auslagen.
+            $urlPath = self::withQuery("{$this->getEndpointUrl()}/{$orderId}/suborders/{$suborderId}/expensepostings", $queryParams);
+            $response = parent::postContents($expensePosting->toArray(), ['retry_non_idempotent' => false], $urlPath);
 
             return $response !== '';
         }, "Creating ExpensePosting for Order (ID: {$orderId}, Suborder: {$suborderId})");

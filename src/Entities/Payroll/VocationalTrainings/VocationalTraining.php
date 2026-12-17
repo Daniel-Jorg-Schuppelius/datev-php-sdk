@@ -17,9 +17,11 @@ use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntit
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class VocationalTraining extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
     use MoneyAccessorTrait;
 
     protected VocationalTrainingID $id;

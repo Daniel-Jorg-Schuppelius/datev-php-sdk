@@ -14,11 +14,11 @@ namespace Datev\API\Desktop\Endpoints\Accounting;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
+use Datev\Contracts\Abstracts\API\Desktop\Accounting\AccountingEndpointAbstract;
 use Datev\Entities\Accounting\CostAccountingRecords\{CostAccountingRecord, CostAccountingRecords};
 use InvalidArgumentException;
 
-class CostAccountingRecordsEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
+class CostAccountingRecordsEndpoint extends AccountingEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpointPrefix = 'accounting/v1';
     protected string $endpoint = 'clients';
 
@@ -64,7 +64,7 @@ class CostAccountingRecordsEndpoint extends EndpointAbstract implements Searchab
     }
 
     /**
-     * @deprecated Die DATEV-Spezifikation Accounting 1.7.4.1 kennt nur Liste und Anlage; search() verwenden.
+     * @deprecated Die DATEV-Spezifikation Accounting 1.7.4.4 kennt nur Liste und Anlage; search() verwenden.
      */
     public function get(?ID $id = null): ?CostAccountingRecord {
         if (is_null($id)) {
@@ -74,7 +74,7 @@ class CostAccountingRecordsEndpoint extends EndpointAbstract implements Searchab
     }
 
     /**
-     * @deprecated Die DATEV-Spezifikation Accounting 1.7.4.1 kennt nur Liste und Anlage; search() verwenden.
+     * @deprecated Die DATEV-Spezifikation Accounting 1.7.4.4 kennt nur Liste und Anlage; search() verwenden.
      */
     public function getById(?string $recordId = null): ?CostAccountingRecord {
         if (is_null($recordId)) {
@@ -106,5 +106,17 @@ class CostAccountingRecordsEndpoint extends EndpointAbstract implements Searchab
 
             return CostAccountingRecords::fromJson($response, self::$logger);
         }, 'Searching CostAccountingRecords');
+    }
+
+    /**
+     * Die Antwort nennt keine ID: Die Spec schickt weder Body noch Link-Header zurück.
+     * Nie wiederholt, sonst stünde der Satz doppelt in der Kostenfolge.
+     */
+    public function create(CostAccountingRecord $record): bool {
+        return $this->logDebugWithTimer(function () use ($record) {
+            parent::postContents($record->toArray(), ['retry_non_idempotent' => false], $this->getBaseUrl(), [200, 204]);
+
+            return true;
+        }, 'Creating CostAccountingRecord');
     }
 }

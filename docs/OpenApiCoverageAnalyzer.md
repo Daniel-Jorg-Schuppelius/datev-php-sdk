@@ -1,115 +1,72 @@
 # OpenAPI Coverage Analyzer
 
-Ein Tool zum Abgleich der OpenAPI-Spezifikationen mit den implementierten Endpoints im DATEV PHP SDK. Unterstützt sowohl **Desktop** als auch **Online** API-Typen.
+Zählt, wie viele Operationen der OpenAPI-Spezifikationen unter `docs/OpenAPI/` das SDK tatsächlich aufruft. Eine Operation ist eine Methode mit Pfad, etwa `GET /clients/{client-id}`. Desktop- und Online-Dienste werden gemeinsam gezählt.
 
-### Verwendung
+Das Werkzeug nutzt dieselbe Zählung wie `tests/API/OpenApiPathTest.php` (Baustein `tests/Support/OpenApiCoverage.php`). Es meldet also nie etwas anderes als der Test.
+
+## Verwendung
 
 ```bash
-# Desktop API analysieren (Standard)
+# Desktop und Online (Standard)
 php tools/OpenApiCoverageAnalyzer.php
 
-# Online API analysieren
+# Nur eine Art
+php tools/OpenApiCoverageAnalyzer.php --type=Desktop
 php tools/OpenApiCoverageAnalyzer.php --type=Online
 
-# Alle verfügbaren API-Typen analysieren
-php tools/OpenApiCoverageAnalyzer.php --all
+# Fehlende Operationen je Domäne auflisten
+php tools/OpenApiCoverageAnalyzer.php --missing
 
-# Ergebnisse als JSON exportieren
-php tools/OpenApiCoverageAnalyzer.php --json=coverage-report.json
-
-# Ergebnisse als Markdown exportieren
-php tools/OpenApiCoverageAnalyzer.php --md=coverage-report.md
-
-# Alles kombinieren
-php tools/OpenApiCoverageAnalyzer.php --all --json=coverage.json --md=coverage.md
-
-# Hilfe anzeigen
-php tools/OpenApiCoverageAnalyzer.php --help
+# Bericht als JSON bzw. Markdown schreiben
+php tools/OpenApiCoverageAnalyzer.php --json=coverage.json --md=coverage.md
 ```
 
-### Kommandozeilen-Optionen
+Das Werkzeug braucht die Entwicklungsabhängigkeiten (`composer install` mit `require-dev`), weil es den Autoloader der Tests nutzt.
+
+## Optionen
 
 | Option | Beschreibung |
-|--------|-------------|
-| `--type=TYPE` | API-Typ analysieren (Desktop, Online). Standard: Desktop |
-| `--all` | Alle verfügbaren API-Typen analysieren |
-| `--json=FILE` | Ergebnisse als JSON exportieren |
-| `--md=FILE` | Ergebnisse als Markdown exportieren |
+| --- | --- |
+| `--type=TYPE` | Nur `Desktop` oder `Online`; Groß-/Kleinschreibung egal. Ohne Angabe beide. |
+| `--all` | Beide Arten; gleichbedeutend mit dem Aufruf ohne `--type` |
+| `--missing` | Fehlende Operationen unter jeder Domäne auflisten |
+| `--json=FILE` | Bericht als JSON schreiben |
+| `--md=FILE` | Bericht als Markdown schreiben |
 | `--help` | Hilfe anzeigen |
 
-### Features
+Der Exit-Code ist `1`, sobald eine Operation fehlt. So lässt sich das Werkzeug in CI einsetzen. Die eigentliche Sperre ist aber der Test.
 
-- **Multi-API-Support**: Unterstützt Desktop und Online APIs
-- **Automatische Erkennung**: Scannt alle OpenAPI-Dateien im `docs/OpenAPI/{Type}/` Verzeichnis
-- **Endpoint-Analyse**: Analysiert alle PHP-Endpoint-Klassen im `src/API/{Type}/Endpoints/` Verzeichnis
-- **Coverage-Berechnung**: Berechnet die Abdeckung basierend auf Ressourcen-Matching
-- **Fehlende Implementierungen**: Identifiziert API-Pfade ohne entsprechende Endpoint-Implementierung
-- **Export-Optionen**: JSON und Markdown Export für Dokumentation und CI/CD-Integration
+## So wird gezählt
 
-### Output Beispiel
+- **Spezifikation je Domäne:** `tests/Support/OpenApiSpecs.php` findet die Datei über ihr Präfix und nimmt die höchste Version. Desktop-Domänen sind die Schlüssel von `OpenApiSpecs::DESKTOP`. Online-Domänen sind die Namen der `OnlineService`-Fälle.
+- **Aufrufe:** `tests/Support/OpenApiProbe.php` ruft jede öffentliche Methode jedes Endpunkts gegen einen Mock-Client auf. Das geschieht in den Varianten Vorgabe, ohne Setter, Wahrheitswert-Setter an und optionale IDs `null`. Jeder aufgezeichnete Request wird einer Operation der Spezifikation zugeordnet.
+- **Gemeinsame Endpunkte:** Die eAU-Sandbox (`HrEauSandbox`) hat eine eigene Spezifikation und nutzt die Endpunkte von `HrEau`. `OpenApiCoverage::SAME_ENDPOINTS` zählt deren Aufrufe für beide Dienste.
 
-```
-╔══════════════════════════════════════════════════════════════════════════════╗
-║               DATEV PHP SDK - OpenAPI Coverage Analysis                      ║
-╚══════════════════════════════════════════════════════════════════════════════╝
+## Ausgabe
 
-┌──────────────────────────────────────────────────────────────────────────────┐
-│ ✅ Accounting
-├──────────────────────────────────────────────────────────────────────────────┤
-│ OpenAPI File:    Accounting-1.7.4.1.json
-│ API Version:     1.7.4.1
-│ Total Operations: 70
-│ Endpoint Classes: 34
-│ Resource Coverage: 31/31 (100%)
-└──────────────────────────────────────────────────────────────────────────────┘
+```text
+Art      Domäne                       Spezifikation                               Abgedeckt     Quote
+Desktop  Accounting                   Accounting-1.7.4.4.json                       70/70      100.0 %
+Desktop  ClientMasterData             Client Master Data-1.7.1.json                 43/43      100.0 %
+...
+Online   SmartTransferInbound         smarttransfer_inbound-1.2.6.json              39/39      100.0 %
+
+Gesamt: 593 von 593 Operationen (100.0 %)
 ```
 
-### Status-Icons
+## Vollständigkeit im Test
 
-- ✅ Coverage ≥ 80%
-- ⚠️ Coverage 50-79%
-- ❌ Coverage < 50%
+`OpenApiPathTest` prüft beide Richtungen:
 
-### Programmatische Verwendung
+- Jeder Pfad, den das SDK baut, steht in der Spezifikation. Ausnahmen sind `@deprecated`-Methoden in `WITHOUT_SPEC_OPERATION`, jeweils mit Grund.
+- Jede Operation der Spezifikation wird erreicht.
 
-```php
-<?php
-require_once 'tools/OpenApiCoverageAnalyzer.php';
+Was beim Einspielen einer neuen Spezifikation noch fehlt, kommt nach `tests/API/baselines/missing-operations.php`. Diese Liste darf nur schrumpfen; ein erledigter Eintrag lässt den Test scheitern, bis er entfernt ist. Derzeit ist sie leer.
 
-use Datev\Tools\OpenApiCoverageAnalyzer;
+## Neue Spezifikation einspielen
 
-$analyzer = new OpenApiCoverageAnalyzer();
-$results = $analyzer->analyze();
-
-// Ergebnisse verarbeiten
-foreach ($results as $domain => $data) {
-    $coverage = $data['coverage']['resources']['percentage'];
-    echo "{$domain}: {$coverage}% coverage\n";
-}
-
-// Oder Report ausgeben
-$analyzer->printReport();
-```
-
-### Unterstützte Domains
-
-- Accounting
-- ClientMasterData
-- Diagnostics
-- DocumentManagement
-- IdentityAndAccessManagement
-- Law
-- OrderManagement
-- Payroll
-- PublicSector
-
-### Erweiterung für neue Domains
-
-Um eine neue Domain hinzuzufügen, erweitern Sie das `$domainMapping` Array in der Klasse:
-
-```php
-private array $domainMapping = [
-    'Neue Domain' => 'NeueDomain',
-    // ... bestehende Mappings
-];
-```
+1. Datei unter `docs/OpenAPI/Desktop/` bzw. `docs/OpenAPI/Online/` ablegen, Name `<Präfix><Version>.json`. Die ältere Version kann entfallen; gefunden wird immer die höchste.
+2. Neues Produkt:
+   - Desktop: Präfix in `OpenApiSpecs::DESKTOP` eintragen.
+   - Online: einen `OnlineService`-Fall mit `specFilePattern()`, Host und Basispfad anlegen.
+3. `php tools/OpenApiCoverageAnalyzer.php --missing` zeigt, was fehlt. Bis es umgesetzt ist, steht es in der Baseline.

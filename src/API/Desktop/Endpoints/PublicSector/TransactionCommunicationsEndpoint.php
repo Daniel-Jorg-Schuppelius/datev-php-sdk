@@ -86,7 +86,7 @@ class TransactionCommunicationsEndpoint extends EndpointAbstract implements Sear
         }
 
         return $this->logDebugWithTimer(function () use ($transaction) {
-            $response = parent::postContents($transaction->toArray(), [], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/transaction-communications/");
+            $response = parent::postContents($transaction->toArray(), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/transaction-communications/");
 
             return $response !== '';
         }, "Creating TransactionCommunication");

@@ -19,17 +19,17 @@ use Psr\Log\LoggerInterface;
  * Anschrift des Arbeitnehmers.
  */
 class Address extends NamedEntity {
-    protected string $address_affix;
+    protected ?string $address_affix;
 
-    protected string $city;
+    protected ?string $city;
 
-    protected string $country;
+    protected ?string $country;
 
-    protected string $house_number;
+    protected ?string $house_number;
 
-    protected string $postal_code;
+    protected ?string $postal_code;
 
-    protected string $street;
+    protected ?string $street;
 
     /**
      * @param array<string, mixed>|object|null $data

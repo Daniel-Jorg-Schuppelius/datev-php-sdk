@@ -13,9 +13,12 @@ declare(strict_types=1);
 namespace Datev\Entities\IdentityAndAccessManagement\Users;
 
 use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Traits\ApiKeyAliases;
 use Psr\Log\LoggerInterface;
 
 class ScimLinkage extends NamedEntity {
+    use ApiKeyAliases;
+
     protected string $value;
     protected ?string $display;
     protected ?string $ref;
@@ -37,5 +40,9 @@ class ScimLinkage extends NamedEntity {
 
     public function getRef(): ?string {
         return $this->ref ?? null;
+    }
+
+    public static function apiKeyAliases(): array {
+        return ['$ref' => 'ref'];
     }
 }

@@ -23,7 +23,7 @@ class CostCentersEndpoint extends EndpointAbstract implements SearchableEndpoint
     protected string $endpoint = 'costcenters';
 
     /**
-     * @deprecated Die DATEV-Spezifikation Order Management 1.4.8 kennt keinen Einzelabruf; search() verwenden.
+     * @deprecated Die DATEV-Spezifikation Order Management 1.4.9 kennt keinen Einzelabruf; search() verwenden.
      */
     public function get(?ID $id = null): ?CostCenter {
         if (is_null($id)) {

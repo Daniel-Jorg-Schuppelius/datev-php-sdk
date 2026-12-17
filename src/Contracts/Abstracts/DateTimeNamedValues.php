@@ -14,7 +14,6 @@ namespace Datev\Contracts\Abstracts;
 
 use APIToolkit\Contracts\Abstracts\NamedValues;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
-use DateTime;
 
 /**
  * @template T of NamedEntityInterface
@@ -24,7 +23,7 @@ abstract class DateTimeNamedValues extends NamedValues {
     /**
      * @return array<array-key, mixed>
      */
-    public function toArray(bool $fullEntity = true, string $dateFormat = DateTime::RFC3339_EXTENDED): array {
+    public function toArray(bool $fullEntity = true, string $dateFormat = 'Y-m-d'): array {
         $result = [];
         if ($fullEntity) {
             foreach ($this->values as $key => $value) {

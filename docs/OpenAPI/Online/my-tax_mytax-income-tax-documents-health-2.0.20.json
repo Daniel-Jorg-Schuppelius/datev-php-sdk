@@ -1,0 +1,331 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "version": "2.0.20",
+    "title": "my-tax:mytax-income-tax-documents-health",
+    "description": "API to check the health status.",
+    "x-datev-shortdescription": "API to check the health status.",
+    "x-ibm-name": "datev-my-tax-mytax-income-tax-documents-health",
+    "contact": {
+      "name": "DATEV Meine Steuern",
+      "url": "https://confluence.datev.de/spaces/OSES/overview",
+      "email": "SteuernTaCoKollaborationsportal@datev.de"
+    },
+    "x-datevInfo": {
+      "copyright": {
+        "description": "DATEV Licence",
+        "url": "https://go.datev.de/agb/"
+      }
+    }
+  },
+  "security": [
+    {
+      "client_id": [],
+      "client_secret": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://mytax-income-tax-documents.api.datev.de/platform/v2"
+    },
+    {
+      "url": "https://mytax-income-tax-documents.api.datev.de/platform-sandbox/v2"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Health API"
+    }
+  ],
+  "paths": {
+    "/actuator/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "description": "Actuator web endpoint 'health'",
+        "operationId": "health",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TraceparentHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthCheckResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/4xxError"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/5xxError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "TraceparentHeader": {
+        "name": "traceparent",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$",
+          "minLength": 55,
+          "maxLength": 55
+        },
+        "description": "W3C Trace Context header for distributed request tracing. Example: 00-4bf92f3577b34da6a3ce929d0e0e4733-00f067aa0ba902b7-01\n"
+      }
+    },
+    "responses": {
+      "badRequest": {
+        "description": "Bad Request\nIncorrect/Wrong request was sent.\n",
+        "content": {
+          "application/problem+json": {
+            "example": {
+              "type": "https://apps.datev.de/knowledge/help/search?q=DCO12345",
+              "title": "Invalid input data.",
+              "status": 400,
+              "detail": "Invalid input data + some detailed information.",
+              "request_id": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "unauthorized": {
+        "description": "Unauthorized\nMissing or incorrect authentication.\n",
+        "content": {
+          "application/problem+json": {
+            "example": {
+              "type": "https://apps.datev.de/knowledge/help/search?q=DCO12345",
+              "title": "Missing or incorrect authentication.",
+              "status": 401,
+              "detail": "Missing or incorrect authentication + some detailed information.",
+              "request_id": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "notFound": {
+        "description": "Not Found\nRequested resource was not found.\n",
+        "content": {
+          "application/problem+json": {
+            "example": {
+              "type": "https://apps.datev.de/knowledge/help/search?q=DCO12345",
+              "title": "Requested resource was not found.",
+              "status": 404,
+              "detail": "Requested resource was not found. + some detailed information.",
+              "request_id": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "forbidden": {
+        "description": "Forbidden\nUser is not allowed to access this resource.\n",
+        "content": {
+          "application/problem+json": {
+            "example": {
+              "type": "https://apps.datev.de/knowledge/help/search?q=DCO12345",
+              "title": "User is not allowed to access this resource.",
+              "status": 403,
+              "detail": "User is not allowed to access this resource. + some detailed information.",
+              "request_id": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "4xxError": {
+        "description": "4xx error\nFor the other unspecified 4xx errors\n",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "internalError": {
+        "description": "Internal Server Error\nAn unexpected error occurred.\n",
+        "content": {
+          "application/problem+json": {
+            "example": {
+              "type": "https://apps.datev.de/knowledge/help/search?q=DCO12345",
+              "title": "An unexpected error occurred.",
+              "status": 500,
+              "detail": "An unexpected error occurred. + some detailed information.",
+              "request_id": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "5xxError": {
+        "description": "5xx error\nFor the other unspecified 5xx errors\n",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "HealthCheckResponse": {
+        "type": "object",
+        "description": "Health Check Response",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Health status of the service.",
+            "example": "UP",
+            "enum": [
+              "UP",
+              "DOWN",
+              "DEGRADED",
+              "OUT_OF_SERVICE"
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "description": "List of health groups.",
+            "items": {
+              "type": "string",
+              "x-datevUnclassifiablePattern": true,
+              "maxLength": 100
+            },
+            "maxItems": 1000
+          }
+        },
+        "additionalProperties": true
+      },
+      "ProblemDetail": {
+        "type": "object",
+        "description": "Problem Details for HTTP APIs reference rfc7807.",
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "x-datevUnclassifiablePattern": true,
+            "description": "A URI reference [RFC3986] that identifies the problem type.",
+            "maxLength": 8192,
+            "example": "https://apps.datev.de/help-center/search?q=DCO03021"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 8192,
+            "x-datevUnclassifiablePattern": true,
+            "description": "A short, human-readable summary of the problem type.",
+            "example": "A short, human-readable summary of the problem."
+          },
+          "error_code": {
+            "type": "string",
+            "x-datevUnclassifiablePattern": true,
+            "maxLength": 8192,
+            "description": "Error code"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The HTTP status code ([RFC7231], Section 6) generated by the origin server for this occurrence of the problem.",
+            "minimum": 100,
+            "maximum": 599,
+            "example": 401
+          },
+          "detail": {
+            "type": "string",
+            "x-datevUnclassifiablePattern": true,
+            "maxLength": 300000,
+            "description": "A human-readable explanation specific to this occurrence of the problem.",
+            "example": "A detailed, human-readable description of the problem."
+          },
+          "request_id": {
+            "type": "string",
+            "x-datevUnclassifiablePattern": true,
+            "maxLength": 64,
+            "description": "ID of the original request.",
+            "example": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "client_id": {
+        "type": "apiKey",
+        "name": "x-datev-client-id",
+        "in": "header",
+        "x-key-type": "client_id"
+      },
+      "client_secret": {
+        "type": "apiKey",
+        "name": "x-datev-client-secret",
+        "in": "header",
+        "x-key-type": "client_secret"
+      }
+    }
+  },
+  "x-ibm-configuration": {
+    "type": "rest",
+    "phase": "realized",
+    "enforced": true,
+    "testable": true,
+    "application-authentication": {
+      "certificate": false
+    }
+  },
+  "x-ibm-endpoints": [
+    {
+      "url": "https://mytax-income-tax-documents.api.datev.de/platform/v2"
+    },
+    {
+      "url": "https://mytax-income-tax-documents.api.datev.de/platform-sandbox/v2"
+    }
+  ]
+}

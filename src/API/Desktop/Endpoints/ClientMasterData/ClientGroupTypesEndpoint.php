@@ -14,12 +14,11 @@ namespace Datev\API\Desktop\Endpoints\ClientMasterData;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
-use Datev\Entities\ClientMasterData\ClientGroupTypes\{ClientGroupType, ClientGroupTypes};
+use Datev\Contracts\Abstracts\API\Desktop\ClientMasterData\MasterDataEndpointAbstract;
+use Datev\Entities\ClientMasterData\ClientGroupTypes\{ClientGroupType, ClientGroupTypeID, ClientGroupTypes};
 use InvalidArgumentException;
 
-class ClientGroupTypesEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
-    protected string $endpointPrefix = 'master-data/v1';
+class ClientGroupTypesEndpoint extends MasterDataEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpoint = 'client-group-types';
 
     public function get(?ID $id = null): ?ClientGroupType {
@@ -59,5 +58,20 @@ class ClientGroupTypesEndpoint extends EndpointAbstract implements SearchableEnd
 
             return ClientGroupTypes::fromJson($response, self::$logger);
         }, 'Searching ClientGroupTypes');
+    }
+
+    public function create(ClientGroupType $clientGroupType): ?ClientGroupTypeID {
+        return $this->logDebugWithTimer(function () use ($clientGroupType) {
+            $id = $this->createObject($this->getEndpointUrl(), $clientGroupType);
+
+            return $id === null ? null : new ClientGroupTypeID($id);
+        }, 'Creating ClientGroupType');
+    }
+
+    public function update(ID $id, ClientGroupType $clientGroupType): bool {
+        return $this->logDebugWithTimer(
+            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$id->toString()}", $id, $clientGroupType),
+            "Updating ClientGroupType (ID: {$id->toString()})"
+        );
     }
 }

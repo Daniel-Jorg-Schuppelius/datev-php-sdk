@@ -15,9 +15,12 @@ namespace Datev\Entities\Payroll\Data\Personal;
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class PersonalDatum extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
+
     protected PersonalDataID $id;
     protected ?string $first_name;
     protected ?string $surname;

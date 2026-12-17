@@ -15,9 +15,12 @@ namespace Datev\Entities\ClientMasterData\DeletionLogs;
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class DeletionLog extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
+
     protected ?DeletionLogID $id;
     protected ?DateTime $timestamp;
 

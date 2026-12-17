@@ -27,6 +27,13 @@ class SucceededResponse extends NamedEntity implements IdentifiableNamedEntityIn
         parent::__construct($data, $logger);
     }
 
+    /**
+     * Position des Satzes in der gesendeten Liste.
+     */
+    public function getIndex(): ?int {
+        return $this->index ?? null;
+    }
+
     public function getID(): ?CreatedID {
         return $this->created_id ?? null;
     }

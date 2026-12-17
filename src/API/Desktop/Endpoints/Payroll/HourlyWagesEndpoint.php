@@ -15,6 +15,7 @@ namespace Datev\API\Desktop\Endpoints\Payroll;
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
 use Datev\Contracts\Abstracts\API\Desktop\Payroll\PayrollEndpointAbstract;
+use Datev\Entities\Payroll\BatchResponse\BatchResponse;
 use Datev\Entities\Payroll\HourlyWages\{HourlyWage, HourlyWages};
 use InvalidArgumentException;
 
@@ -22,7 +23,7 @@ class HourlyWagesEndpoint extends PayrollEndpointAbstract implements SearchableE
     protected string $endpointSuffix = 'hourly-wages';
 
     /**
-     * @deprecated Die DATEV-Spezifikation Payroll 3.1.1 kennt den Einzelabruf nur je Mitarbeiter (/employees/{employee-id}/...).
+     * @deprecated Die DATEV-Spezifikation kennt diesen Pfad nicht; der Einzelabruf geht nur je Mitarbeiter: getForEmployee().
      */
     public function get(?ID $id = null): ?HourlyWage {
         if (is_null($id)) {
@@ -54,5 +55,46 @@ class HourlyWagesEndpoint extends PayrollEndpointAbstract implements SearchableE
 
             return HourlyWages::fromJson($response, self::$logger);
         }, "Searching HourlyWages");
+    }
+
+    public function updateBatch(HourlyWages $hourlyWages): ?BatchResponse {
+        return $this->logDebugWithTimer(fn () => $this->updateObjects($this->resourceUrl(), $hourlyWages), 'Updating HourlyWages');
+    }
+
+    /**
+     * @param array<string, mixed> $queryParams
+     */
+    public function searchForEmployee(ID $employeeId, array $queryParams = []): ?HourlyWages {
+        return $this->logDebugWithTimer(function () use ($employeeId, $queryParams) {
+            $response = parent::getContents($queryParams, [], $this->employeeUrl($employeeId));
+
+            if (empty($response) || $response === '[]') {
+                return null;
+            }
+
+            return HourlyWages::fromJson($response, self::$logger);
+        }, "Searching HourlyWages for Employee (ID: {$employeeId->toString()})");
+    }
+
+    public function getForEmployee(ID $employeeId, ID $id): ?HourlyWage {
+        return $this->logDebugWithTimer(function () use ($employeeId, $id) {
+            $response = parent::getContents([], [], $this->employeeUrl($employeeId, $id));
+
+            if (empty($response) || $response === '[]') {
+                return null;
+            }
+
+            return HourlyWage::fromJson($response, self::$logger);
+        }, "Fetching HourlyWage (ID: {$id->toString()}) for Employee (ID: {$employeeId->toString()})");
+    }
+
+    public function updateForEmployee(ID $employeeId, ID $id, HourlyWage $hourlyWage): bool {
+        return $this->logDebugWithTimer(function () use ($employeeId, $id, $hourlyWage) {
+            return parent::putContents($hourlyWage->toArray(), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
+        }, "Updating HourlyWage (ID: {$id->toString()}) for Employee (ID: {$employeeId->toString()})");
+    }
+
+    public function updateBatchForEmployee(ID $employeeId, HourlyWages $hourlyWages): ?BatchResponse {
+        return $this->logDebugWithTimer(fn () => $this->updateObjects($this->employeeUrl($employeeId), $hourlyWages), "Updating HourlyWages for Employee (ID: {$employeeId->toString()})");
     }
 }

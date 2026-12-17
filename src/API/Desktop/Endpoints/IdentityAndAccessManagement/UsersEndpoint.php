@@ -65,4 +65,40 @@ class UsersEndpoint extends EndpointAbstract implements SearchableEndpointInterf
             return User::fromJson($response, self::$logger);
         }, 'Fetching current User (me)');
     }
+
+    /**
+     * Laut Spec antwortet DATEV mit 204 und nennt die neue ID im Link-Header; kommt doch
+     * ein Body, wird er gelesen.
+     */
+    public function create(User $user): ?User {
+        return $this->logDebugWithTimer(function () use ($user) {
+            $payload = $user->toArray();
+            unset($payload['id']);
+            ['body' => $body, 'id' => $id] = $this->createResource($this->getEndpointUrl(), $payload, [200, 201, 204]);
+
+            if ($body !== '' && $body !== 'success' && $body !== '[]') {
+                return User::fromJson($body, self::$logger);
+            }
+
+            return $id === null ? null : User::fromArray(['id' => $id], self::$logger);
+        }, 'Creating User');
+    }
+
+    /**
+     * Die Spec verlangt die ID auch im Body; sie folgt dem Pfad.
+     */
+    public function update(ID $id, User $user): bool {
+        return $this->logDebugWithTimer(function () use ($id, $user) {
+            parent::putContents(['id' => $id->toString()] + $user->toArray(), [], "{$this->getEndpointUrl()}/{$id->toString()}", [200, 204]);
+
+            return true;
+        }, "Updating User (ID: {$id->toString()})");
+    }
+
+    public function delete(ID $id): bool {
+        return $this->logDebugWithTimer(
+            fn () => parent::deleteContents([], "{$this->getEndpointUrl()}/{$id->toString()}") === 'success',
+            "Deleting User (ID: {$id->toString()})"
+        );
+    }
 }

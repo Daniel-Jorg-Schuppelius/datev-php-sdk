@@ -15,6 +15,7 @@ namespace Datev\Entities\ClientMasterData\Addressees;
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\Addresses\Addresses;
 use Datev\Entities\ClientMasterData\BankAccounts\BankAccounts;
 use Datev\Entities\ClientMasterData\Communications\Communications;
@@ -30,6 +31,8 @@ use Datev\Enums\Status;
 use Psr\Log\LoggerInterface;
 
 class Addressee extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
+
     protected ?AddresseeID $id;
     protected ?string $eu_vat_id_country_code;
     protected ?string $eu_vat_id_number;

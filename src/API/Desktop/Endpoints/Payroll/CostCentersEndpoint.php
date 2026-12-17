@@ -52,4 +52,16 @@ class CostCentersEndpoint extends PayrollEndpointAbstract implements SearchableE
             return CostCenters::fromJson($response, self::$logger);
         }, "Searching CostCenters");
     }
+
+    public function update(ID $id, CostCenter $costCenter): bool {
+        return $this->logDebugWithTimer(function () use ($id, $costCenter) {
+            return parent::putContents($costCenter->toArray(), [], $this->resourceUrl($id), 204) === 'success';
+        }, "Updating CostCenter (ID: {$id->toString()})");
+    }
+
+    public function delete(ID $id): bool {
+        return $this->logDebugWithTimer(function () use ($id) {
+            return parent::deleteContents([], $this->resourceUrl($id)) === 'success';
+        }, "Deleting CostCenter (ID: {$id->toString()})");
+    }
 }

@@ -48,14 +48,14 @@ class LegalFormID extends ID {
     /**
      * @return array<array-key, mixed>
      */
-    public function toArray(bool $fullEntity = false, string $dateFormat = DateTime::RFC3339_EXTENDED): array {
+    public function toArray(bool $fullEntity = false, string $dateFormat = 'Y-m-d'): array {
         $result = [];
 
         if ($fullEntity) {
             $tempEntityName = $this->entityName;
             $this->entityName = 'value';
             $result = parent::toArray();
-            $result['valid_from'] = $this->valid_from?->format($dateFormat);
+            $result['valid_from'] = ($this->valid_from ?? null)?->format($dateFormat);
             $this->entityName = $tempEntityName;
         } else {
             $result = parent::toArray();

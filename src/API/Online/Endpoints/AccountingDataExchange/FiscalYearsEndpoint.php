@@ -31,10 +31,7 @@ class FiscalYearsEndpoint extends ClientScopedEndpointAbstract {
     public function search(array $queryParams = [], array $options = []): ?FiscalYears {
         return $this->logDebugWithTimer(function () use ($queryParams, $options) {
             $urlPath = $this->getEndpointUrl();
-            $queryString = http_build_query($queryParams);
-            if ($queryString !== '') {
-                $urlPath .= "?{$queryString}";
-            }
+            $urlPath = self::withQuery($urlPath, $queryParams);
 
             $options['headers'] = ($options['headers'] ?? []) + ['Accept' => 'application/x-ndjson'];
             $response = $this->requestResponse('GET', $urlPath, $options, 200);

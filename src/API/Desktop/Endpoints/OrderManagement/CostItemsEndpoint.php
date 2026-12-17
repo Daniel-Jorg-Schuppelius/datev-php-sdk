@@ -12,12 +12,13 @@ declare(strict_types=1);
 
 namespace Datev\API\Desktop\Endpoints\OrderManagement;
 
+use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
 use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
 use Datev\Entities\OrderManagement\CostItems\CostItems;
 use InvalidArgumentException;
 
-class CostItemsEndpoint extends EndpointAbstract {
+class CostItemsEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
     protected string $endpointPrefix = 'order-management/v1';
     protected string $endpoint = 'orders';
 
@@ -45,5 +46,24 @@ class CostItemsEndpoint extends EndpointAbstract {
 
             return CostItems::fromJson($response, self::$logger);
         }, "Fetching CostItems for Order (ID: {$orderId})");
+    }
+
+    /**
+     * Kostenpositionen aller Aufträge (GET /orders/costitems): filter, skip, top, select und
+     * forceorder (true/false).
+     *
+     * @param array<string, mixed> $queryParams
+     * @param array<string, mixed> $options
+     */
+    public function search(array $queryParams = [], array $options = []): ?CostItems {
+        return $this->logDebugWithTimer(function () use ($queryParams, $options) {
+            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/costitems");
+
+            if (empty($response) || $response === '[]') {
+                return null;
+            }
+
+            return CostItems::fromJson($response, self::$logger);
+        }, 'Searching CostItems');
     }
 }

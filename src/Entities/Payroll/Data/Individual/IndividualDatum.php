@@ -19,43 +19,15 @@ use DateTime;
 use Psr\Log\LoggerInterface;
 
 class IndividualDatum extends NamedEntity implements IdentifiableNamedEntityInterface {
+    private const FIELD_SETS = 8;
+
     protected IndividualDatumID $id;
     /**
-     * @var array<array-key, mixed>
+     * Feldsatz n der Spec (long_field_name{n} …) unter dem Schlüssel n - 1; fehlende Sätze bleiben Lücken.
+     *
+     * @var array<int, IndividualDatumRecord>
      */
     protected ?array $data;
-    protected ?string $long_field_name;
-    protected ?string $short_field_name;
-    protected ?DateTime $date;
-    protected ?float $amount;
-    protected ?string $long_field_name2;
-    protected ?string $short_field_name2;
-    protected ?DateTime $date2;
-    protected ?float $amount2;
-    protected ?string $long_field_name3;
-    protected ?string $short_field_name3;
-    protected ?DateTime $date3;
-    protected ?float $amount3;
-    protected ?string $long_field_name4;
-    protected ?string $short_field_name4;
-    protected ?DateTime $date4;
-    protected ?float $amount4;
-    protected ?string $long_field_name5;
-    protected ?string $short_field_name5;
-    protected ?DateTime $date5;
-    protected ?float $amount5;
-    protected ?string $long_field_name6;
-    protected ?string $short_field_name6;
-    protected ?DateTime $date6;
-    protected ?float $amount6;
-    protected ?string $long_field_name7;
-    protected ?string $short_field_name7;
-    protected ?DateTime $date7;
-    protected ?float $amount7;
-    protected ?string $long_field_name8;
-    protected ?string $short_field_name8;
-    protected ?DateTime $date8;
-    protected ?float $amount8;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -79,32 +51,20 @@ class IndividualDatum extends NamedEntity implements IdentifiableNamedEntityInte
 
             $this->data = [];
 
-            $recordData = [
-                "long_field_name" => $data['long_field_name'] ?? null,
-                "short_field_name" => $data['short_field_name'] ?? null,
-                "date" => $data['date'] ?? null,
-                "amount" => isset($data['amount']) ? (float) $data['amount'] : null,
-            ];
+            for ($number = 1; $number <= self::FIELD_SETS; $number++) {
+                $suffix = $number === 1 ? '' : (string) $number;
+                $keys = ["long_field_name{$suffix}", "short_field_name{$suffix}", "date{$suffix}", "amount{$suffix}"];
 
-            $this->data[] = new IndividualDatumRecord($recordData, self::$logger);
+                if ($number > 1 && array_intersect($keys, array_keys($data)) === []) {
+                    continue;
+                }
 
-            $index = 2;
-            while (
-                array_key_exists("long_field_name{$index}", $data) ||
-                array_key_exists("short_field_name{$index}", $data) ||
-                array_key_exists("date{$index}", $data) ||
-                array_key_exists("amount{$index}", $data)
-            ) {
-                $recordData = [
-                    "long_field_name" => $data["long_field_name{$index}"] ?? null,
-                    "short_field_name" => $data["short_field_name{$index}"] ?? null,
-                    "date" => $data["date{$index}"] ?? null,
-                    "amount" => isset($data["amount{$index}"]) ? (float) $data["amount{$index}"] : null,
-                ];
-
-                $this->data[] = new IndividualDatumRecord($recordData, self::$logger);
-
-                $index++;
+                $this->data[$number - 1] = new IndividualDatumRecord([
+                    'long_field_name' => $data[$keys[0]] ?? null,
+                    'short_field_name' => $data[$keys[1]] ?? null,
+                    'date' => $data[$keys[2]] ?? null,
+                    'amount' => isset($data[$keys[3]]) ? (float) $data[$keys[3]] : null,
+                ], self::$logger);
             }
         }
 
@@ -119,155 +79,154 @@ class IndividualDatum extends NamedEntity implements IdentifiableNamedEntityInte
             'id' => $this->getID()->toString(),
         ];
 
-        if (isset($this->data[0])) {
-            $firstRecord = $this->data[0];
-            $result['long_field_name'] = $firstRecord->getLongFieldName();
-            $result['short_field_name'] = $firstRecord->getShortFieldName();
-            $result['date'] = $firstRecord->getDate() ? $firstRecord->getDate()->format('Y-m-d') : null;
-            $result['amount'] = $firstRecord->getAmount()?->toFloat();
-        }
-
         foreach ($this->data ?? [] as $index => $record) {
-            if ($index === 0) {
-                continue;
-            }
+            $suffix = $index === 0 ? '' : (string) ($index + 1);
 
-            $indexPlusOne = $index + 1;
-
-            $result["long_field_name{$indexPlusOne}"] = $record->getLongFieldName();
-            $result["short_field_name{$indexPlusOne}"] = $record->getShortFieldName();
-            $result["date{$indexPlusOne}"] = $record->getDate() ? $record->getDate()->format('Y-m-d') : null;
-            $result["amount{$indexPlusOne}"] = $record->getAmount()?->toFloat();
+            $result["long_field_name{$suffix}"] = $record->getLongFieldName();
+            $result["short_field_name{$suffix}"] = $record->getShortFieldName();
+            $result["date{$suffix}"] = $record->getDate()?->format('Y-m-d');
+            $result["amount{$suffix}"] = $record->getAmount()?->toFloat();
         }
 
         return $result;
     }
 
+    /**
+     * @return array<int, IndividualDatumRecord>
+     */
+    public function getRecords(): array {
+        return $this->data ?? [];
+    }
+
     public function getLongFieldName(): ?string {
-        return $this->long_field_name ?? null;
+        return $this->record(1)?->getLongFieldName();
     }
 
     public function getShortFieldName(): ?string {
-        return $this->short_field_name ?? null;
+        return $this->record(1)?->getShortFieldName();
     }
 
     public function getDate(): ?DateTime {
-        return $this->date ?? null;
+        return $this->record(1)?->getDate();
     }
 
     public function getAmount(): ?float {
-        return $this->amount ?? null;
+        return $this->record(1)?->getAmount()?->toFloat();
     }
 
     public function getLongFieldName2(): ?string {
-        return $this->long_field_name2 ?? null;
+        return $this->record(2)?->getLongFieldName();
     }
 
     public function getShortFieldName2(): ?string {
-        return $this->short_field_name2 ?? null;
+        return $this->record(2)?->getShortFieldName();
     }
 
     public function getDate2(): ?DateTime {
-        return $this->date2 ?? null;
+        return $this->record(2)?->getDate();
     }
 
     public function getAmount2(): ?float {
-        return $this->amount2 ?? null;
+        return $this->record(2)?->getAmount()?->toFloat();
     }
 
     public function getLongFieldName3(): ?string {
-        return $this->long_field_name3 ?? null;
+        return $this->record(3)?->getLongFieldName();
     }
 
     public function getShortFieldName3(): ?string {
-        return $this->short_field_name3 ?? null;
+        return $this->record(3)?->getShortFieldName();
     }
 
     public function getDate3(): ?DateTime {
-        return $this->date3 ?? null;
+        return $this->record(3)?->getDate();
     }
 
     public function getAmount3(): ?float {
-        return $this->amount3 ?? null;
+        return $this->record(3)?->getAmount()?->toFloat();
     }
 
     public function getLongFieldName4(): ?string {
-        return $this->long_field_name4 ?? null;
+        return $this->record(4)?->getLongFieldName();
     }
 
     public function getShortFieldName4(): ?string {
-        return $this->short_field_name4 ?? null;
+        return $this->record(4)?->getShortFieldName();
     }
 
     public function getDate4(): ?DateTime {
-        return $this->date4 ?? null;
+        return $this->record(4)?->getDate();
     }
 
     public function getAmount4(): ?float {
-        return $this->amount4 ?? null;
+        return $this->record(4)?->getAmount()?->toFloat();
     }
 
     public function getLongFieldName5(): ?string {
-        return $this->long_field_name5 ?? null;
+        return $this->record(5)?->getLongFieldName();
     }
 
     public function getShortFieldName5(): ?string {
-        return $this->short_field_name5 ?? null;
+        return $this->record(5)?->getShortFieldName();
     }
 
     public function getDate5(): ?DateTime {
-        return $this->date5 ?? null;
+        return $this->record(5)?->getDate();
     }
 
     public function getAmount5(): ?float {
-        return $this->amount5 ?? null;
+        return $this->record(5)?->getAmount()?->toFloat();
     }
 
     public function getLongFieldName6(): ?string {
-        return $this->long_field_name6 ?? null;
+        return $this->record(6)?->getLongFieldName();
     }
 
     public function getShortFieldName6(): ?string {
-        return $this->short_field_name6 ?? null;
+        return $this->record(6)?->getShortFieldName();
     }
 
     public function getDate6(): ?DateTime {
-        return $this->date6 ?? null;
+        return $this->record(6)?->getDate();
     }
 
     public function getAmount6(): ?float {
-        return $this->amount6 ?? null;
+        return $this->record(6)?->getAmount()?->toFloat();
     }
 
     public function getLongFieldName7(): ?string {
-        return $this->long_field_name7 ?? null;
+        return $this->record(7)?->getLongFieldName();
     }
 
     public function getShortFieldName7(): ?string {
-        return $this->short_field_name7 ?? null;
+        return $this->record(7)?->getShortFieldName();
     }
 
     public function getDate7(): ?DateTime {
-        return $this->date7 ?? null;
+        return $this->record(7)?->getDate();
     }
 
     public function getAmount7(): ?float {
-        return $this->amount7 ?? null;
+        return $this->record(7)?->getAmount()?->toFloat();
     }
 
     public function getLongFieldName8(): ?string {
-        return $this->long_field_name8 ?? null;
+        return $this->record(8)?->getLongFieldName();
     }
 
     public function getShortFieldName8(): ?string {
-        return $this->short_field_name8 ?? null;
+        return $this->record(8)?->getShortFieldName();
     }
 
     public function getDate8(): ?DateTime {
-        return $this->date8 ?? null;
+        return $this->record(8)?->getDate();
     }
 
     public function getAmount8(): ?float {
-        return $this->amount8 ?? null;
+        return $this->record(8)?->getAmount()?->toFloat();
+    }
+
+    private function record(int $number): ?IndividualDatumRecord {
+        return $this->data[$number - 1] ?? null;
     }
 }

@@ -16,6 +16,7 @@ use CommonToolkit\Helper\Data\NumberHelper;
 use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
 use Datev\Entities\DocumentManagement\DispatcherInformations\DispatcherInformation;
 use Datev\Entities\DocumentManagement\Documents\{Document, Documents};
+use Datev\Entities\DocumentManagement\Documents\Updates\DocumentUpdate;
 use InvalidArgumentException;
 
 class DocumentsEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
@@ -86,6 +87,26 @@ class DocumentsEndpoint extends EndpointAbstract implements SearchableEndpointIn
         }, 'Creating Document');
     }
 
+    /**
+     * Die Spec verlangt die ID auch im Body; sie folgt dem Pfad.
+     */
+    public function update(ID $id, DocumentUpdate $document): bool {
+        return $this->logDebugWithTimer(
+            fn () => parent::putContents(['id' => $id->toString()] + $document->toArray(), [], "{$this->getEndpointUrl()}/{$id->toString()}", 204) === 'success',
+            "Updating Document (ID: {$id->toString()})"
+        );
+    }
+
+    /**
+     * Gelöschte Dokumente bleiben über get() lesbar; endgültig entfernt sie deletePermanently().
+     */
+    public function delete(ID $id): bool {
+        return $this->logDebugWithTimer(
+            fn () => parent::deleteContents([], "{$this->getEndpointUrl()}/{$id->toString()}") === 'success',
+            "Deleting Document (ID: {$id->toString()})"
+        );
+    }
+
     public function deletePermanently(ID $id): bool {
         return $this->logDebugWithTimer(function () use ($id) {
             $response = parent::deleteContents([], "{$this->getEndpointUrl()}/{$id->toString()}/delete-permanently");
@@ -98,7 +119,7 @@ class DocumentsEndpoint extends EndpointAbstract implements SearchableEndpointIn
         return $this->logDebugWithTimer(function () use ($documentId, $dispatcherInfo) {
             $response = parent::postContents(
                 $dispatcherInfo->toArray(),
-                [],
+                ['retry_non_idempotent' => false],
                 "{$this->getEndpointUrl()}/{$documentId->toString()}/dispatcher-information",
                 204
             );

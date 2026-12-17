@@ -15,11 +15,14 @@ namespace Datev\Entities\ClientMasterData\FunctionalAreas;
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\ShortNames\ShortName;
 use Datev\Enums\Status;
 use Psr\Log\LoggerInterface;
 
 class FunctionalArea extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
+
     protected ?FunctionalAreaID $id;
     protected ?string $name;
     protected ?ShortName $short_name;

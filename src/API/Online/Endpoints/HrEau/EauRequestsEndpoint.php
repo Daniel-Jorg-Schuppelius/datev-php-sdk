@@ -33,7 +33,7 @@ class EauRequestsEndpoint extends EmployeeScopedEndpointAbstract {
         $data = $request instanceof EauRequest ? $request->toArray() : $request;
 
         return $this->logDebugWithTimer(function () use ($data) {
-            $response = $this->requestResponse('POST', null, ['json' => $data], 201);
+            $response = $this->requestResponse('POST', null, ['json' => $data, 'retry_non_idempotent' => false], 201);
 
             return JobLocation::fromResponse($response);
         }, 'Creating eAU request');

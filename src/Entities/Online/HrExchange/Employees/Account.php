@@ -19,11 +19,11 @@ use Psr\Log\LoggerInterface;
  * Bankverbindung des Arbeitnehmers.
  */
 class Account extends NamedEntity {
-    protected string $iban;
+    protected ?string $iban;
 
-    protected string $bic;
+    protected ?string $bic;
 
-    protected string $differing_account_holder;
+    protected ?string $differing_account_holder;
 
     /**
      * @param array<string, mixed>|object|null $data

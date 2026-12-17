@@ -34,12 +34,33 @@ enum OnlineService: string {
     case HrDocuments = 'hr-documents';
     case MasterClientsHealth = 'master-data-master-clients';
     case MyTaxHealth = 'mytax-income-tax-documents';
+    case MasterClients = 'master-clients';
+    case MyTaxIncomeTaxDocuments = 'mytax';
+    case AccountingFileImport = 'accounting-file-import';
+    case PropertyTaxFiles = 'property-tax';
+    case SmartTransferInbound = 'b4value-smarttransfer-inbound';
+    case SmartTransferOutbound = 'b4value-smarttransfer-outbound';
+    case TraffiqxInvoice = 'traffiqx-invoice';
+    case HrDocumentsHealth = 'hr-documents-health';
+    case HrExchangeHealth = 'hr-exchange-health';
+    case HrFilesHealth = 'hr-files-health';
+    case HrEauSandbox = 'eau-sandbox';
 
     /**
      * Schema + Host des Dienstes (ohne Pfad).
      */
     public function host(): string {
-        return "https://{$this->value}.api.datev.de";
+        $subdomain = match ($this) {
+            self::MasterClients => 'master-data-master-clients',
+            self::MyTaxIncomeTaxDocuments => 'mytax-income-tax-documents',
+            self::HrDocumentsHealth => 'hr-documents',
+            self::HrExchangeHealth => 'hr-exchange',
+            self::HrFilesHealth => 'hr-files',
+            self::HrEauSandbox => 'eau',
+            default => $this->value,
+        };
+
+        return "https://{$subdomain}.api.datev.de";
     }
 
     /**
@@ -49,17 +70,30 @@ enum OnlineService: string {
      * bei MyTaxHealth gibt es keine Version im Serverpfad.
      */
     public function basePath(bool $sandbox = false): string {
-        $platform = $sandbox ? '/platform-sandbox' : '/platform';
+        // property-tax nennt seine Sandbox abweichend /datev-sandbox.
+        $platform = match (true) {
+            !$sandbox => '/platform',
+            $this === self::PropertyTaxFiles => '/datev-sandbox',
+            default => '/platform-sandbox',
+        };
 
         return $platform . match ($this) {
             self::AccountingClients,
             self::AccountingDocuments,
             self::AccountingDxsoJobs,
-            self::CashRegister => '/v2',
+            self::AccountingFileImport,
+            self::CashRegister,
+            self::MyTaxHealth,
+            self::PropertyTaxFiles => '/v2',
             self::AccountingExtfFiles,
+            self::MasterClients,
             self::MasterClientsHealth => '/v3',
+            self::SmartTransferInbound,
+            self::SmartTransferOutbound => '/v1.2',
+            self::HrEauSandbox => '/v1-sandbox',
             self::HrFiles,
-            self::MyTaxHealth => '',
+            self::HrFilesHealth,
+            self::HrExchangeHealth => '',
             default => '/v1',
         };
     }
@@ -70,14 +104,23 @@ enum OnlineService: string {
      */
     public function clientIdHeader(): string {
         return match ($this) {
-            self::AccountingDataExchange => 'x-datev-client-id',
+            self::AccountingDataExchange,
+            self::MyTaxHealth,
+            self::MyTaxIncomeTaxDocuments => 'x-datev-client-id',
             self::HrEau,
             self::HrDocuments,
-            self::MyTaxHealth => 'X-Datev-Client-ID',
+            self::HrDocumentsHealth,
+            self::HrExchangeHealth,
+            self::HrFilesHealth,
+            self::SmartTransferInbound,
+            self::SmartTransferOutbound,
+            self::TraffiqxInvoice => 'X-Datev-Client-ID',
+            self::HrEauSandbox => 'X-Datev-Client-ID-sandbox',
             self::HrExchange,
             self::HrExports,
             self::HrFiles,
-            self::HrPayrollReports => 'X-Datev-Client-Id',
+            self::HrPayrollReports,
+            self::PropertyTaxFiles => 'X-Datev-Client-Id',
             default => 'X-DATEV-Client-Id',
         };
     }
@@ -87,21 +130,31 @@ enum OnlineService: string {
      */
     public function clientSecretHeader(): string {
         return match ($this) {
-            self::AccountingDataExchange => 'x-datev-client-secret',
+            self::AccountingDataExchange,
+            self::MyTaxHealth,
+            self::MyTaxIncomeTaxDocuments => 'x-datev-client-secret',
             self::HrEau,
             self::HrDocuments,
-            self::MyTaxHealth,
+            self::HrDocumentsHealth,
             self::HrExchange,
+            self::HrExchangeHealth,
             self::HrExports,
             self::HrFiles,
-            self::HrPayrollReports => 'X-Datev-Client-Secret',
+            self::HrFilesHealth,
+            self::HrPayrollReports,
+            self::PropertyTaxFiles,
+            self::SmartTransferInbound,
+            self::SmartTransferOutbound,
+            self::TraffiqxInvoice => 'X-Datev-Client-Secret',
+            self::HrEauSandbox => 'X-Datev-Client-Secret',
             default => 'X-DATEV-Client-Secret',
         };
     }
 
     /**
      * Dateinamen-Präfix der zugehörigen OpenAPI-Spezifikation in docs/OpenAPI/Online.
-     * Das Präfix ist versionsunabhängig, damit Spezifikations-Updates keine Codeänderung erfordern.
+     * Auf das Präfix folgt die Versionsnummer; so bleibt es versionsunabhängig und
+     * "hr_exchange-" trifft nicht "hr_exchange-health-…".
      */
     public function specFilePattern(): string {
         return match ($this) {
@@ -116,9 +169,20 @@ enum OnlineService: string {
             self::HrExports => 'hr_exports-',
             self::HrFiles => 'hr_files-',
             self::HrPayrollReports => 'hr_payrollreports-',
-            self::HrDocuments => 'DATEV Datenservice Dokumente Personalwirtschaft',
+            self::HrDocuments => 'DATEV Datenservice Dokumente Personalwirtschaft - REST-API-',
             self::MasterClientsHealth => 'master-data_master-clients-health-',
             self::MyTaxHealth => 'my-tax_mytax-income-tax-documents-health-',
+            self::MasterClients => 'master-data_master-clients-',
+            self::MyTaxIncomeTaxDocuments => 'my-tax_income-tax-documents-',
+            self::AccountingFileImport => 'accounting_file-import-',
+            self::PropertyTaxFiles => 'property-tax-files_upload-',
+            self::SmartTransferInbound => 'smarttransfer_inbound-',
+            self::SmartTransferOutbound => 'smarttransfer_outbound-',
+            self::TraffiqxInvoice => 'traffiqx_invoice-',
+            self::HrDocumentsHealth => 'DATEV Datenservice Dokumente Personalwirtschaft - Health-API-',
+            self::HrExchangeHealth => 'hr_exchange-health-',
+            self::HrFilesHealth => 'hr_files-health-',
+            self::HrEauSandbox => 'hr_eau-sandbox-',
         };
     }
 

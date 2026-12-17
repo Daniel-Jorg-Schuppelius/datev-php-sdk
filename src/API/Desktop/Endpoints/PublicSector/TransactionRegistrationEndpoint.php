@@ -86,7 +86,7 @@ class TransactionRegistrationEndpoint extends EndpointAbstract implements Search
         }
 
         return $this->logDebugWithTimer(function () use ($transaction) {
-            $response = parent::postContents($transaction->toArray(), [], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/transaction-registration/");
+            $response = parent::postContents($transaction->toArray(), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/transaction-registration/");
 
             return $response !== '';
         }, "Creating TransactionRegistration");

@@ -25,7 +25,7 @@ class BankTest extends EntityTest {
             "country_code" => "abc",
             "name" => "Sparkasse Nürnberg",
             "standard" => true,
-            "timestamp" => "2019-03-31T00:00:00.000+00:00",
+            "timestamp" => "2019-03-31",
         ];
 
         $bank = new Bank($data);

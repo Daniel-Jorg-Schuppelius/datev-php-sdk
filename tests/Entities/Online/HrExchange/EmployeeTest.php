@@ -75,4 +75,39 @@ class EmployeeTest extends EntityTest {
         $this->assertIsArray($array['account']);
         $this->assertIsArray($array['employment_periods']);
     }
+
+    public function test_client_id_is_sent_as_client_id(): void {
+        $employee = new Employee(['clientId' => '1234567-12345', 'surname' => 'Beispiel']);
+
+        $this->assertSame('1234567-12345', $employee->getClientId());
+        $array = $employee->toArray();
+        $this->assertSame('1234567-12345', $array['clientId']);
+        $this->assertArrayNotHasKey('client_id', $array);
+    }
+
+    public function test_legacy_client_id_is_still_read(): void {
+        $employee = new Employee(['client_id' => '1234567-12345']);
+
+        $this->assertSame('1234567-12345', $employee->getClientId());
+        $this->assertSame(['clientId' => '1234567-12345'], $employee->toArray());
+
+        $both = new Employee(['client_id' => '1111111-11111', 'clientId' => '2222222-22222']);
+        $this->assertSame('2222222-22222', $both->getClientId());
+    }
+
+    public function test_null_values_of_version_1_0_33_are_accepted(): void {
+        $employee = Employee::fromJson((string) json_encode([
+            'surname' => null,
+            'first_name' => null,
+            'tax_card' => ['tax_class' => '1', 'denomination' => null, 'child_tax_allowances' => null],
+            'personal_data' => ['sex' => 'female', 'birth_name' => null, 'nationality' => null],
+            'social_insurance' => ['contribution_class_health_insurance' => null],
+        ]));
+
+        $this->assertNull($employee->getSurname());
+        $this->assertSame('1', $employee->getTaxCard()?->getTaxClass());
+        $this->assertNull($employee->getTaxCard()->getDenomination());
+        $this->assertSame('female', $employee->getPersonalData()?->getSex());
+        $this->assertNull($employee->getPersonalData()->getNationality());
+    }
 }

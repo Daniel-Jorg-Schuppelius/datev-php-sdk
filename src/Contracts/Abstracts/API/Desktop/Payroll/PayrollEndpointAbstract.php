@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Contracts\Abstracts\API\Desktop\Payroll;
 
+use APIToolkit\Contracts\Abstracts\NamedValues;
 use APIToolkit\Contracts\Interfaces\API\ApiClientInterface;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
 use APIToolkit\Entities\ID;
@@ -19,6 +20,8 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
 use Datev\Entities\Common\Clients\ClientID;
+use Datev\Entities\Payroll\BatchResponse\BatchResponse;
+use Datev\Entities\Payroll\BatchResponse\Succeeded\CreatedID;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 
@@ -54,13 +57,100 @@ abstract class PayrollEndpointAbstract extends EndpointAbstract {
     }
 
     /**
-     * Laut Spec verlangt jeder GET der Lohn-API reference-date (yyyy-mm-dd).
+     * Laut Spec verlangt jede Operation der Lohn-API reference-date (yyyy-mm-dd).
      *
      * @param array<string, mixed> $queryParams
      * @param array<string, mixed> $options
      */
     protected function getContents(array $queryParams = [], array $options = [], ?string $urlPath = null, int|array $statusCode = 200): string {
-        $referenceDate = $queryParams['reference-date'] ?? $this->referenceDate ?? new DateTimeImmutable;
+        $queryParams['reference-date'] = $this->referenceDateParameter($queryParams['reference-date'] ?? null);
+
+        return parent::getContents($queryParams, $options, $urlPath, $statusCode);
+    }
+
+    /**
+     * @param array<int|string, mixed> $data
+     * @param array<string, mixed> $options
+     * @param int|array<int, int> $statusCode
+     */
+    protected function postContents(array $data = [], array $options = [], ?string $urlPath = null, int|array $statusCode = 201): string {
+        return parent::postContents($data, $options, $this->withReferenceDate($urlPath), $statusCode);
+    }
+
+    /**
+     * @param array<int|string, mixed> $data
+     * @param array<string, mixed> $options
+     * @param int|array<int, int> $statusCode
+     */
+    protected function putContents(array $data = [], array $options = [], ?string $urlPath = null, int|array $statusCode = 200): string {
+        return parent::putContents($data, $options, $this->withReferenceDate($urlPath), $statusCode);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @param int|array<int, int> $statusCode
+     */
+    protected function deleteContents(array $options = [], ?string $urlPath = null, int|array $statusCode = 204): string {
+        return parent::deleteContents($options, $this->withReferenceDate($urlPath), $statusCode);
+    }
+
+    /**
+     * Pfad der Ressource dieses Endpunkts beim Mandanten: {suffix}[/{id}].
+     */
+    protected function resourceUrl(?ID $id = null): string {
+        return "{$this->getEndpointUrl()}/{$this->endpointSuffix}" . ($id === null ? '' : "/{$id->toString()}");
+    }
+
+    /**
+     * Pfad der Ressource dieses Endpunkts je Mitarbeiter: employees/{employee-id}/{suffix}[/{id}].
+     */
+    protected function employeeUrl(ID $employeeId, ?ID $id = null): string {
+        return "{$this->getEndpointUrl()}/employees/{$employeeId->toString()}/{$this->endpointSuffix}" . ($id === null ? '' : "/{$id->toString()}");
+    }
+
+    /**
+     * Legt ein Objekt an und liefert die neue ID (New-object-id). Ein POST wird nie
+     * wiederholt: kam die Antwort nur nicht an, entstünde ein Duplikat. Die
+     * …-without-id-Schemas der Spec unterscheiden sich nur durch das fehlende id.
+     */
+    protected function createObject(string $urlPath, NamedEntityInterface $entity, bool $withId = false): ?CreatedID {
+        $payload = $entity->toArray();
+        if (!$withId) {
+            unset($payload['id']);
+        }
+
+        // 201 laut Spec; POST /employees/{employee-id}/month-records nennt 200.
+        $response = $this->postContents($payload, ['retry_non_idempotent' => false], $urlPath, [200, 201]);
+
+        if ($response === '' || $response === '[]') {
+            return null;
+        }
+
+        return CreatedID::fromJson($response, self::$logger);
+    }
+
+    /**
+     * PUT auf eine Liste. DATEV antwortet auch dann mit 200, wenn alle Sätze scheitern;
+     * welche gescheitert sind, steht in BatchResponse::getFailed().
+     *
+     * @param NamedValues<NamedEntityInterface> $values
+     */
+    protected function updateObjects(string $urlPath, NamedValues $values): ?BatchResponse {
+        $response = $this->putContents($values->toArray(), [], $urlPath);
+
+        if ($response === '' || $response === '[]') {
+            return null;
+        }
+
+        return BatchResponse::fromJson($response, self::$logger);
+    }
+
+    private function withReferenceDate(?string $urlPath): string {
+        return self::withQuery($urlPath ?? $this->getEndpointUrl(), ['reference-date' => $this->referenceDateParameter(null)]);
+    }
+
+    private function referenceDateParameter(mixed $referenceDate): string {
+        $referenceDate ??= $this->referenceDate ?? new DateTimeImmutable;
 
         if ($referenceDate instanceof DateTimeInterface) {
             $referenceDate = $referenceDate->format('Y-m-d');
@@ -70,9 +160,7 @@ abstract class PayrollEndpointAbstract extends EndpointAbstract {
             $this->logErrorAndThrow(InvalidArgumentException::class, 'reference-date must be in the format yyyy-mm-dd');
         }
 
-        $queryParams['reference-date'] = $referenceDate;
-
-        return parent::getContents($queryParams, $options, $urlPath, $statusCode);
+        return $referenceDate;
     }
 
     protected function getEndpointUrl(): string {

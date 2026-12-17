@@ -14,6 +14,7 @@ namespace Tests\Endpoints\Online\HrExports;
 
 use Datev\API\Online\Endpoints\HrExports\{ClientExportsEndpoint, ClientsEndpoint, EmployeeExportsEndpoint, EmployeeIdsEndpoint};
 use Datev\API\Online\OnlineService;
+use Datev\Entities\Online\HrExports\AccountingRecords\AccountingRecords;
 use Datev\Entities\Online\HrExports\Clients\Clients;
 use Datev\Entities\Online\HrExports\MasterData\MasterData;
 use Datev\Entities\Online\HrExports\SalaryPayments\SalaryPayments;
@@ -120,5 +121,78 @@ class HrExportsEndpointsTest extends OnlineEndpointTest {
             $this->assertSame(7, $ids->getPersonnelNumber());
             $this->assertSame('F-0815', $ids->getCompanyPersonnelNumber());
         }
+    }
+
+    public function test_accounting_records(): void {
+        if (!$this->isUsingMock()) {
+            $this->markTestSkipped('Mock-only test');
+        }
+
+        $record = [
+            'consultantNumber' => 1234567, 'clientNumber' => 12345, 'personnelNumber' => 7,
+            'account' => 37900000, 'contraAccount' => 60200000, 'accountingRecordType' => 'L',
+            'payrollAccountingMonth' => '2026-01-01', 'recalculationMonth' => '2026-01-01', 'amount' => 4200.5, 'paidHours' => 160.0,
+        ];
+        $employeeBase = 'clients/' . self::CLIENT_ID . '/employees/' . self::EMPLOYEE_ID . '/accountingrecords';
+        $this->registerMockResponse('GET', 'clients/' . self::CLIENT_ID . '/employees/accountingrecords', 200, [$record, ['personnelNumber' => 8] + $record]);
+        $this->registerMockResponse('GET', $employeeBase, 200, $record);
+
+        $query = ['payroll_accounting_month' => '2026-01', 'payroll_accounting_month_end' => '2026-02'];
+        $all = (new ClientExportsEndpoint($this->client, self::CLIENT_ID))->getAccountingRecords($query);
+        $single = (new EmployeeExportsEndpoint($this->client, self::CLIENT_ID, self::EMPLOYEE_ID))->getAccountingRecords(['payroll_accounting_month' => '2026-01']);
+
+        $requests = $this->mockClient?->getRecordedRequests() ?? [];
+        $this->assertSame('clients/' . self::CLIENT_ID . '/employees/accountingrecords?payroll_accounting_month=2026-01&payroll_accounting_month_end=2026-02', $requests[0]['uri']);
+        $this->assertSame($employeeBase . '?payroll_accounting_month=2026-01', $requests[1]['uri']);
+
+        $this->assertInstanceOf(AccountingRecords::class, $all);
+        $this->assertSame(2, $all->count());
+        $this->assertSame(8, $all->getValues()[1]->getPersonnelNumber());
+
+        // Ein Monat kommt als Objekt, die Methode liefert trotzdem eine Liste.
+        $this->assertInstanceOf(AccountingRecords::class, $single);
+        $this->assertSame(1, $single->count());
+        $first = $single->getFirstValue();
+        $this->assertSame(37900000, $first?->getAccount());
+        $this->assertSame('4200.50', $first->getAmount()?->getAmount());
+        $this->assertSame(160.0, $first->getPaidHours());
+    }
+
+    public function test_employee_accounting_records_for_several_months(): void {
+        if (!$this->isUsingMock()) {
+            $this->markTestSkipped('Mock-only test');
+        }
+
+        $base = 'clients/' . self::CLIENT_ID . '/employees/' . self::EMPLOYEE_ID . '/accountingrecords';
+        $this->registerMockResponse('GET', $base, 200, [
+            ['personnelNumber' => 7, 'payrollAccountingMonth' => '2026-01-01', 'amount' => 100.0],
+            ['personnelNumber' => 7, 'payrollAccountingMonth' => '2026-02-01', 'amount' => 200.0],
+        ]);
+
+        $records = (new EmployeeExportsEndpoint($this->client, self::CLIENT_ID, self::EMPLOYEE_ID))
+            ->getAccountingRecords(['payroll_accounting_month' => '2026-01', 'payroll_accounting_month_end' => '2026-02']);
+
+        $this->assertSame(2, $records?->count());
+        $this->assertSame('2026-02-01', $records->getValues()[1]->getPayrollAccountingMonth());
+    }
+
+    public function test_employee_tax_payments_over_several_months(): void {
+        if (!$this->isUsingMock()) {
+            $this->markTestSkipped('Mock-only test');
+        }
+
+        $this->registerMockResponse('GET', 'clients/' . self::CLIENT_ID . '/employees/' . self::EMPLOYEE_ID . '/taxpayments', 200, [
+            ['personnel_number' => 7, 'accounting_month' => '2026-01', 'wage_tax' => 500.0],
+            ['personnel_number' => 7, 'accounting_month' => '2026-02', 'wage_tax' => 512.5],
+        ]);
+        $endpoint = new EmployeeExportsEndpoint($this->client, self::CLIENT_ID, self::EMPLOYEE_ID);
+        $range = ['payroll_accounting_month' => '2026-01', 'payroll_accounting_month_end' => '2026-02'];
+
+        $list = $endpoint->getTaxPaymentsList($range);
+        $single = $endpoint->getTaxPayments($range);
+
+        $this->assertInstanceOf(TaxPaymentsList::class, $list);
+        $this->assertSame(['2026-01', '2026-02'], array_map(fn (TaxPayments $t) => $t->getAccountingMonth(), $list->getValues()));
+        $this->assertSame('2026-01', $single?->getAccountingMonth());
     }
 }

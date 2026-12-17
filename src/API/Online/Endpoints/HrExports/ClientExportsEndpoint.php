@@ -15,6 +15,7 @@ namespace Datev\API\Online\Endpoints\HrExports;
 use APIToolkit\Contracts\Abstracts\NamedValues;
 use Datev\Contracts\Abstracts\API\Online\ClientScopedEndpointAbstract;
 use Datev\Entities\Online\HrExports\Absences\AbsencesList;
+use Datev\Entities\Online\HrExports\AccountingRecords\AccountingRecords;
 use Datev\Entities\Online\HrExports\MasterData\MasterDataList;
 use Datev\Entities\Online\HrExports\SalaryPayments\SalaryPaymentsList;
 use Datev\Entities\Online\HrExports\SalaryTotalValues\SalaryTotalValuesList;
@@ -71,6 +72,15 @@ class ClientExportsEndpoint extends ClientScopedEndpointAbstract {
      */
     public function getAbsences(array $queryParams = []): ?AbsencesList {
         return $this->fetchCollection(AbsencesList::class, 'absences', $queryParams);
+    }
+
+    /**
+     * Lohnbuchungssätze aller Arbeitnehmer (nur LODAS).
+     *
+     * @param array<string, mixed> $queryParams
+     */
+    public function getAccountingRecords(array $queryParams = []): ?AccountingRecords {
+        return $this->fetchCollection(AccountingRecords::class, 'accountingrecords', $queryParams);
     }
 
     /**

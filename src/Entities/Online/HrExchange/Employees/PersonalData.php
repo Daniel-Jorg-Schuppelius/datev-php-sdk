@@ -19,43 +19,43 @@ use Psr\Log\LoggerInterface;
  * Persönliche Daten des Arbeitnehmers.
  */
 class PersonalData extends NamedEntity {
-    protected string $nationality;
+    protected ?string $nationality;
 
-    protected string $sex;
+    protected ?string $sex;
 
-    protected string $email;
+    protected ?string $email;
 
-    protected string $phone;
+    protected ?string $phone;
 
-    protected string $academic_title;
+    protected ?string $academic_title;
 
-    protected string $name_prefix;
+    protected ?string $name_prefix;
 
-    protected string $name_affix;
+    protected ?string $name_affix;
 
-    protected string $birth_name;
+    protected ?string $birth_name;
 
-    protected string $birth_name_prefix;
+    protected ?string $birth_name_prefix;
 
-    protected string $birth_name_affix;
+    protected ?string $birth_name_affix;
 
-    protected string $country_of_birth;
+    protected ?string $country_of_birth;
 
-    protected string $date_of_birth;
+    protected ?string $date_of_birth;
 
-    protected string $place_of_birth;
+    protected ?string $place_of_birth;
 
-    protected string $work_permit;
+    protected ?string $work_permit;
 
-    protected string $residency_permit;
+    protected ?string $residency_permit;
 
-    protected string $certificate_of_study;
+    protected ?string $certificate_of_study;
 
-    protected string $social_security_number;
+    protected ?string $social_security_number;
 
-    protected string $european_social_security_number;
+    protected ?string $european_social_security_number;
 
-    protected string $initial_day_of_entrance;
+    protected ?string $initial_day_of_entrance;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -16,6 +16,7 @@ use APIToolkit\Entities\ID;
 use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
 use Datev\Entities\DocumentManagement\Documents\DocumentID;
 use Datev\Entities\DocumentManagement\StructureItems\{StructureItem, StructureItems};
+use Datev\Entities\DocumentManagement\StructureItems\Updates\StructureItemUpdate;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 
@@ -61,6 +62,40 @@ class StructureItemsEndpoint extends EndpointAbstract implements SearchableEndpo
 
             return StructureItems::fromJson($response, self::$logger);
         }, 'Searching StructureItems');
+    }
+
+    /**
+     * Hängt eine Datei (type 1) oder einen Ordner (type 2) an die Struktur des Dokuments;
+     * $insertPosition ("first" oder "last") legt die Stelle im Ordner fest. Nie wiederholt:
+     * ein zweiter Versuch hängte das Element doppelt an.
+     */
+    public function create(StructureItem $item, ?string $insertPosition = null): ?StructureItem {
+        return $this->logDebugWithTimer(function () use ($item, $insertPosition) {
+            $payload = $item->toArray();
+            unset($payload['id']);
+            $response = parent::postContents(
+                $payload,
+                ['retry_non_idempotent' => false],
+                self::withQuery("{$this->getEndpointUrl()}/{$this->endpointSuffix}", ['insertposition' => $insertPosition]),
+                200
+            );
+
+            if ($response === '' || $response === '[]') {
+                return null;
+            }
+
+            return StructureItem::fromJson($response, self::$logger);
+        }, 'Creating StructureItem');
+    }
+
+    /**
+     * Die Spec verlangt die ID auch im Body, dort als Zahl; sie folgt dem Pfad.
+     */
+    public function update(ID $id, StructureItemUpdate $item): bool {
+        return $this->logDebugWithTimer(
+            fn () => parent::putContents(['id' => (int) $id->toString()] + $item->toArray(), [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$id->toString()}", 204) === 'success',
+            "Updating StructureItem (ID: {$id->toString()})"
+        );
     }
 
     public function getDocumentID(): DocumentID {

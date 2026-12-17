@@ -19,23 +19,23 @@ use Psr\Log\LoggerInterface;
  * Sozialversicherungsdaten des Arbeitnehmers.
  */
 class SocialInsurance extends NamedEntity {
-    protected int $contribution_class_health_insurance;
+    protected ?int $contribution_class_health_insurance;
 
-    protected int $contribution_class_nursing_insurance;
+    protected ?int $contribution_class_nursing_insurance;
 
-    protected int $contribution_class_pension_insurance;
+    protected ?int $contribution_class_pension_insurance;
 
-    protected int $contribution_class_unemployment_insurance;
+    protected ?int $contribution_class_unemployment_insurance;
 
-    protected string $company_number_of_health_insurer;
+    protected ?string $company_number_of_health_insurer;
 
-    protected int $health_insurance_id;
+    protected ?int $health_insurance_id;
 
-    protected bool $is_additional_contribution_to_nursing_insurance_for_childless_ignored;
+    protected ?bool $is_additional_contribution_to_nursing_insurance_for_childless_ignored;
 
-    protected int $branch_office_of_health_insurer;
+    protected ?int $branch_office_of_health_insurer;
 
-    protected string $health_insurer_for_marginal_employee;
+    protected ?string $health_insurer_for_marginal_employee;
 
     /**
      * @param array<string, mixed>|object|null $data

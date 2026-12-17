@@ -13,11 +13,33 @@ declare(strict_types=1);
 namespace Datev\API\Desktop\Endpoints\Payroll;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
+use APIToolkit\Entities\ID;
 use Datev\Contracts\Abstracts\API\Desktop\Payroll\PayrollEndpointAbstract;
-use Datev\Entities\Payroll\Taxations\Taxations;
+use Datev\Entities\Payroll\BatchResponse\BatchResponse;
+use Datev\Entities\Payroll\Taxations\{Taxation, Taxations};
+use InvalidArgumentException;
 
 class TaxationEndpoint extends PayrollEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpointSuffix = 'taxation';
+
+    /**
+     * Besteuerung eines Mitarbeiters des gesetzten Mandanten.
+     */
+    public function get(?ID $employeeId = null): ?Taxation {
+        if (is_null($employeeId)) {
+            $this->logErrorAndThrow(InvalidArgumentException::class, 'Employee ID is required');
+        }
+
+        return $this->logDebugWithTimer(function () use ($employeeId) {
+            $response = parent::getContents([], [], $this->employeeUrl($employeeId));
+
+            if (empty($response) || $response === '[]') {
+                return null;
+            }
+
+            return Taxation::fromJson($response, self::$logger);
+        }, "Fetching Taxation for Employee (ID: {$employeeId->toString()})");
+    }
 
     /**
      * @param array<string, mixed> $options
@@ -33,5 +55,15 @@ class TaxationEndpoint extends PayrollEndpointAbstract implements SearchableEndp
 
             return Taxations::fromJson($response, self::$logger);
         }, "Searching Taxations");
+    }
+
+    public function update(ID $employeeId, Taxation $taxation): bool {
+        return $this->logDebugWithTimer(function () use ($employeeId, $taxation) {
+            return parent::putContents($taxation->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+        }, "Updating Taxation for Employee (ID: {$employeeId->toString()})");
+    }
+
+    public function updateBatch(Taxations $taxations): ?BatchResponse {
+        return $this->logDebugWithTimer(fn () => $this->updateObjects($this->resourceUrl(), $taxations), 'Updating Taxations');
     }
 }

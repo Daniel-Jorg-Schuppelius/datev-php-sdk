@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Datev\Entities\ClientMasterData\Clients;
 
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\Establishments\ID\EstablishmentID;
 use Datev\Entities\ClientMasterData\FunctionalAreas\ID\FunctionalAreaID;
 use Datev\Entities\Common\Clients\Client as CommonClient;
@@ -21,6 +22,8 @@ use Datev\Enums\{PersonType, Status};
 use Psr\Log\LoggerInterface;
 
 class Client extends CommonClient {
+    use DateOnlyFormat;
+
     protected ?DateTime $client_since;
     protected ?DateTime $client_to;
     protected ?string $differing_name;

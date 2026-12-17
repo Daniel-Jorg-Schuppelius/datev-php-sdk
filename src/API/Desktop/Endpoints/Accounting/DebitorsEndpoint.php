@@ -14,13 +14,17 @@ namespace Datev\API\Desktop\Endpoints\Accounting;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
-use Datev\Entities\Accounting\Debitors\{Debitor, Debitors};
+use Datev\Contracts\Abstracts\API\Desktop\Accounting\AccountingEndpointAbstract;
+use Datev\Entities\Accounting\BatchResponses\BatchResponseMessage;
+use Datev\Entities\Accounting\Debitors\{Debitor, DebitorID, Debitors};
 use InvalidArgumentException;
 
-class DebitorsEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
+class DebitorsEndpoint extends AccountingEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpointPrefix = 'accounting/v1';
     protected string $endpoint = 'clients';
+
+    // Die Kontonummer ist die ID; laut Spec darf account_number weder im POST noch im PUT stehen.
+    protected array $serverOwnedFields = ['account_number'];
 
     protected ID $clientId;
     protected ID $fiscalYearId;
@@ -82,6 +86,22 @@ class DebitorsEndpoint extends EndpointAbstract implements SearchableEndpointInt
 
             return Debitors::fromJson($response, self::$logger);
         }, 'Searching Debitors');
+    }
+
+    public function create(Debitor $debitor): ?DebitorID {
+        return $this->logDebugWithTimer(function () use ($debitor) {
+            $id = $this->createObject($this->getBaseUrl(), $debitor);
+
+            return $id === null ? null : new DebitorID($id);
+        }, 'Creating Debitor');
+    }
+
+    public function update(ID $id, Debitor $debitor): bool {
+        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$id->toString()}", $debitor, $id), "Updating Debitor (ID: {$id->toString()})");
+    }
+
+    public function updateBatch(Debitors $debitors): ?BatchResponseMessage {
+        return $this->logDebugWithTimer(fn () => $this->updateObjects($this->getBaseUrl(), $debitors), 'Updating Debitors');
     }
 
     public function getNextAvailable(?int $startAt = null): ?int {

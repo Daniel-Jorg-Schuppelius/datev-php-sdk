@@ -15,12 +15,15 @@ namespace Datev\Entities\ClientMasterData\CorporateStructures;
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\Establishments\Establishments;
 use Datev\Entities\ClientMasterData\FunctionalAreas\FunctionalAreas;
 use Datev\Enums\Status;
 use Psr\Log\LoggerInterface;
 
 class CorporateStructure extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
+
     protected ?CorporateStructureID $id;
     protected ?string $name;
     protected ?int $number;

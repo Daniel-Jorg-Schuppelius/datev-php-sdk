@@ -28,14 +28,11 @@ class AccountPostingsEndpoint extends FiscalYearScopedEndpointAbstract {
      */
     public function createJob(bool $documentLinks = false): ?Job {
         return $this->logDebugWithTimer(function () use ($documentLinks) {
-            $urlPath = $this->getEndpointUrl();
-            if ($documentLinks) {
-                $urlPath .= '?documentLinks=true';
-            }
+            // Die Spec kennt keinen Body; ein Exportauftrag wird nie wiederholt.
+            $urlPath = self::withQuery($this->getEndpointUrl(), ['documentLinks' => $documentLinks ? true : null]);
+            $response = (string) $this->requestResponse('POST', $urlPath, ['retry_non_idempotent' => false], 202)->getBody();
 
-            $response = parent::postContents([], [], $urlPath, 202);
-
-            if (empty($response) || $response === '[]') {
+            if ($response === '' || $response === '[]') {
                 return null;
             }
 

@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
 class EmploymentPeriod extends NamedEntity {
     protected string $date_of_commencement_of_employment;
 
-    protected string $date_of_termination_of_employment;
+    protected ?string $date_of_termination_of_employment;
 
     /**
      * @param array<string, mixed>|object|null $data

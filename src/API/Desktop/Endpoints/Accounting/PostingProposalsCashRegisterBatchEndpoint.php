@@ -55,7 +55,7 @@ class PostingProposalsCashRegisterBatchEndpoint extends EndpointAbstract impleme
      */
     public function create($data): ?array {
         return $this->logDebugWithTimer(function () use ($data) {
-            $response = parent::postContents($data, [], $this->getBaseUrl());
+            $response = parent::postContents($data, ['retry_non_idempotent' => false], $this->getBaseUrl());
 
             if (empty($response) || $response === '[]') {
                 return null;

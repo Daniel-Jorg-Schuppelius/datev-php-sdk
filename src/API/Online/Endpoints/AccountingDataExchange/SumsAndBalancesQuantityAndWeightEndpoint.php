@@ -25,9 +25,10 @@ class SumsAndBalancesQuantityAndWeightEndpoint extends FiscalYearScopedEndpointA
 
     public function createJob(): ?Job {
         return $this->logDebugWithTimer(function () {
-            $response = parent::postContents([], [], null, 202);
+            // Die Spec kennt keinen Body; ein Exportauftrag wird nie wiederholt.
+            $response = (string) $this->requestResponse('POST', $this->getEndpointUrl(), ['retry_non_idempotent' => false], 202)->getBody();
 
-            if (empty($response) || $response === '[]') {
+            if ($response === '' || $response === '[]') {
                 return null;
             }
 

@@ -27,8 +27,8 @@ class BankAccountTest extends EntityTest {
             "differing_account_holder" => "Max Mustermann",
             "iban" => "DE12760501010003225553",
             "note" => "Das ist eine Notiz zur Bankverbindung.",
-            "valid_from" => "2015-03-31T00:00:00.000+00:00",
-            "valid_to" => "2018-04-30T00:00:00.000+00:00",
+            "valid_from" => "2015-03-31",
+            "valid_to" => "2018-04-30",
             "currently_valid" => true,
             "is_main_bank_account" => true,
         ];

@@ -19,13 +19,13 @@ use Psr\Log\LoggerInterface;
  * Besteuerungsdaten des Arbeitnehmers.
  */
 class Taxation extends NamedEntity {
-    protected int $employment_type;
+    protected ?int $employment_type;
 
-    protected int $requested_annual_allowance;
+    protected ?int $requested_annual_allowance;
 
-    protected string $tax_identification_number;
+    protected ?string $tax_identification_number;
 
-    protected int $flat_rate_tax;
+    protected ?int $flat_rate_tax;
 
     /**
      * @param array<string, mixed>|object|null $data

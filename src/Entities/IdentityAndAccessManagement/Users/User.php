@@ -14,9 +14,12 @@ namespace Datev\Entities\IdentityAndAccessManagement\Users;
 
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Traits\ApiKeyAliases;
 use Psr\Log\LoggerInterface;
 
 class User extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use ApiKeyAliases;
+
     protected ?UserID $id;
     protected ?ScimMeta $meta;
     /**
@@ -37,11 +40,6 @@ class User extends NamedEntity implements IdentifiableNamedEntityInterface {
      * @param array<string, mixed>|object|null $data
      */
     public function __construct($data = null, ?LoggerInterface $logger = null) {
-        // Transform SCIM extension key before calling parent constructor
-        if (is_array($data) && isset($data['urn:ietf:params:scim:schemas:extension:datev:2.0:user'])) {
-            $data['datev_extension'] = $data['urn:ietf:params:scim:schemas:extension:datev:2.0:user'];
-            unset($data['urn:ietf:params:scim:schemas:extension:datev:2.0:user']);
-        }
         parent::__construct($data, $logger);
     }
 
@@ -85,5 +83,9 @@ class User extends NamedEntity implements IdentifiableNamedEntityInterface {
 
     public function getDatevExtension(): ?DatevUserExtension {
         return $this->datev_extension ?? null;
+    }
+
+    public static function apiKeyAliases(): array {
+        return ['urn:ietf:params:scim:schemas:extension:datev:2.0:user' => 'datev_extension'];
     }
 }

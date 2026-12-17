@@ -22,7 +22,7 @@ class ClientCategoryTypeTest extends EntityTest {
             "name" => "A-Mandant",
             "note" => "Bemerkung zur Kategorie A-Mandant.",
             "short_name" => "abc",
-            "timestamp" => "2018-03-31T00:00:00.000+00:00",
+            "timestamp" => "2018-03-31",
         ];
 
         $clientCategoryType = new ClientCategoryType($data);

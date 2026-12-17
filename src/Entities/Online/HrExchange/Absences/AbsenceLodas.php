@@ -19,13 +19,13 @@ use Psr\Log\LoggerInterface;
  * Fehlzeit für LODAS.
  */
 class AbsenceLodas extends NamedEntity {
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected string $absence_start_date;
+    protected ?string $absence_start_date;
 
-    protected string $absence_end_date;
+    protected ?string $absence_end_date;
 
-    protected int $reason_for_absence;
+    protected ?int $reason_for_absence;
 
     /**
      * @param array<string, mixed>|object|null $data

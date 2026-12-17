@@ -27,4 +27,12 @@ class BatchResponse extends NamedEntity {
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
     }
+
+    public function getSucceeded(): ?SucceededResponses {
+        return $this->succeeded ?? null;
+    }
+
+    public function getFailed(): ?FailedResponses {
+        return $this->failed ?? null;
+    }
 }

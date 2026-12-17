@@ -22,7 +22,7 @@ class EmployeesWithGroupEndpoint extends EndpointAbstract implements SearchableE
     protected string $endpoint = 'employeeswithgroup';
 
     /**
-     * @deprecated Die DATEV-Spezifikation Order Management 1.4.8 kennt keinen Einzelabruf; search() verwenden.
+     * @deprecated Die DATEV-Spezifikation Order Management 1.4.9 kennt keinen Einzelabruf; search() verwenden.
      */
     public function get(?ID $id = null): ?EmployeeWithGroup {
         if (is_null($id)) {

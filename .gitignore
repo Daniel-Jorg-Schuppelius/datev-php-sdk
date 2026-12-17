@@ -31,6 +31,9 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+# Quellordner heißen auch so (Entitäten der Log-Ressourcen)
+!/src/**/[Ll]ogs/
+!/tests/**/[Ll]ogs/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/

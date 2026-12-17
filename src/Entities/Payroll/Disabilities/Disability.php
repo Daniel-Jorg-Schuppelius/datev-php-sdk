@@ -15,9 +15,12 @@ namespace Datev\Entities\Payroll\Disabilities;
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class Disability extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
+
     protected DisabilityID $id;
     protected ?DateTime $valid_from;
     protected ?DateTime $valid_to;

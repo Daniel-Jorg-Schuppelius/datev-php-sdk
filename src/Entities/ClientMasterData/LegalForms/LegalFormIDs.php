@@ -13,7 +13,6 @@ declare(strict_types=1);
 namespace Datev\Entities\ClientMasterData\LegalForms;
 
 use APIToolkit\Contracts\Abstracts\NamedValues;
-use DateTime;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -27,13 +26,14 @@ class LegalFormIDs extends NamedValues {
         $this->entityName = "content";
         $this->valueClassName = LegalFormID::class;
 
-        parent::__construct($data, $logger);
+        // Ohne Daten legte NamedValues einen null-Eintrag an, an dem toArray() scheiterte.
+        parent::__construct($data ?? [], $logger);
     }
 
     /**
      * @return array<array-key, mixed>
      */
-    public function toArray(bool $fullEntity = true, string $dateFormat = DateTime::RFC3339_EXTENDED): array {
+    public function toArray(bool $fullEntity = true, string $dateFormat = 'Y-m-d'): array {
         $result = [];
         if ($fullEntity) {
             // Die Collection ist auf LegalFormID festgelegt (@extends

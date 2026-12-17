@@ -17,10 +17,12 @@ use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntit
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\Payroll\Salaries\SalaryTypes\ID\SalaryTypeID;
 use Psr\Log\LoggerInterface;
 
 class GrossPayment extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
     use MoneyAccessorTrait;
 
     protected GrossPaymentID $id;
@@ -38,6 +40,13 @@ class GrossPayment extends NamedEntity implements IdentifiableNamedEntityInterfa
      */
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function monthFields(): array {
+        return ['reference_date'];
     }
 
     public function getID(): GrossPaymentID {

@@ -39,6 +39,22 @@ class MonthlyValueTest extends EntityTest {
         $this->assertEquals(6, $monthlyValue->getMonth());
     }
 
+    public function test_sales_values_keep_their_api_keys(): void {
+        $data = [
+            "order_id" => 2024001,
+            "time_costs" => 800.0,
+            "time_costs (sales_value)" => 1200.0,
+            "expenses_costs_not_invoiced (sales_value)" => 35.5,
+        ];
+
+        $monthlyValue = new MonthlyValue((object) $data);
+
+        $this->assertSame('1200.00', $monthlyValue->getTimeCostsSalesValue()?->getAmount());
+        $this->assertSame('35.50', $monthlyValue->getExpensesCostsNotInvoicedSalesValue()?->getAmount());
+        $this->assertNull($monthlyValue->getMaterialCostsSalesValue());
+        $this->assertSame($data, $monthlyValue->toArray());
+    }
+
     public function test_create_monthly_values(): void {
         $data = [
             "content" => [

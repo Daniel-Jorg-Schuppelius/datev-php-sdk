@@ -23,71 +23,71 @@ use Psr\Log\LoggerInterface;
 class IndividualData extends NamedEntity {
     use MoneyAccessorTrait;
 
-    protected string $id;
+    protected ?string $id;
 
-    protected string $long_field_name;
+    protected ?string $long_field_name;
 
-    protected string $short_field_name;
+    protected ?string $short_field_name;
 
-    protected string $date;
+    protected ?string $date;
 
-    protected float $amount;
+    protected ?float $amount;
 
-    protected string $long_field_name2;
+    protected ?string $long_field_name2;
 
-    protected string $short_field_name2;
+    protected ?string $short_field_name2;
 
-    protected string $date2;
+    protected ?string $date2;
 
-    protected float $amount2;
+    protected ?float $amount2;
 
-    protected string $long_field_name3;
+    protected ?string $long_field_name3;
 
-    protected string $short_field_name3;
+    protected ?string $short_field_name3;
 
-    protected string $date3;
+    protected ?string $date3;
 
-    protected float $amount3;
+    protected ?float $amount3;
 
-    protected string $long_field_name4;
+    protected ?string $long_field_name4;
 
-    protected string $short_field_name4;
+    protected ?string $short_field_name4;
 
-    protected string $date4;
+    protected ?string $date4;
 
-    protected float $amount4;
+    protected ?float $amount4;
 
-    protected string $long_field_name5;
+    protected ?string $long_field_name5;
 
-    protected string $short_field_name5;
+    protected ?string $short_field_name5;
 
-    protected string $date5;
+    protected ?string $date5;
 
-    protected float $amount5;
+    protected ?float $amount5;
 
-    protected string $long_field_name6;
+    protected ?string $long_field_name6;
 
-    protected string $short_field_name6;
+    protected ?string $short_field_name6;
 
-    protected string $date6;
+    protected ?string $date6;
 
-    protected float $amount6;
+    protected ?float $amount6;
 
-    protected string $long_field_name7;
+    protected ?string $long_field_name7;
 
-    protected string $short_field_name7;
+    protected ?string $short_field_name7;
 
-    protected string $date7;
+    protected ?string $date7;
 
-    protected float $amount7;
+    protected ?float $amount7;
 
-    protected string $long_field_name8;
+    protected ?string $long_field_name8;
 
-    protected string $short_field_name8;
+    protected ?string $short_field_name8;
 
-    protected string $date8;
+    protected ?string $date8;
 
-    protected float $amount8;
+    protected ?float $amount8;
 
     /**
      * @param array<string, mixed>|object|null $data

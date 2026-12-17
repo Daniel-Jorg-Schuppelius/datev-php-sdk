@@ -14,10 +14,13 @@ namespace Datev\Entities\OrderManagement\Suborders;
 
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Traits\ApiKeyAliases;
 use Datev\Entities\OrderManagement\Orders\OrderID;
 use Psr\Log\LoggerInterface;
 
 class Suborder extends NamedEntity {
+    use ApiKeyAliases;
+
     protected ?SuborderID $suborder_id;
     protected ?OrderID $order_id;
     protected ?int $suborder_number;
@@ -40,6 +43,12 @@ class Suborder extends NamedEntity {
     protected ?float $time_costs_not_invoiced;
     protected ?float $material_costs_not_invoiced;
     protected ?float $expenses_costs_not_invoiced;
+    protected ?float $time_costs_sales_value;
+    protected ?float $time_costs_not_invoiced_sales_value;
+    protected ?float $material_costs_sales_value;
+    protected ?float $material_costs_not_invoiced_sales_value;
+    protected ?float $expenses_costs_sales_value;
+    protected ?float $expenses_costs_not_invoiced_sales_value;
     protected ?float $external_costs_not_invoiced;
     protected ?float $total_turnover;
     protected ?float $fees;
@@ -257,5 +266,43 @@ class Suborder extends NamedEntity {
 
     public function getCreditInvoiceNumber(): ?int {
         return $this->credit_invoice_number ?? null;
+    }
+
+    public function getTimeCostsSalesValue(): ?float {
+        return $this->time_costs_sales_value ?? null;
+    }
+
+    public function getTimeCostsNotInvoicedSalesValue(): ?float {
+        return $this->time_costs_not_invoiced_sales_value ?? null;
+    }
+
+    public function getMaterialCostsSalesValue(): ?float {
+        return $this->material_costs_sales_value ?? null;
+    }
+
+    public function getMaterialCostsNotInvoicedSalesValue(): ?float {
+        return $this->material_costs_not_invoiced_sales_value ?? null;
+    }
+
+    public function getExpensesCostsSalesValue(): ?float {
+        return $this->expenses_costs_sales_value ?? null;
+    }
+
+    public function getExpensesCostsNotInvoicedSalesValue(): ?float {
+        return $this->expenses_costs_not_invoiced_sales_value ?? null;
+    }
+
+    /**
+     * Werte zum Kostensatz „Verkaufswert“ stehen in der API unter "… (sales_value)".
+     */
+    public static function apiKeyAliases(): array {
+        return [
+            'time_costs (sales_value)' => 'time_costs_sales_value',
+            'time_costs_not_invoiced (sales_value)' => 'time_costs_not_invoiced_sales_value',
+            'material_costs (sales_value)' => 'material_costs_sales_value',
+            'material_costs_not_invoiced (sales_value)' => 'material_costs_not_invoiced_sales_value',
+            'expenses_costs (sales_value)' => 'expenses_costs_sales_value',
+            'expenses_costs_not_invoiced (sales_value)' => 'expenses_costs_not_invoiced_sales_value',
+        ];
     }
 }

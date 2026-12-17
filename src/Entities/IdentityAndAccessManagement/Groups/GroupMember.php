@@ -13,9 +13,12 @@ declare(strict_types=1);
 namespace Datev\Entities\IdentityAndAccessManagement\Groups;
 
 use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Traits\ApiKeyAliases;
 use Psr\Log\LoggerInterface;
 
 class GroupMember extends NamedEntity {
+    use ApiKeyAliases;
+
     protected string $value;
     protected ?string $ref;
 
@@ -23,11 +26,6 @@ class GroupMember extends NamedEntity {
      * @param array<string, mixed>|object|null $data
      */
     public function __construct($data = null, ?LoggerInterface $logger = null) {
-        // Transform $ref key before calling parent constructor
-        if (is_array($data) && isset($data['$ref'])) {
-            $data['ref'] = $data['$ref'];
-            unset($data['$ref']);
-        }
         parent::__construct($data, $logger);
     }
 
@@ -37,5 +35,9 @@ class GroupMember extends NamedEntity {
 
     public function getRef(): ?string {
         return $this->ref ?? null;
+    }
+
+    public static function apiKeyAliases(): array {
+        return ['$ref' => 'ref'];
     }
 }

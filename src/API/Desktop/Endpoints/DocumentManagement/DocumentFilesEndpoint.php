@@ -62,6 +62,7 @@ class DocumentFilesEndpoint extends EndpointAbstract {
                 'headers' => [
                     'Content-Type' => 'application/octet-stream',
                 ],
+                'retry_non_idempotent' => false,
             ]);
 
             $body = $response->getBody()->getContents();

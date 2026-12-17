@@ -1,0 +1,1499 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "traffiqx:invoice",
+    "description": "API for uploading and downloading documents from the inbox/outbox workspace and for querying the document status and metadata",
+    "version": "1.0.2",
+    "x-ibm-name": "traffiqx-invoice",
+    "contact": {
+      "name": "DATEV Schnittstellenberatung",
+      "email": "schnittstellenberatung@datev.de"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://traffiqx-invoice.api.datev.de/platform/v1"
+    },
+    {
+      "url": "https://traffiqx-invoice.api.datev.de/platform-sandbox/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "inbox",
+      "description": "Endpoints of the inbox workspace"
+    },
+    {
+      "name": "outbox",
+      "description": "Endpoints of the outbox workspace"
+    }
+  ],
+  "paths": {
+    "/traffiqx-clients/{traffiqx_id}/inbox-documents/{document_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/traffiqx_id"
+        },
+        {
+          "$ref": "#/components/parameters/document_id"
+        },
+        {
+          "$ref": "#/components/parameters/app_display_name"
+        }
+      ],
+      "get": {
+        "operationId": "downloadReceivedDocumentById",
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Download received inbox document",
+        "description": "Downloading the data of a received document from the inbox workspace",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "$ref": "#/components/schemas/Download"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/traffiqx-clients/{traffiqx_id}/inbox-documents": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/traffiqx_id"
+        },
+        {
+          "$ref": "#/components/parameters/downloaded"
+        },
+        {
+          "$ref": "#/components/parameters/from_date"
+        },
+        {
+          "$ref": "#/components/parameters/to_date"
+        },
+        {
+          "$ref": "#/components/parameters/app_display_name"
+        }
+      ],
+      "get": {
+        "operationId": "getInboxDocumentIds",
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Provides the IDs of all received documents available for download",
+        "description": "Retrieve the `InboxDocumentId` of all received documents by downloaded status",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxDocumentIds"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/traffiqx-clients/{traffiqx_id}/inbox-documents/{document_id}/metadata": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/traffiqx_id"
+        },
+        {
+          "$ref": "#/components/parameters/document_id"
+        },
+        {
+          "$ref": "#/components/parameters/app_display_name"
+        }
+      ],
+      "get": {
+        "operationId": "getInboxDocumentMetadataById",
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Retrieve metadata of a document",
+        "description": "Retrieve the metadata of a received document using the unique document ID.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxMetadata"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/traffiqx-clients/{traffiqx_id}/outbox/zugferd-data": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/traffiqx_id"
+        },
+        {
+          "$ref": "#/components/parameters/app_display_name"
+        }
+      ],
+      "post": {
+        "operationId": "uploadZugferdData",
+        "tags": [
+          "outbox"
+        ],
+        "summary": "Upload structured data in the ZUGFeRD format",
+        "description": "Customers can upload a document data in the ZUGFeRD format to the outbox workspace so that an invoice can be created from them.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "The document to be uploaded, which has to be an invoice in ZUGFeRD 2.x format",
+                    "maxLength": 104857600
+                  },
+                  "delivery_params": {
+                    "description": "Optional params to configure the outbox process",
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/DeliveryParameter"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              },
+              "encoding": {
+                "data": {
+                  "contentType": "application/pdf"
+                },
+                "delivery_params": {
+                  "contentType": "application/json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResult"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "url"
+                },
+                "description": "url to the corresponding document"
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/traffiqx-clients/{traffiqx_id}/outbox/structured-data": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/traffiqx_id"
+        },
+        {
+          "$ref": "#/components/parameters/app_display_name"
+        }
+      ],
+      "post": {
+        "operationId": "uploadStructuredData",
+        "tags": [
+          "outbox"
+        ],
+        "summary": "Upload structured data in the XRechnung format (XML data plus PDF)",
+        "description": "Customers can upload document data in UBL or CII format with a corresponding PDF view to the outbox workspace so that an invoice can be created from them.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "The structured data as XML in the UBL or CII format",
+                    "maxLength": 104857600
+                  },
+                  "view_component": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "A PDF containing the rendered version of the document. Its content is corresponding to the structured data"
+                  },
+                  "delivery_params": {
+                    "description": "Optional params to configure the outbox process",
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/DeliveryParameter"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "data",
+                  "view_component"
+                ]
+              },
+              "encoding": {
+                "view_component": {
+                  "contentType": "application/pdf"
+                },
+                "data": {
+                  "contentType": "application/xml"
+                },
+                "delivery_params": {
+                  "contentType": "application/json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResult"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "url"
+                },
+                "description": "url to the corresponding document"
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/traffiqx-clients/{traffiqx_id}/outbox-documents/{document_id}/status": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/traffiqx_id"
+        },
+        {
+          "$ref": "#/components/parameters/document_id"
+        },
+        {
+          "$ref": "#/components/parameters/app_display_name"
+        }
+      ],
+      "get": {
+        "operationId": "getDocumentStatusById",
+        "tags": [
+          "outbox"
+        ],
+        "summary": "Query document status",
+        "description": "Query the status of an uploaded document using the unique document ID.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/traffiqx-clients/{traffiqx_id}/outbox-documents/{document_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/traffiqx_id"
+        },
+        {
+          "$ref": "#/components/parameters/document_id"
+        },
+        {
+          "$ref": "#/components/parameters/app_display_name"
+        }
+      ],
+      "get": {
+        "operationId": "downloadSentDocumentById",
+        "tags": [
+          "outbox"
+        ],
+        "summary": "Download sent document",
+        "description": "Downloading a sent original document from the outbox workspace.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "$ref": "#/components/schemas/Download"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/traffiqx-clients/{traffiqx_id}/outbox-documents": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/traffiqx_id"
+        },
+        {
+          "$ref": "#/components/parameters/downloaded"
+        },
+        {
+          "$ref": "#/components/parameters/status"
+        },
+        {
+          "$ref": "#/components/parameters/app_display_name"
+        }
+      ],
+      "get": {
+        "operationId": "getOutboxDocumentIds",
+        "tags": [
+          "outbox"
+        ],
+        "summary": "Provides a list of document Ids and some metadata",
+        "description": "Retrieve the document IDs of all uploaded invoice data, depending on the set filter.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxDocumentIds"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/traffiqx-clients/{traffiqx_id}/outbox-documents/{document_id}/metadata": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/traffiqx_id"
+        },
+        {
+          "$ref": "#/components/parameters/document_id"
+        },
+        {
+          "$ref": "#/components/parameters/app_display_name"
+        }
+      ],
+      "get": {
+        "operationId": "getOutboxDocumentMetadataById",
+        "tags": [
+          "outbox"
+        ],
+        "summary": "Retrieve metadata of a document",
+        "description": "Retrieve the metadata of a document using the unique document ID.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxMetadata"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UploadResult": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "nullable": false,
+            "description": "id that can be used to get data",
+            "example": "ea096fd8-6f98-4e19-b600-b75b7068f961"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri",
+            "description": "link reference to the document"
+          }
+        }
+      },
+      "OutboxDocumentIds": {
+        "type": "array",
+        "description": "An empty array is returned if no documents are found",
+        "items": {
+          "$ref": "#/components/schemas/OutboxDocumentId"
+        }
+      },
+      "OutboxDocumentId": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "nullable": false,
+            "description": "id that can be used to get data",
+            "example": "ea096fd8-6f98-4e19-b600-b75b7068f961"
+          },
+          "status": {
+            "$ref": "#/components/schemas/State"
+          },
+          "downloaded": {
+            "type": "boolean",
+            "description": "true if the document was downloaded before"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri",
+            "description": "link reference to the document"
+          }
+        }
+      },
+      "InboxDocumentIds": {
+        "type": "array",
+        "description": "An empty array is returned if no documents are found",
+        "items": {
+          "$ref": "#/components/schemas/InboxDocumentId"
+        }
+      },
+      "InboxDocumentId": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": false,
+            "description": "id that can be used to get data",
+            "example": "ea096fd8-6f98-4e19-b600-b75b7068f961"
+          },
+          "downloaded": {
+            "type": "boolean",
+            "description": "true if the document was downloaded before"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri",
+            "description": "link reference to the document"
+          }
+        }
+      },
+      "Download": {
+        "type": "string",
+        "format": "binary",
+        "description": "Stream of the original document and any attachments"
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A URI reference [RFC3986] that identifies the\nproblem type.  This specification encourages that, when\ndereferenced, it provide human-readable documentation for the\nproblem type (e.g., using HTML [W3C.REC-html5-20141028]).  When\nthis member is not present, its value is assumed to be\n\"about:blank\".\n",
+            "format": "uri",
+            "example": "about:blank"
+          },
+          "title": {
+            "type": "string",
+            "description": "A short, human-readable summary of the problem\ntype.  It SHOULD NOT change from occurrence to occurrence of the\nproblem, except for purposes of localization (e.g., using\nproactive content negotiation; see [RFC7231], Section 3.4).\n",
+            "example": "Internal Server Error"
+          },
+          "status": {
+            "type": "integer",
+            "description": "The HTTP status code ([RFC7231], Section 6)\ngenerated by the origin server for this occurrence of the problem.\n",
+            "example": 500
+          },
+          "detail": {
+            "type": "string",
+            "description": "A human-readable explanation specific to this\noccurrence of the problem.\n",
+            "example": "Downstream service unrecoverable error"
+          },
+          "instance": {
+            "type": "string",
+            "description": "A URI reference that identifies the specific\noccurrence of the problem.  It may or may not yield further\n information if dereferenced\n",
+            "format": "uri",
+            "example": "https://errors.knowledge.datev.de/123-1234-123411"
+          }
+        }
+      },
+      "InboxMetadata": {
+        "type": "object",
+        "properties": {
+          "invoice_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Invoice issue date (BT-2)"
+          },
+          "invoice_number": {
+            "type": "string",
+            "description": "A unique identification of the Invoice (BT-1)",
+            "maxLength": 128
+          },
+          "gross_total": {
+            "type": "number",
+            "format": "float",
+            "description": "Invoice total amount with VAT (BT-112)"
+          },
+          "currency_code": {
+            "type": "string",
+            "maxLength": 3,
+            "example": "EUR",
+            "description": "Currency code of the invoice"
+          },
+          "seller_name": {
+            "type": "string",
+            "description": "Seller name (BT-27)",
+            "maxLength": 256
+          },
+          "buyer_name": {
+            "type": "string",
+            "description": "Buyer name (BT-44)",
+            "maxLength": 512
+          },
+          "invoice_type": {
+            "type": "string",
+            "description": "Invoice type code (BT-3)",
+            "maxLength": 128
+          },
+          "document_format": {
+            "type": "string",
+            "description": "Format of the document data (XRechnung, ZUGFeRD, etc.)",
+            "maxLength": 64
+          },
+          "date_of_receipt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date when the document was received"
+          },
+          "en_16931_compliant": {
+            "type": "boolean",
+            "description": "Value that indicates whether the invoice is EN-16931 compliant"
+          },
+          "downloaded": {
+            "type": "boolean",
+            "description": "True if the document was downloaded before"
+          }
+        }
+      },
+      "OutboxMetadata": {
+        "type": "object",
+        "properties": {
+          "invoice_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Invoice issue date (BT-2)"
+          },
+          "invoice_number": {
+            "type": "string",
+            "description": "A unique identification of the Invoice (BT-1)",
+            "maxLength": 128
+          },
+          "gross_total": {
+            "type": "number",
+            "format": "float",
+            "description": "Invoice total amount with VAT (BT-112)"
+          },
+          "currency_code": {
+            "type": "string",
+            "example": "EUR",
+            "maxLength": 3,
+            "description": "Currency code of the invoice"
+          },
+          "seller_name": {
+            "type": "string",
+            "description": "Seller name (BT-27)",
+            "maxLength": 256
+          },
+          "buyer_name": {
+            "type": "string",
+            "description": "Buyer name (BT-44)",
+            "maxLength": 512
+          },
+          "invoice_type": {
+            "type": "string",
+            "description": "Invoice type code (BT-3)",
+            "maxLength": 128
+          },
+          "document_format": {
+            "type": "string",
+            "description": "Format of the document data (XRechnung, ZUGFeRD, etc.)",
+            "maxLength": 64
+          },
+          "send_date": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date when the document was sent"
+          },
+          "delivery_channel": {
+            "$ref": "#/components/schemas/DeliveryChannel"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DocumentStatus"
+          }
+        }
+      },
+      "DeliveryChannel": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "the name of the delivery channel':' email, peppol, traffiqx, none.",
+            "example": "email"
+          },
+          "address": {
+            "type": "string",
+            "description": "the addresss to which has been delivered. Email adress, peppol id, traffiqx id",
+            "example": "vera.musterfrau@b4value.net"
+          }
+        }
+      },
+      "DocumentStatus": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/State"
+          },
+          "error_code": {
+            "type": "string",
+            "description": "Optional code of the error (if status is error)",
+            "maxLength": 50
+          },
+          "error_details": {
+            "type": "string",
+            "description": "Optional description of the error (if status is error)",
+            "maxLength": 50
+          },
+          "downloaded": {
+            "type": "boolean",
+            "description": "true if the document was downloaded before"
+          }
+        }
+      },
+      "ConfigurationToken": {
+        "type": "object",
+        "description": "This object is used to store the configuration data required to set up the TIA. It is generated by Traffiqx and transferred by the customer to the software partner so that he receives the data required to set up the connection to TIA.",
+        "properties": {
+          "well_known_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "discovery url (.well-known) of the Identity Provider"
+          },
+          "api_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "url of the API endpoint"
+          },
+          "traffiqx_id": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 13,
+            "example": "0042000711688",
+            "description": "Identifier of the member in the TRAFFIQX® Network."
+          },
+          "provider_id": {
+            "type": "string",
+            "description": "Identifier of the (TRAFFIQX®) provider"
+          }
+        }
+      },
+      "DeliveryParameter": {
+        "type": "object",
+        "properties": {
+          "preferred_format": {
+            "description": "Preferred format for sending the document (XRechnung or ZUGFeRD)",
+            "type": "string",
+            "enum": [
+              "XRechnung",
+              "ZUGFeRD"
+            ]
+          }
+        },
+        "example": {
+          "preferred_format": "XRechnung"
+        }
+      },
+      "State": {
+        "type": "string",
+        "description": "The current status of the document",
+        "enum": [
+          "inProcess",
+          "sent",
+          "error",
+          "deleted",
+          "userAction"
+        ]
+      }
+    },
+    "parameters": {
+      "traffiqx_id": {
+        "name": "traffiqx_id",
+        "in": "path",
+        "description": "Identifier of the member in the TRAFFIQX® Network.",
+        "required": true,
+        "schema": {
+          "maxLength": 15,
+          "minLength": 13,
+          "type": "string"
+        },
+        "example": "0042000711688"
+      },
+      "document_id": {
+        "name": "document_id",
+        "in": "path",
+        "description": "identifier of the document.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "example": "ea096fd8-6f98-4e19-b600-b75b7068f961"
+      },
+      "downloaded": {
+        "name": "downloaded",
+        "in": "query",
+        "description": "controls whether the Ids of already downloaded documents or the Ids of not yet downloaded documents are returned.",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      "from_date": {
+        "name": "from_date",
+        "in": "query",
+        "description": "Filter invoices where date_of_receipt is equal or newer than this date and time (inclusive). Uses UTC and ISO 8601 full-time format.",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "example": "2024-01-01T08:30:00Z"
+        }
+      },
+      "to_date": {
+        "name": "to_date",
+        "in": "query",
+        "description": "Filter invoices where date_of_receipt is older than or equal to this date and time (inclusive). Uses UTC and ISO 8601 full-time format.",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "example": "2024-12-31T14:45:00Z"
+        }
+      },
+      "status": {
+        "name": "status",
+        "in": "query",
+        "description": "allows the filtering of the Id according to the status of the document",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/State"
+        }
+      },
+      "app_display_name": {
+        "name": "X-App-Display-Name",
+        "in": "header",
+        "description": "Name of the calling application. Must match the name registered with DATEV that is also used for display in the consent page.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 128,
+          "example": "MyAccountingSoftware"
+        }
+      }
+    },
+    "securitySchemes": {
+      "client_id": {
+        "type": "apiKey",
+        "name": "X-Datev-Client-ID",
+        "in": "header",
+        "x-key-type": "client_id"
+      },
+      "datev_idp_next": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-idp-next",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/authorize",
+            "tokenUrl": "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/access_token",
+            "scopes": {
+              "traffiqx:invoice": "allows uploading and downloading documents from the inbox/outbox workspace and allows querying the document status and metadata",
+              "openid": "Open ID Standard Scope"
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "client_id": [],
+      "datev_idp_next": [
+        "traffiqx:invoice",
+        "openid"
+      ]
+    }
+  ],
+  "x-ibm-configuration": {
+    "cors": {
+      "enabled": true,
+      "policy": [
+        {
+          "allow-credentials": true,
+          "allow-origin": [
+            "https://datevdeveloper.datev.de"
+          ]
+        }
+      ]
+    },
+    "type": "rest",
+    "phase": "realized",
+    "enforced": true,
+    "testable": true,
+    "application-authentication": {
+      "certificate": false
+    },
+    "oauth-servers": {
+      "datev_idp_next": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/access_token"
+          ],
+          "authorizationUrls": [
+            "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/authorize"
+          ],
+          "refreshUrls": []
+        }
+      }
+    }
+  },
+  "x-ibm-endpoints": [
+    {
+      "url": "https://traffiqx-invoice.api.datev.de/platform/v1"
+    },
+    {
+      "url": "https://traffiqx-invoice.api.datev.de/platform-sandbox/v1"
+    }
+  ]
+}

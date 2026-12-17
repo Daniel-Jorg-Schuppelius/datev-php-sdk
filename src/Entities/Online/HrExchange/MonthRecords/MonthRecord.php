@@ -19,19 +19,19 @@ use Psr\Log\LoggerInterface;
  * Monats-Bewegungsdatensatz.
  */
 class MonthRecord extends NamedEntity {
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected float $value;
+    protected ?float $value;
 
-    protected int $salary_type_id;
+    protected ?int $salary_type_id;
 
-    protected float $differing_factor;
+    protected ?float $differing_factor;
 
-    protected string $cost_center_id;
+    protected ?string $cost_center_id;
 
-    protected string $month_of_emergence;
+    protected ?string $month_of_emergence;
 
-    protected int $processing_code;
+    protected ?int $processing_code;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -53,4 +53,40 @@ class GroupsEndpoint extends EndpointAbstract implements SearchableEndpointInter
             return Groups::fromJson($response, self::$logger);
         }, 'Searching Groups');
     }
+
+    /**
+     * Laut Spec antwortet DATEV mit 204 und nennt die neue ID im Link-Header; kommt doch
+     * ein Body, wird er gelesen.
+     */
+    public function create(Group $group): ?Group {
+        return $this->logDebugWithTimer(function () use ($group) {
+            $payload = $group->toArray();
+            unset($payload['id']);
+            ['body' => $body, 'id' => $id] = $this->createResource($this->getEndpointUrl(), $payload, [200, 201, 204]);
+
+            if ($body !== '' && $body !== 'success' && $body !== '[]') {
+                return Group::fromJson($body, self::$logger);
+            }
+
+            return $id === null ? null : Group::fromArray(['id' => $id], self::$logger);
+        }, 'Creating Group');
+    }
+
+    /**
+     * Die Spec verlangt die ID auch im Body; sie folgt dem Pfad.
+     */
+    public function update(ID $id, Group $group): bool {
+        return $this->logDebugWithTimer(function () use ($id, $group) {
+            parent::putContents(['id' => $id->toString()] + $group->toArray(), [], "{$this->getEndpointUrl()}/{$id->toString()}", [200, 204]);
+
+            return true;
+        }, "Updating Group (ID: {$id->toString()})");
+    }
+
+    public function delete(ID $id): bool {
+        return $this->logDebugWithTimer(
+            fn () => parent::deleteContents([], "{$this->getEndpointUrl()}/{$id->toString()}") === 'success',
+            "Deleting Group (ID: {$id->toString()})"
+        );
+    }
 }

@@ -23,7 +23,7 @@ use Psr\Log\LoggerInterface;
 class HourlyWage extends NamedEntity {
     use MoneyAccessorTrait;
 
-    protected int $id;
+    protected ?int $id;
 
     protected float $amount;
 

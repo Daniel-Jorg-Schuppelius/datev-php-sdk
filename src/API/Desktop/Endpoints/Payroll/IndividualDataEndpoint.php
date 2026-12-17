@@ -13,11 +13,32 @@ declare(strict_types=1);
 namespace Datev\API\Desktop\Endpoints\Payroll;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
+use APIToolkit\Entities\ID;
 use Datev\Contracts\Abstracts\API\Desktop\Payroll\PayrollEndpointAbstract;
-use Datev\Entities\Payroll\Data\Individual\IndividualData;
+use Datev\Entities\Payroll\Data\Individual\{IndividualData, IndividualDatum};
+use InvalidArgumentException;
 
 class IndividualDataEndpoint extends PayrollEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpointSuffix = 'individual-data';
+
+    /**
+     * Individuelle Daten eines Mitarbeiters des gesetzten Mandanten.
+     */
+    public function get(?ID $employeeId = null): ?IndividualDatum {
+        if (is_null($employeeId)) {
+            $this->logErrorAndThrow(InvalidArgumentException::class, 'Employee ID is required');
+        }
+
+        return $this->logDebugWithTimer(function () use ($employeeId) {
+            $response = parent::getContents([], [], $this->employeeUrl($employeeId));
+
+            if (empty($response) || $response === '[]') {
+                return null;
+            }
+
+            return IndividualDatum::fromJson($response, self::$logger);
+        }, "Fetching IndividualData for Employee (ID: {$employeeId->toString()})");
+    }
 
     /**
      * @param array<string, mixed> $options

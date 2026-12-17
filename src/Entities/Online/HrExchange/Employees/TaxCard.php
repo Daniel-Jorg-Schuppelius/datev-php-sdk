@@ -23,19 +23,19 @@ use Psr\Log\LoggerInterface;
 class TaxCard extends NamedEntity {
     use MoneyAccessorTrait;
 
-    protected int $annual_tax_allowance;
+    protected ?int $annual_tax_allowance;
 
-    protected float $child_tax_allowances;
+    protected ?float $child_tax_allowances;
 
-    protected string $denomination;
+    protected ?string $denomination;
 
-    protected float $factor;
+    protected ?float $factor;
 
-    protected int $monthly_tax_allowance;
+    protected ?int $monthly_tax_allowance;
 
-    protected string $spouses_denomination;
+    protected ?string $spouses_denomination;
 
-    protected string $tax_class;
+    protected ?string $tax_class;
 
     /**
      * @param array<string, mixed>|object|null $data

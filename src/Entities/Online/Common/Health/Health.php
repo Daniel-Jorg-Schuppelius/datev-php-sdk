@@ -17,10 +17,12 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Spring-Boot-Actuator-Health-Antwort der Health-Stub-Dienste
- * (master-data:master-clients-health, my-tax:...-health).
+ * (master-data:master-clients-health, my-tax:...-health, hr:*-health).
  */
 class Health extends NamedEntity {
     protected string $status;
+    /** @var list<string>|null */
+    protected ?array $groups;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -31,6 +33,13 @@ class Health extends NamedEntity {
 
     public function getStatus(): ?string {
         return $this->status ?? null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getGroups(): array {
+        return $this->groups ?? [];
     }
 
     public function isUp(): bool {

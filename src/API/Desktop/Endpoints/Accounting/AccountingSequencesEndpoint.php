@@ -52,7 +52,7 @@ class AccountingSequencesEndpoint extends EndpointAbstract {
 
     public function create(Sequence $sequence): bool {
         return $this->logDebugWithTimer(function () use ($sequence) {
-            $response = parent::postContents($sequence->toArray(), [], $this->getBaseUrl());
+            $response = parent::postContents($sequence->toArray(), ['retry_non_idempotent' => false], $this->getBaseUrl());
 
             return $response !== '';
         }, 'Creating Sequence');

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Datev\Entities\Payroll\Employees;
 
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\Common\Employees\Employee as BaseEmployee;
 use Datev\Entities\Payroll\Accounts\Account;
 use Datev\Entities\Payroll\Activities\Activity;
@@ -36,6 +37,8 @@ use Datev\Entities\Payroll\VacationEntitlements\VacationEntitlement;
 use Datev\Entities\Payroll\VocationalTrainings\VocationalTrainings;
 
 class Employee extends BaseEmployee {
+    use DateOnlyFormat;
+
     protected ?string $surname;
     protected ?string $first_name;
     protected ?string $company_personnel_number;

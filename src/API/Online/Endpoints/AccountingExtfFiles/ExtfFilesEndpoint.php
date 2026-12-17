@@ -62,10 +62,7 @@ class ExtfFilesEndpoint extends ClientScopedEndpointAbstract {
     public function searchJobs(array $queryParams = [], array $options = []): PageResult {
         return $this->logDebugWithTimer(function () use ($queryParams, $options) {
             $urlPath = "{$this->getEndpointUrl()}/jobs";
-            $queryString = http_build_query($queryParams);
-            if ($queryString !== '') {
-                $urlPath .= "?{$queryString}";
-            }
+            $urlPath = self::withQuery($urlPath, $queryParams);
 
             $response = $this->requestResponse('GET', $urlPath, $options, 200);
             $body = (string) $response->getBody();

@@ -20,6 +20,8 @@ use Datev\API\Online\Endpoints\AccountingDataExchange\{
     FiscalYearsEndpoint,
     GeneralLedgerAccountsEndpoint,
     JobsEndpoint,
+    OpenItemsEndpoint,
+    OpenItemsJobsEndpoint,
     SumsAndBalancesEndpoint,
     SumsAndBalancesQuantityAndWeightEndpoint,
     SumsAndBalancesQuantityAndWeightJobsEndpoint,
@@ -28,7 +30,8 @@ use Datev\API\Online\Endpoints\AccountingDataExchange\{
 use Datev\API\Online\OnlineService;
 use Datev\API\Online\Support\JobPoller;
 use Datev\Entities\Online\AccountingDataExchange\FiscalYears\{FiscalYear, FiscalYears};
-use Datev\Enums\Online\{DataExchangeJobState, DataExchangeRecordType};
+use Datev\Entities\Online\AccountingDataExchange\OpenItems\OpenItem;
+use Datev\Enums\Online\{DataExchangeClearedType, DataExchangeJobState, DataExchangeRecordType};
 use Tests\Contracts\OnlineEndpointTest;
 
 class AccountingDataExchangeEndpointsTest extends OnlineEndpointTest {
@@ -112,6 +115,9 @@ class AccountingDataExchangeEndpointsTest extends OnlineEndpointTest {
         $postingsEndpoint = new AccountPostingsEndpoint($this->client, self::CLIENT_ID, self::FISCAL_YEAR_ID);
         $job = $postingsEndpoint->createJob(true);
         $this->assertSame(self::JOB_ID, $job?->getJobId());
+        $post = ($this->mockClient?->getRecordedRequests() ?? [])[0];
+        $this->assertArrayNotHasKey('json', $post['options']);
+        $this->assertFalse($post['options']['retry_non_idempotent']);
 
         $jobsEndpoint = new JobsEndpoint($this->client, self::CLIENT_ID);
         $state = $jobsEndpoint->waitForJob(self::JOB_ID, new JobPoller(5, 1));
@@ -188,5 +194,78 @@ class AccountingDataExchangeEndpointsTest extends OnlineEndpointTest {
 
         $result = (new SumsAndBalancesQuantityAndWeightJobsEndpoint($this->client, self::CLIENT_ID))->getResult(self::JOB_ID);
         $this->assertSame(4400, $result?->getFirstValue()?->getAccountNumber());
+    }
+
+    public function test_open_items_job_flow(): void {
+        if (!$this->isUsingMock()) {
+            $this->markTestSkipped('Mock-only test');
+        }
+
+        $this->registerMockResponse('POST', $this->fiscalYearBase() . '/open-items', 202, ['jobId' => self::JOB_ID]);
+        $ndjson = json_encode([
+            'accountNumber' => 10000, 'amountDebit' => 119.0, 'currencyCode' => 'EUR', 'isCleared' => false,
+            'documentField1' => 'RE-0815', 'dueDate' => '2026-08-20T00:00:00Z', 'assessmentYear' => null,
+            'documentLink' => ['sourceSystem' => 'DDMS', 'documentGuid' => 'abc-123'],
+        ]) . "\n" . json_encode(['accountNumber' => 70000, 'amountCredit' => 50.5, 'isCleared' => true]);
+        $this->registerMockResponse('GET', 'clients/' . self::CLIENT_ID . '/open-items-jobs/' . self::JOB_ID, 200, $ndjson, [
+            'Content-Type' => 'application/x-ndjson',
+            'x-current-page' => '2',
+            'x-page-size' => '2',
+            'x-total-count' => '4',
+            'x-total-pages' => '2',
+        ]);
+
+        $job = (new OpenItemsEndpoint($this->client, self::CLIENT_ID, self::FISCAL_YEAR_ID))->createJob(DataExchangeClearedType::All, true);
+        $this->assertSame(self::JOB_ID, $job?->getJobId());
+
+        $page = (new OpenItemsJobsEndpoint($this->client, self::CLIENT_ID))->getPage(self::JOB_ID, 2);
+
+        $requests = $this->mockClient?->getRecordedRequests() ?? [];
+        $this->assertCount(2, $requests);
+        $this->assertSame('POST', $requests[0]['method']);
+        $this->assertSame($this->fiscalYearBase() . '/open-items?isClearedType=ALL&includeDocumentLink=true', $requests[0]['uri']);
+        $this->assertArrayNotHasKey('json', $requests[0]['options'], 'Die Operation hat keinen Request-Body.');
+        $this->assertFalse($requests[0]['options']['retry_non_idempotent'], 'Der Job-Start darf nicht wiederholt werden.');
+        $this->assertSame('clients/' . self::CLIENT_ID . '/open-items-jobs/' . self::JOB_ID . '?page=2', $requests[1]['uri']);
+        $this->assertSame('application/x-ndjson', $requests[1]['options']['headers']['Accept']);
+
+        $this->assertSame(2, $page->getItems()?->count());
+        $this->assertSame(2, $page->getPageMeta()?->currentPage);
+        $this->assertFalse($page->hasNext());
+
+        $item = $page->getItems()->getFirstValue();
+        $this->assertInstanceOf(OpenItem::class, $item);
+        $this->assertSame('119.00', $item->getAmountDebit()?->getAmount());
+        $this->assertSame('RE-0815', $item->getDocumentField1());
+        $this->assertFalse($item->isCleared());
+        $this->assertNull($item->getAssessmentYear());
+        $this->assertSame('abc-123', $item->getDocumentLink()?->getDocumentGuid());
+        $this->assertTrue($page->getItems()->getValues()[1]->isCleared());
+    }
+
+    public function test_open_items_job_defaults_to_open_items_without_document_links(): void {
+        if (!$this->isUsingMock()) {
+            $this->markTestSkipped('Mock-only test');
+        }
+
+        $this->registerMockResponse('POST', $this->fiscalYearBase() . '/open-items', 202, ['jobId' => self::JOB_ID]);
+
+        (new OpenItemsEndpoint($this->client, self::CLIENT_ID, self::FISCAL_YEAR_ID))->createJob();
+
+        $requests = $this->mockClient?->getRecordedRequests() ?? [];
+        $this->assertSame($this->fiscalYearBase() . '/open-items?isClearedType=OPEN_ITEM', $requests[0]['uri']);
+    }
+
+    public function test_boolean_query_parameters_go_out_as_true_and_false(): void {
+        if (!$this->isUsingMock()) {
+            $this->markTestSkipped('Mock-only test');
+        }
+
+        $this->registerMockResponse('GET', $this->fiscalYearBase() . '/general-ledger-accounts', 200, json_encode(['accountNumber' => 4400]), ['Content-Type' => 'application/x-ndjson']);
+
+        (new GeneralLedgerAccountsEndpoint($this->client, self::CLIENT_ID, self::FISCAL_YEAR_ID))->search(['onlyBooked' => true, 'includesPersonalAccounts' => false]);
+
+        $requests = $this->mockClient?->getRecordedRequests() ?? [];
+        $this->assertSame($this->fiscalYearBase() . '/general-ledger-accounts?onlyBooked=true&includesPersonalAccounts=false', $requests[0]['uri']);
     }
 }

@@ -86,7 +86,7 @@ class TransactionAddressesEndpoint extends EndpointAbstract implements Searchabl
         }
 
         return $this->logDebugWithTimer(function () use ($transaction) {
-            $response = parent::postContents($transaction->toArray(), [], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/transaction-addresses/");
+            $response = parent::postContents($transaction->toArray(), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/transaction-addresses/");
 
             return $response !== '';
         }, "Creating TransactionAddress");

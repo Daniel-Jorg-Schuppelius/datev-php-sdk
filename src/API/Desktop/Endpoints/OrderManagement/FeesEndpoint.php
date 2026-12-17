@@ -22,7 +22,7 @@ class FeesEndpoint extends EndpointAbstract implements SearchableEndpointInterfa
     protected string $endpoint = 'fees';
 
     /**
-     * @deprecated Die DATEV-Spezifikation Order Management 1.4.8 kennt keinen Einzelabruf; search() verwenden.
+     * @deprecated Die DATEV-Spezifikation Order Management 1.4.9 kennt keinen Einzelabruf; search() verwenden.
      */
     public function get(?ID $id = null): ?Fee {
         if (is_null($id)) {

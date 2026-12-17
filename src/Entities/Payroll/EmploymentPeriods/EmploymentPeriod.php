@@ -15,9 +15,12 @@ namespace Datev\Entities\Payroll\EmploymentPeriods;
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class EmploymentPeriod extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
+
     protected ?EmploymentPeriodID $id;
     protected ?string $personnel_number;
     protected ?DateTime $date_of_commencement_of_employment;

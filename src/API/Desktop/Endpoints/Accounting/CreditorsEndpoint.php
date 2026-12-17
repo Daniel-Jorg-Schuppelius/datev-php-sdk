@@ -14,13 +14,17 @@ namespace Datev\API\Desktop\Endpoints\Accounting;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
-use Datev\Entities\Accounting\Creditors\{Creditor, Creditors};
+use Datev\Contracts\Abstracts\API\Desktop\Accounting\AccountingEndpointAbstract;
+use Datev\Entities\Accounting\BatchResponses\BatchResponseMessage;
+use Datev\Entities\Accounting\Creditors\{Creditor, CreditorID, Creditors};
 use InvalidArgumentException;
 
-class CreditorsEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
+class CreditorsEndpoint extends AccountingEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpointPrefix = 'accounting/v1';
     protected string $endpoint = 'clients';
+
+    // Die Kontonummer ist die ID; laut Spec darf account_number weder im POST noch im PUT stehen.
+    protected array $serverOwnedFields = ['account_number'];
 
     protected ID $clientId;
     protected ID $fiscalYearId;
@@ -82,6 +86,22 @@ class CreditorsEndpoint extends EndpointAbstract implements SearchableEndpointIn
 
             return Creditors::fromJson($response, self::$logger);
         }, 'Searching Creditors');
+    }
+
+    public function create(Creditor $creditor): ?CreditorID {
+        return $this->logDebugWithTimer(function () use ($creditor) {
+            $id = $this->createObject($this->getBaseUrl(), $creditor);
+
+            return $id === null ? null : new CreditorID($id);
+        }, 'Creating Creditor');
+    }
+
+    public function update(ID $id, Creditor $creditor): bool {
+        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$id->toString()}", $creditor, $id), "Updating Creditor (ID: {$id->toString()})");
+    }
+
+    public function updateBatch(Creditors $creditors): ?BatchResponseMessage {
+        return $this->logDebugWithTimer(fn () => $this->updateObjects($this->getBaseUrl(), $creditors), 'Updating Creditors');
     }
 
     public function getNextAvailable(?int $startAt = null): ?int {

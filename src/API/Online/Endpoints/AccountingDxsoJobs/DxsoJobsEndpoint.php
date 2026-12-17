@@ -38,7 +38,7 @@ class DxsoJobsEndpoint extends ClientScopedEndpointAbstract {
             $response = parent::postContents([
                 'import_type' => $importType->value,
                 'accounting_month' => $accountingMonth,
-            ], [], null, 201);
+            ], ['retry_non_idempotent' => false], null, 201);
 
             if (empty($response) || $response === '[]') {
                 return null;

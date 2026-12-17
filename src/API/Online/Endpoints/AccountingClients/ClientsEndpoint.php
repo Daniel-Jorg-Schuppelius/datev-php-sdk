@@ -80,10 +80,7 @@ class ClientsEndpoint extends EndpointAbstract implements SearchableEndpointInte
     public function searchPage(array $queryParams = [], array $options = []): PageResult {
         return $this->logDebugWithTimer(function () use ($queryParams, $options) {
             $urlPath = $this->getEndpointUrl();
-            $queryString = http_build_query($queryParams);
-            if ($queryString !== '') {
-                $urlPath .= "?{$queryString}";
-            }
+            $urlPath = self::withQuery($urlPath, $queryParams);
 
             $response = $this->requestResponse('GET', $urlPath, $options, 200);
             $body = (string) $response->getBody();
@@ -110,10 +107,7 @@ class ClientsEndpoint extends EndpointAbstract implements SearchableEndpointInte
      */
     public function searchAll(array $queryParams = [], array $options = [], ?int $maxPages = null): \Generator {
         $urlPath = $this->getEndpointUrl();
-        $queryString = http_build_query($queryParams);
-        if ($queryString !== '') {
-            $urlPath .= "?{$queryString}";
-        }
+        $urlPath = self::withQuery($urlPath, $queryParams);
 
         yield from $this->iterateLinkPages(
             $urlPath,

@@ -1,0 +1,1107 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "version": "1.0.20",
+    "title": "my-tax:income-tax-documents",
+    "description": "Transfer scanned or digital documents, e.g., invoices or donation slips, to DATEV Meine Steuern, income tax (ESt).\nTypical integration flow would be\n  1. GET /clients (query available clients)\n  2. GET /clients/{client-id}/tax-years (query available tax years)\n  3. POST /clients/{client-id}/tax-years (optional; create new tax year)\n  4. GET /clients/{client-id}/tax-years/{tax-year}/folders (query available folders)\n  5. POST /clients/{client-id}/tax-years/{tax-year}/folders/{folder-id}/documents (upload document)\n",
+    "x-ibm-name": "datev-my-tax-income-tax-documents",
+    "x-datev-shortdescription": "Transfer scanned or digital documents, e.g., invoices or donation slips, to DATEV Meine Steuern, income tax (ESt).",
+    "contact": {
+      "name": "DATEV Meine Steuern",
+      "url": "https://confluence.datev.de/spaces/OSES/overview",
+      "email": "SteuernTaCoKollaborationsportal@datev.de"
+    },
+    "x-datevInfo": {
+      "levelOfAssurance": 3,
+      "copyright": {
+        "description": "DATEV Licence",
+        "url": "https://go.datev.de/agb/"
+      }
+    }
+  },
+  "security": [
+    {
+      "client_id": [],
+      "datev_openid": [
+        "datev:my-tax:documents"
+      ]
+    },
+    {
+      "client_id": [],
+      "datev_openid_sandbox": [
+        "datev:my-tax:documents"
+      ]
+    },
+    {
+      "client_id": [],
+      "datev_idp_next": [
+        "datev:my-tax:documents"
+      ]
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://mytax-income-tax-documents.api.datev.de/platform/v1"
+    },
+    {
+      "url": "https://mytax-income-tax-documents.api.datev.de/platform-sandbox/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Income Tax Clients",
+      "description": "Income Tax Clients API"
+    },
+    {
+      "name": "Income Tax Document Upload",
+      "description": "Income Tax Document Upload API"
+    },
+    {
+      "name": "Income Tax Years",
+      "description": "Income Tax Years API"
+    },
+    {
+      "name": "Income Tax Folders",
+      "description": "Income Tax Folders API"
+    }
+  ],
+  "paths": {
+    "/clients": {
+      "get": {
+        "tags": [
+          "Income Tax Clients"
+        ],
+        "operationId": "getClients",
+        "summary": "Retrieve list of clients.",
+        "description": "Returns a list of clients the user has permissions for. \nAn empty list indicates no permissions. \nUser must select a client from the list first and then use that client_id for subsequent calls.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryTop"
+          },
+          {
+            "$ref": "#/components/parameters/QuerySkip"
+          },
+          {
+            "$ref": "#/components/parameters/QuerySearchText"
+          },
+          {
+            "$ref": "#/components/parameters/QueryHideInactiveOmdClients"
+          },
+          {
+            "$ref": "#/components/parameters/TraceparentHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK\navailable clients\n",
+            "headers": {
+              "Total-Items": {
+                "$ref": "#/components/headers/header-total-items"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientInfoList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/4xxError"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/5xxError"
+          }
+        }
+      }
+    },
+    "/clients/{client-id}": {
+      "get": {
+        "tags": [
+          "Income Tax Clients"
+        ],
+        "operationId": "getClient",
+        "summary": "Retrieve a specific client.",
+        "description": "Returns a specific client the user has access to. \nData transfer to the DATEV data center is only possible if the user has access to the client. \nThe third-party solution must ensure that client number, consultant number, and base number exist in the list of clients (548615-2005-2005).\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PathClientId"
+          },
+          {
+            "$ref": "#/components/parameters/TraceparentHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK\nA specific client has been returned.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/4xxError"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/5xxError"
+          }
+        }
+      }
+    },
+    "/clients/{client-id}/tax-years": {
+      "get": {
+        "tags": [
+          "Income Tax Years"
+        ],
+        "operationId": "getIncomeTaxYears",
+        "summary": "Get already created and addable tax years for income tax (ESt).",
+        "description": "Get already created and addable tax years for ESt.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PathClientId"
+          },
+          {
+            "$ref": "#/components/parameters/TraceparentHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Return list of available tax years.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxYears"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/4xxError"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/5xxError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Income Tax Years"
+        ],
+        "operationId": "createIncomeTaxYear",
+        "summary": "Create tax year for income tax (ESt).",
+        "description": "Create tax year for income tax (ESt).\nValid values are from 2016 through the next calendar year. Example: In 2026, values 2016–2027 are accepted.\nTax year must be created once per client.\nAll folders from the previous tax year, including subfolders, are automatically created.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PathClientId"
+          },
+          {
+            "$ref": "#/components/parameters/TraceparentHeader"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaxYearCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK\nTax case created.\n"
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/4xxError"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/5xxError"
+          }
+        }
+      }
+    },
+    "/clients/{client-id}/tax-years/{tax-year}/folders": {
+      "get": {
+        "tags": [
+          "Income Tax Folders"
+        ],
+        "operationId": "getIncomeTaxFolders",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/HeaderLanguage"
+          },
+          {
+            "$ref": "#/components/parameters/PathClientId"
+          },
+          {
+            "$ref": "#/components/parameters/PathTaxYear"
+          },
+          {
+            "$ref": "#/components/parameters/TraceparentHeader"
+          }
+        ],
+        "summary": "Get available folders for income tax (ESt).",
+        "description": "Returns available folders for income tax (ESt). There are 12 standard folders that exist in every client and cannot be changed. \nClients may create one level of subfolders below each standard folder except for Unsorted documents.\nThe 12 standard folders are:\n  Unsorted documents, \n  Employee, \n  Extraordinary expenses, \n  Business & Self-employment, \n  Services by contractors and household services, \n  Investments, \n  Children, \n  Pensions, \n  Special expenses & donations, \n  Rentals, \n  Insurance policies, \n  Other income\n",
+        "responses": {
+          "200": {
+            "description": "OK\navailable folders\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folder"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/4xxError"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/5xxError"
+          }
+        }
+      }
+    },
+    "/clients/{client-id}/tax-years/{tax-year}/folders/{folder-id}/documents": {
+      "post": {
+        "tags": [
+          "Income Tax Document Upload"
+        ],
+        "operationId": "saveIncomeTaxDocument",
+        "summary": "Upload document to income tax (ESt).",
+        "description": "Receives a document and its metadata, generates a unique document id and initiates the upload process (synchronous). \nValid file types are CSV, DOCX, JPG, JPEG, PDF, PNG, TIF, TIFF, TXT, XLSX, XML. \nMaximum file size: 100 MB (104,857,600 bytes). \nInvalid files return HTTP 422.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PathClientId"
+          },
+          {
+            "$ref": "#/components/parameters/PathTaxYear"
+          },
+          {
+            "$ref": "#/components/parameters/PathFolderId"
+          },
+          {
+            "$ref": "#/components/parameters/TraceparentHeader"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "file",
+                  "document"
+                ],
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/UploadFilePart"
+                  },
+                  "document": {
+                    "$ref": "#/components/schemas/IncomeTaxMetadataUpload"
+                  }
+                }
+              },
+              "encoding": {
+                "document": {
+                  "contentType": "application/json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The document has been uploaded successfully.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeTaxMetadata"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "406": {
+            "$ref": "#/components/responses/notAcceptable"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessableEntity"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/4xxError"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/5xxError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "badRequest": {
+        "description": "Bad Request\n",
+        "content": {
+          "application/problem+json": {
+            "example": {
+              "type": "https://apps.datev.de/help-center/documents/1027463",
+              "title": "Invalid input data.",
+              "status": 400,
+              "detail": "Invalid input data + some detailed information.",
+              "request_id": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "unauthorized": {
+        "description": "Unauthorized\n\nMissing or incorrect authentication.\n",
+        "content": {
+          "application/problem+json": {
+            "example": {
+              "type": "https://apps.datev.de/help-center/documents/1027379",
+              "title": "Missing or incorrect authentication.",
+              "status": 401,
+              "detail": "Missing or incorrect authentication + some detailed information.",
+              "request_id": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "notFound": {
+        "description": "Not Found\n\nRequested resource was not found.\n",
+        "content": {
+          "application/problem+json": {
+            "example": {
+              "type": "https://apps.datev.de/help-center/search?q=DCO03025",
+              "title": "Requested resource was not found.",
+              "status": 404,
+              "detail": "Requested resource was not found. + some detailed information.",
+              "request_id": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "forbidden": {
+        "description": "Forbidden\n\nUser is not allowed to access this resource.\n",
+        "content": {
+          "application/problem+json": {
+            "example": {
+              "type": "https://apps.datev.de/help-center/documents/1027379",
+              "title": "User is not allowed to access this resource.",
+              "status": 403,
+              "detail": "User is not allowed to access this resource. + some detailed information.",
+              "request_id": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "notAcceptable": {
+        "description": "Not Acceptable\n\nThe server cannot produce a response matching the list of acceptable values defined.\n",
+        "content": {
+          "application/problem+json": {
+            "example": {
+              "type": "https://apps.datev.de/knowledge/help/search?q=DCO12345",
+              "title": "FILE-TYPE-NOT-SUPPORTED",
+              "status": 406,
+              "detail": "Provide file with valid file type. See documentation for supported file types.",
+              "request_id": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "unprocessableEntity": {
+        "description": "Unprocessable Entity\n\nThe server understands the request, but it can not process it due to the semantically erroneous input.\n",
+        "content": {
+          "application/problem+json": {
+            "example": {
+              "type": "https://apps.datev.de/knowledge/help/search?q=DCO12345",
+              "title": "FILE-CONTENT-MISMATCH",
+              "status": 422,
+              "detail": "Check if file extension matches file contents. + some detailed information.",
+              "request_id": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "4xxError": {
+        "description": "4xx error\n\nFor the other unspecified 4xx errors\n",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "internalError": {
+        "description": "Internal Server Error\n\nAn unexpected error occurred.\n",
+        "content": {
+          "application/problem+json": {
+            "example": {
+              "type": "https://apps.datev.de/help-center/search?q=DCO03009",
+              "title": "An unexpected error occurred.",
+              "status": 500,
+              "detail": "An unexpected error occurred. + some detailed information.",
+              "request_id": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "5xxError": {
+        "description": "5xx error\n\nFor the other unspecified 5xx errors\n",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "header-total-items": {
+        "required": true,
+        "schema": {
+          "type": "number"
+        }
+      }
+    },
+    "parameters": {
+      "HeaderLanguage": {
+        "in": "header",
+        "required": true,
+        "name": "Accept-Language",
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "x-datevUnclassifiablePattern": true
+        },
+        "example": "de"
+      },
+      "PathClientId": {
+        "in": "path",
+        "required": true,
+        "name": "client-id",
+        "description": "Identifies a client",
+        "example": "548615-2005-2005",
+        "schema": {
+          "$ref": "#/components/schemas/ClientId"
+        }
+      },
+      "QueryTop": {
+        "in": "query",
+        "name": "top",
+        "description": "Limits the maximum number of results within the response. The default value is 500.",
+        "example": 25,
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999999,
+          "format": "int32",
+          "default": 500
+        }
+      },
+      "QuerySkip": {
+        "in": "query",
+        "name": "skip",
+        "description": "Defines how many results are skipped from the beginning within the response. The default value is 0.",
+        "example": 0,
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 0,
+          "maximum": 999999999,
+          "default": 0
+        }
+      },
+      "QuerySearchText": {
+        "in": "query",
+        "name": "search-text",
+        "description": "Filter the result list with the given search string.",
+        "example": "Mandant 1",
+        "schema": {
+          "type": "string",
+          "maxLength": 1000,
+          "x-datevUnclassifiablePattern": true,
+          "default": ""
+        }
+      },
+      "QueryHideInactiveOmdClients": {
+        "in": "query",
+        "name": "hide-inactive-omd-clients",
+        "description": "If set to \"true\", filters inactive clients from the search result. \nThis will work ONLY when \"DATEV Basisdaten Online\" has been carried out. \nWithout \"DATEV Basisdaten Online\", inactive clients WILL continue to appear in the search result.\n",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      "PathTaxYear": {
+        "in": "path",
+        "required": true,
+        "name": "tax-year",
+        "description": "A valid tax year.",
+        "schema": {
+          "$ref": "#/components/schemas/TaxYearPathParam"
+        }
+      },
+      "PathFolderId": {
+        "in": "path",
+        "required": true,
+        "name": "folder-id",
+        "description": "A valid folder id.",
+        "schema": {
+          "$ref": "#/components/schemas/FolderIdPathParam"
+        }
+      },
+      "TraceparentHeader": {
+        "name": "traceparent",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$",
+          "minLength": 55,
+          "maxLength": 55
+        },
+        "description": "W3C Trace Context header for distributed request tracing. Example: 00-4bf92f3577b34da6a3ce929d0e0e4733-00f067aa0ba902b7-01\n"
+      }
+    },
+    "schemas": {
+      "ClientInfoList": {
+        "type": "array",
+        "maxItems": 999999999,
+        "description": "List of client information.\n",
+        "example": [
+          {
+            "client_id": "548615-2005-2005",
+            "client_name": "Mustermann Thomas",
+            "client_lueid": "6543210987654321098",
+            "client_zmoid": "212ec03f-107a-4b2a-93b6-531ec6b4714b"
+          },
+          {
+            "client_id": "548615-1833-1833",
+            "client_name": "Musterfrau Sabine",
+            "client_lueid": "1098765432109876543",
+            "client_zmoid": "bd361ee1-d996-4904-aefe-730fa4ebc828"
+          }
+        ],
+        "items": {
+          "$ref": "#/components/schemas/ClientInfo"
+        }
+      },
+      "ClientInfo": {
+        "type": "object",
+        "description": "Contains information about a client.\n",
+        "example": {
+          "client_id": "548615-2005-2005",
+          "client_name": "Mustermann Thomas",
+          "client_lueid": "6543210987654321098",
+          "client_zmoid": "212ec03f-107a-4b2a-93b6-531ec6b4714b"
+        },
+        "additionalProperties": false,
+        "properties": {
+          "client_id": {
+            "$ref": "#/components/schemas/ClientId"
+          },
+          "client_name": {
+            "type": "string",
+            "maxLength": 1000,
+            "x-datevUnclassifiablePattern": true,
+            "description": "The name of the client.\n"
+          },
+          "client_lueid": {
+            "type": "string",
+            "maxLength": 32,
+            "pattern": "^[0-9]{1,32}$",
+            "description": "The lueid of the client.\n"
+          },
+          "client_zmoid": {
+            "type": "string",
+            "maxLength": 36,
+            "format": "uuid",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "description": "The zmoid of the client.\n"
+          }
+        }
+      },
+      "ClientId": {
+        "type": "string",
+        "description": "The id of the client which can be used to identify the client within other rest resources.  The client_id is built up of three components: consultant-id, client-id, and base-number separated by the '-' sign.  The regex is ^([1-9]\\d{3,6})-([1-9]\\d{0,4})-([1-9]\\d{0,4}|0)$\n",
+        "minLength": 8,
+        "maxLength": 19,
+        "pattern": "^([1-9]\\d{3,6})-([1-9]\\d{0,4})-([1-9]\\d{0,4}|0)$",
+        "example": "548615-2005-2005"
+      },
+      "Note": {
+        "type": "string",
+        "description": "The note that belongs to the document.",
+        "x-datevUnclassifiablePattern": true,
+        "maxLength": 1000,
+        "example": "This is a note."
+      },
+      "DocumentId": {
+        "type": "string",
+        "description": "The id of an uploaded document.",
+        "format": "uuid",
+        "maxLength": 36,
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "Source": {
+        "type": "string",
+        "x-datevUnclassifiablePattern": true,
+        "maxLength": 1000,
+        "description": "The name of the sending source.",
+        "example": "Your Company Name"
+      },
+      "ProblemDetail": {
+        "type": "object",
+        "description": "Problem Details for HTTP APIs reference rfc7807.",
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "x-datevUnclassifiablePattern": true,
+            "description": "A URI reference [RFC3986] that identifies the problem type.",
+            "maxLength": 8192,
+            "example": "https://apps.datev.de/help-center/search?q=DCO03021"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 8192,
+            "x-datevUnclassifiablePattern": true,
+            "description": "A short, human-readable summary of the problem type.",
+            "example": "A short, human-readable summary of the problem."
+          },
+          "error_code": {
+            "type": "string",
+            "x-datevUnclassifiablePattern": true,
+            "maxLength": 8192,
+            "description": "Error code."
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The HTTP status code ([RFC7231], Section 6) generated by the origin server for this occurrence of the problem.",
+            "minimum": 100,
+            "maximum": 599,
+            "example": 401
+          },
+          "detail": {
+            "type": "string",
+            "x-datevUnclassifiablePattern": true,
+            "maxLength": 300000,
+            "description": "A human-readable explanation specific to this occurrence of the problem.",
+            "example": "A detailed, human-readable description of the problem."
+          },
+          "request_id": {
+            "type": "string",
+            "x-datevUnclassifiablePattern": true,
+            "maxLength": 64,
+            "description": "ID of the original request.",
+            "example": "251cd29f-47ef-46a0-ab06-520f5dc06a3f"
+          }
+        }
+      },
+      "Folders": {
+        "type": "array",
+        "example": [
+          {
+            "id": "c9c6378c-0d17-1111-b58a-ca0ba9ee05e1",
+            "name": "Test",
+            "sub_folders": []
+          }
+        ],
+        "items": {
+          "$ref": "#/components/schemas/Folder"
+        }
+      },
+      "Folder": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "sub_folders"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/FolderId"
+          },
+          "name": {
+            "type": "string",
+            "x-datevUnclassifiablePattern": true,
+            "maxLength": 100,
+            "description": "The name of the folder.",
+            "example": "Test"
+          },
+          "sub_folders": {
+            "$ref": "#/components/schemas/Folders"
+          },
+          "main_folder": {
+            "type": "boolean",
+            "description": "True if folder is main folder, else false.",
+            "example": true
+          },
+          "folder_key": {
+            "type": "string",
+            "maxLength": 100,
+            "x-datevUnclassifiablePattern": true,
+            "description": "The key of the main folder. Empty if folder is not a main folder.",
+            "example": "010"
+          }
+        }
+      },
+      "FolderId": {
+        "type": "string",
+        "maxLength": 36,
+        "format": "uuid",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "The id of the folder.",
+        "example": "c9c6378c-0d17-1111-b58a-ca0ba9ee05e1"
+      },
+      "FolderIdPathParam": {
+        "type": "string",
+        "maxLength": 100,
+        "x-datevUnclassifiablePattern": true,
+        "description": "The id of the folder.",
+        "example": "c9c6378c-0d17-1111-b58a-ca0ba9ee05e1"
+      },
+      "TaxYears": {
+        "type": "object",
+        "example": {
+          "tax_years": [
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022
+          ],
+          "addable_tax_years": [
+            2023,
+            2024
+          ]
+        },
+        "additionalProperties": false,
+        "properties": {
+          "tax_years": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/TaxYear"
+            }
+          },
+          "addable_tax_years": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/TaxYear"
+            }
+          }
+        }
+      },
+      "TaxYear": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 0,
+        "maximum": 9999,
+        "example": 2022
+      },
+      "TaxYearPathParam": {
+        "type": "string",
+        "maxLength": 1000,
+        "x-datevUnclassifiablePattern": true,
+        "example": "2022"
+      },
+      "TaxYearCreateRequest": {
+        "type": "object",
+        "required": [
+          "tax_year"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "tax_year": {
+            "$ref": "#/components/schemas/TaxYear"
+          }
+        }
+      },
+      "UploadFilePart": {
+        "type": "string",
+        "format": "binary",
+        "maxLength": 104857600,
+        "x-datevUnclassifiablePattern": true,
+        "description": "Binary data of the document (e.g., invoice or donation slip)."
+      },
+      "IncomeTaxMetadataUpload": {
+        "type": "object",
+        "description": "Required metadata for document upload (see DocumentMetadataUpload).\n",
+        "example": {
+          "source": "Customer Source e.g. Application Name",
+          "note": "This is a note."
+        },
+        "required": [
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "note": {
+            "$ref": "#/components/schemas/Note"
+          }
+        }
+      },
+      "IncomeTaxMetadata": {
+        "type": "object",
+        "description": "Response metadata of uploaded document.\n",
+        "required": [
+          "document_id",
+          "client_id",
+          "source",
+          "tax_year",
+          "folder_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "$ref": "#/components/schemas/DocumentId"
+          },
+          "client_id": {
+            "$ref": "#/components/schemas/ClientId"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "tax_year": {
+            "$ref": "#/components/schemas/TaxYear"
+          },
+          "folder_id": {
+            "$ref": "#/components/schemas/FolderId"
+          },
+          "note": {
+            "$ref": "#/components/schemas/Note"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "client_id": {
+        "type": "apiKey",
+        "name": "x-datev-client-id",
+        "in": "header",
+        "x-key-type": "client_id"
+      },
+      "datev_openid": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-openid",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://login.datev.de/openid/authorize",
+            "tokenUrl": "https://api.datev.de/token",
+            "scopes": {
+              "datev:my-tax:documents": "upload documents to DATEV MyTax"
+            }
+          }
+        }
+      },
+      "datev_idp_next": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-idp-next",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/authorize",
+            "tokenUrl": "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/access_token",
+            "scopes": {
+              "datev:my-tax:documents": "upload documents to DATEV MyTax"
+            }
+          }
+        }
+      },
+      "datev_openid_sandbox": {
+        "type": "oauth2",
+        "x-ibm-oauth-provider": "datev-openid-sandbox",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://login.datev.de/openidsandbox/authorize",
+            "tokenUrl": "https://sandbox-api.datev.de/token",
+            "scopes": {
+              "openid": "Open ID Standard Scope",
+              "datev:my-tax:documents": "upload documents to DATEV MyTax"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ibm-configuration": {
+    "type": "rest",
+    "phase": "realized",
+    "enforced": true,
+    "testable": true,
+    "application-authentication": {
+      "certificate": false
+    },
+    "cors": {
+      "enabled": false
+    },
+    "oauth-servers": {
+      "datev_openid": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://api.datev.de/token"
+          ],
+          "authorizationUrls": [
+            "https://login.datev.de/openid/authorize"
+          ],
+          "refreshUrls": []
+        }
+      },
+      "datev_openid_sandbox": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://sandbox-api.datev.de/token"
+          ],
+          "authorizationUrls": [
+            "https://login.datev.de/openidsandbox/authorize"
+          ],
+          "refreshUrls": []
+        }
+      },
+      "datev_idp_next": {
+        "authorizationCode": {
+          "tokenUrls": [
+            "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/access_token"
+          ],
+          "authorizationUrls": [
+            "https://signin.datev.de/datevam/oauth2/realms/root/realms/user/authorize"
+          ],
+          "refreshUrls": []
+        }
+      }
+    }
+  },
+  "x-ibm-endpoints": [
+    {
+      "url": "https://mytax-income-tax-documents.api.datev.de/platform/v1"
+    },
+    {
+      "url": "https://mytax-income-tax-documents.api.datev.de/platform-sandbox/v1"
+    }
+  ]
+}

@@ -15,10 +15,13 @@ namespace Datev\Entities\Payroll\CalendarRecords;
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\Payroll\Salaries\SalaryTypes\ID\SalaryTypeID;
 use Psr\Log\LoggerInterface;
 
 class CalendarRecord extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
+
     protected ?CalendarRecordID $id;
     protected ?string $personnel_number;
     protected ?DateTime $date_of_emergence;
@@ -37,6 +40,13 @@ class CalendarRecord extends NamedEntity implements IdentifiableNamedEntityInter
      */
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function monthFields(): array {
+        return ['accounting_month'];
     }
 
     public function getID(): ?CalendarRecordID {

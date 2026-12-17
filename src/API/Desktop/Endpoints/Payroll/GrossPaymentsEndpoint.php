@@ -15,6 +15,8 @@ namespace Datev\API\Desktop\Endpoints\Payroll;
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
 use Datev\Contracts\Abstracts\API\Desktop\Payroll\PayrollEndpointAbstract;
+use Datev\Entities\Payroll\BatchResponse\BatchResponse;
+use Datev\Entities\Payroll\BatchResponse\Succeeded\CreatedID;
 use Datev\Entities\Payroll\GrossPayments\{GrossPayment, GrossPayments};
 use InvalidArgumentException;
 
@@ -22,7 +24,7 @@ class GrossPaymentsEndpoint extends PayrollEndpointAbstract implements Searchabl
     protected string $endpointSuffix = 'gross-payments';
 
     /**
-     * @deprecated Die DATEV-Spezifikation Payroll 3.1.1 kennt den Einzelabruf nur je Mitarbeiter (/employees/{employee-id}/...).
+     * @deprecated Die DATEV-Spezifikation kennt diesen Pfad nicht; der Einzelabruf geht nur je Mitarbeiter: getForEmployee().
      */
     public function get(?ID $id = null): ?GrossPayment {
         if (is_null($id)) {
@@ -54,5 +56,50 @@ class GrossPaymentsEndpoint extends PayrollEndpointAbstract implements Searchabl
 
             return GrossPayments::fromJson($response, self::$logger);
         }, "Searching GrossPayments");
+    }
+
+    public function updateBatch(GrossPayments $grossPayments): ?BatchResponse {
+        return $this->logDebugWithTimer(fn () => $this->updateObjects($this->resourceUrl(), $grossPayments), 'Updating GrossPayments');
+    }
+
+    /**
+     * @param array<string, mixed> $queryParams
+     */
+    public function searchForEmployee(ID $employeeId, array $queryParams = []): ?GrossPayments {
+        return $this->logDebugWithTimer(function () use ($employeeId, $queryParams) {
+            $response = parent::getContents($queryParams, [], $this->employeeUrl($employeeId));
+
+            if (empty($response) || $response === '[]') {
+                return null;
+            }
+
+            return GrossPayments::fromJson($response, self::$logger);
+        }, "Searching GrossPayments for Employee (ID: {$employeeId->toString()})");
+    }
+
+    public function getForEmployee(ID $employeeId, ID $id): ?GrossPayment {
+        return $this->logDebugWithTimer(function () use ($employeeId, $id) {
+            $response = parent::getContents([], [], $this->employeeUrl($employeeId, $id));
+
+            if (empty($response) || $response === '[]') {
+                return null;
+            }
+
+            return GrossPayment::fromJson($response, self::$logger);
+        }, "Fetching GrossPayment (ID: {$id->toString()}) for Employee (ID: {$employeeId->toString()})");
+    }
+
+    public function createForEmployee(ID $employeeId, GrossPayment $grossPayment): ?CreatedID {
+        return $this->logDebugWithTimer(fn () => $this->createObject($this->employeeUrl($employeeId), $grossPayment), "Creating GrossPayment for Employee (ID: {$employeeId->toString()})");
+    }
+
+    public function updateForEmployee(ID $employeeId, ID $id, GrossPayment $grossPayment): bool {
+        return $this->logDebugWithTimer(function () use ($employeeId, $id, $grossPayment) {
+            return parent::putContents($grossPayment->toArray(), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
+        }, "Updating GrossPayment (ID: {$id->toString()}) for Employee (ID: {$employeeId->toString()})");
+    }
+
+    public function updateBatchForEmployee(ID $employeeId, GrossPayments $grossPayments): ?BatchResponse {
+        return $this->logDebugWithTimer(fn () => $this->updateObjects($this->employeeUrl($employeeId), $grossPayments), "Updating GrossPayments for Employee (ID: {$employeeId->toString()})");
     }
 }

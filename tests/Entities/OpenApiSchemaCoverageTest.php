@@ -17,15 +17,69 @@ use DateTimeImmutable;
 use Datev\Entities\Accounting\AccountPostings\AccountPosting;
 use Datev\Entities\Accounting\AccountsPayable\AccountPayable;
 use Datev\Entities\Accounting\AccountsReceivable\AccountReceivable;
+use Datev\Entities\Accounting\BatchResponses\BatchResponseMessage;
+use Datev\Entities\Accounting\CostAccountingRecords\CostAccountingRecord;
+use Datev\Entities\Accounting\CostCenterProperties\CostCenterProperty;
+use Datev\Entities\Accounting\CostCenters\CostCenter as AccountingCostCenter;
+use Datev\Entities\Accounting\CostSequences\CostSequence;
+use Datev\Entities\Accounting\Creditors\Creditor;
+use Datev\Entities\Accounting\Debitors\Debitor;
 use Datev\Entities\Accounting\OpenItems\OpenItem;
 use Datev\Entities\Accounting\RecordReads\RecordRead;
 use Datev\Entities\Accounting\Records\Record;
+use Datev\Entities\Accounting\Stocktakings\StocktakingRecord;
+use Datev\Entities\Accounting\TermsOfPayment\TermOfPayment;
+use Datev\Entities\Accounting\VariousAddresses\VariousAddress;
+use Datev\Entities\ClientMasterData\Addressees\Addressee;
+use Datev\Entities\ClientMasterData\ClientCategories\ClientCategory;
+use Datev\Entities\ClientMasterData\ClientCategoryTypes\ClientCategoryType;
+use Datev\Entities\ClientMasterData\ClientGroups\ClientGroup;
+use Datev\Entities\ClientMasterData\ClientGroupTypes\ClientGroupType;
+use Datev\Entities\ClientMasterData\Clients\Client as MasterDataClient;
+use Datev\Entities\ClientMasterData\Employees\Employee as MasterDataEmployee;
+use Datev\Entities\ClientMasterData\Responsibilities\Responsibility;
+use Datev\Entities\DocumentManagement\Documents\States\DocumentState;
+use Datev\Entities\DocumentManagement\Documents\Updates\DocumentUpdate;
+use Datev\Entities\DocumentManagement\IndividualReferences\IndividualReference;
 use Datev\Entities\DocumentManagement\StructureItems\StructureItem;
 use Datev\Entities\DocumentManagement\StructureItems\Updates\StructureItemUpdate;
+use Datev\Entities\IdentityAndAccessManagement\Groups\Group;
+use Datev\Entities\IdentityAndAccessManagement\Users\User;
+use Datev\Entities\Online\HrEau\EauRequests\EauRequest;
+use Datev\Entities\Online\HrExchange\Absences\{AbsenceLodas, AbsenceLug};
+use Datev\Entities\Online\HrExchange\Employees\{Employee as HrExchangeEmployee, EmploymentPeriod as HrExchangeEmploymentPeriod, GrossPayment as HrExchangeGrossPayment, HourlyWage as HrExchangeHourlyWage};
+use Datev\Entities\Online\HrExchange\Jobs\Resource as HrExchangeJobResource;
+use Datev\Entities\Online\HrExchange\MonthRecords\MonthRecord as HrExchangeMonthRecord;
+use Datev\Entities\Online\HrExchange\RestHooks\RestHook;
+use Datev\Entities\Online\MasterClients\Apps\AppUpdate;
+use Datev\Entities\Online\MasterClients\MasterClients\MasterClientSearch;
+use Datev\Entities\Online\SmartTransfer\Serbia\SerbiaAction;
+use Datev\Entities\Online\SmartTransferInbound\Workflow\WorkflowTransition;
+use Datev\Entities\Payroll\Accounts\Account;
+use Datev\Entities\Payroll\Activities\Activity;
+use Datev\Entities\Payroll\Addresses\Address;
+use Datev\Entities\Payroll\BatchResponse\BatchResponse;
+use Datev\Entities\Payroll\CalendarRecords\CalendarRecord;
+use Datev\Entities\Payroll\CostCenters\CostCenter;
+use Datev\Entities\Payroll\CostUnits\CostUnit;
+use Datev\Entities\Payroll\Data\Personal\PersonalDatum;
+use Datev\Entities\Payroll\Disabilities\Disability;
 use Datev\Entities\Payroll\Employees\Employee;
+use Datev\Entities\Payroll\EmploymentPeriods\EmploymentPeriod;
+use Datev\Entities\Payroll\GrossPayments\GrossPayment;
+use Datev\Entities\Payroll\HourlyWages\HourlyWage;
+use Datev\Entities\Payroll\Insurances\Private\PrivateInsurance;
+use Datev\Entities\Payroll\Insurances\Social\SocialInsurance;
+use Datev\Entities\Payroll\Insurances\Voluntary\VoluntaryInsurance;
+use Datev\Entities\Payroll\MonthlyRecords\MonthlyRecord;
+use Datev\Entities\Payroll\Taxations\Taxation;
+use Datev\Entities\Payroll\Taxations\TaxCards\TaxCard;
+use Datev\Entities\Payroll\VacationEntitlements\VacationEntitlement;
+use Datev\Entities\Payroll\VocationalTrainings\VocationalTraining;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use Tests\Support\OpenApiSpecs;
 use Throwable;
 
 /**
@@ -40,15 +94,80 @@ final class OpenApiSchemaCoverageTest extends TestCase {
      */
     public static function schemas(): array {
         return [
-            'accounts-receivable' => ['Accounting-1.7.4.1.json', 'schema_accounts-receivable', AccountReceivable::class],
-            'accounts-payable' => ['Accounting-1.7.4.1.json', 'schema_accounts-payable', AccountPayable::class],
-            'open-item' => ['Accounting-1.7.4.1.json', 'schema_datev.open-item', OpenItem::class],
-            'account-postings' => ['Accounting-1.7.4.1.json', 'schema_account-postings', AccountPosting::class],
-            'accounting-record' => ['Accounting-1.7.4.1.json', 'schema_datev.accounting-record', Record::class],
-            'accounting-record-read' => ['Accounting-1.7.4.1.json', 'schema_accounting-record-read', RecordRead::class],
-            'structure-item' => ['document management-2.3.1.json', 'StructureItem', StructureItem::class],
-            'structure-item-update' => ['document management-2.3.1.json', 'StructureItemUpdate', StructureItemUpdate::class],
-            'payroll-employee' => ['Payroll-3.1.1.json', 'Employee', Employee::class],
+            'accounts-receivable' => ['Accounting', 'schema_accounts-receivable', AccountReceivable::class],
+            'accounts-payable' => ['Accounting', 'schema_accounts-payable', AccountPayable::class],
+            'open-item' => ['Accounting', 'schema_datev.open-item', OpenItem::class],
+            'account-postings' => ['Accounting', 'schema_account-postings', AccountPosting::class],
+            'accounting-record' => ['Accounting', 'schema_datev.accounting-record', Record::class],
+            'accounting-record-read' => ['Accounting', 'schema_accounting-record-read', RecordRead::class],
+            'debitor' => ['Accounting', 'schema_debitor', Debitor::class],
+            'creditor' => ['Accounting', 'schema_creditor', Creditor::class],
+            'term-of-payment' => ['Accounting', 'schema_term-of-payment', TermOfPayment::class],
+            'stocktaking-record' => ['Accounting', 'schema_stocktaking_record', StocktakingRecord::class],
+            'cost-center' => ['Accounting', 'schema_cost-center', AccountingCostCenter::class],
+            'cost-center-properties' => ['Accounting', 'schema_cost-center-properties', CostCenterProperty::class],
+            'cost-sequence' => ['Accounting', 'schema_cost-sequence', CostSequence::class],
+            'cost-accounting-record' => ['Accounting', 'schema_cost-accounting-record', CostAccountingRecord::class],
+            'various-address' => ['Accounting', 'schema_various_address', VariousAddress::class],
+            'accounting-batch-response' => ['Accounting', 'schema_batch-response-message', BatchResponseMessage::class],
+            'master-data-client' => ['ClientMasterData', 'Client', MasterDataClient::class],
+            'master-data-responsibility' => ['ClientMasterData', 'Responsibility', Responsibility::class],
+            'master-data-client-category' => ['ClientMasterData', 'ClientCategory', ClientCategory::class],
+            'master-data-client-group' => ['ClientMasterData', 'ClientGroup', ClientGroup::class],
+            'master-data-addressee' => ['ClientMasterData', 'Addressee', Addressee::class],
+            'master-data-employee' => ['ClientMasterData', 'Employee', MasterDataEmployee::class],
+            'master-data-client-category-type' => ['ClientMasterData', 'ClientCategoryType', ClientCategoryType::class],
+            'master-data-client-group-type' => ['ClientMasterData', 'ClientGroupType', ClientGroupType::class],
+            'document-update' => ['DocumentManagement', 'DocumentUpdate', DocumentUpdate::class],
+            'structure-item' => ['DocumentManagement', 'StructureItem', StructureItem::class],
+            'structure-item-update' => ['DocumentManagement', 'StructureItemUpdate', StructureItemUpdate::class],
+            'document-state' => ['DocumentManagement', 'State', DocumentState::class],
+            'individual-reference' => ['DocumentManagement', 'IndividualReference', IndividualReference::class],
+            'scim-user-request' => ['IdentityAndAccessManagement', 'scim_datev_user_request', User::class],
+            'scim-user-put' => ['IdentityAndAccessManagement', 'scim_datev_user_put', User::class],
+            'scim-group-request' => ['IdentityAndAccessManagement', 'scim_datev_group_request', Group::class],
+            'scim-group-put' => ['IdentityAndAccessManagement', 'scim_datev_group_put', Group::class],
+            'hr-exchange-absence-lug' => ['HrExchange', 'AbsenceLug', AbsenceLug::class],
+            'hr-exchange-absence-lodas' => ['HrExchange', 'AbsenceLodas', AbsenceLodas::class],
+            'hr-exchange-employee' => ['HrExchange', 'Employee', HrExchangeEmployee::class],
+            'hr-exchange-employment-period' => ['HrExchange', 'EmploymentPeriod', HrExchangeEmploymentPeriod::class],
+            'hr-exchange-gross-payment' => ['HrExchange', 'GrossPayment', HrExchangeGrossPayment::class],
+            'hr-exchange-hourly-wage' => ['HrExchange', 'HourlyWage', HrExchangeHourlyWage::class],
+            'hr-exchange-job-resource' => ['HrExchange', 'Resource', HrExchangeJobResource::class],
+            'hr-exchange-month-record' => ['HrExchange', 'MonthRecord', HrExchangeMonthRecord::class],
+            'hr-exchange-rest-hook' => ['HrExchange', 'RestHook', RestHook::class],
+            'hr-eau-request' => ['HrEau', 'EauRequest', EauRequest::class],
+            'master-clients-app-update' => ['MasterClients', 'App.Update', AppUpdate::class],
+            'master-clients-search' => ['MasterClients', 'Search', MasterClientSearch::class],
+            'smarttransfer-inbound-serbia-action' => ['SmartTransferInbound', 'SerbiaActionModel', SerbiaAction::class],
+            'smarttransfer-inbound-workflow-transition' => ['SmartTransferInbound', 'WorkflowTransition', WorkflowTransition::class],
+            'smarttransfer-outbound-serbia-action' => ['SmartTransferOutbound', 'SerbiaActionModel', SerbiaAction::class],
+            'payroll-employee' => ['Payroll', 'Employee', Employee::class],
+            'payroll-account' => ['Payroll', 'Account', Account::class],
+            'payroll-activity' => ['Payroll', 'Activity', Activity::class],
+            'payroll-address' => ['Payroll', 'Address', Address::class],
+            'payroll-calendar-record' => ['Payroll', 'Calendar-record', CalendarRecord::class],
+            'payroll-calendar-record-without-id' => ['Payroll', 'Calendar-record-without-id', CalendarRecord::class],
+            'payroll-cost-center' => ['Payroll', 'Cost-center', CostCenter::class],
+            'payroll-cost-unit' => ['Payroll', 'Cost-unit', CostUnit::class],
+            'payroll-disability' => ['Payroll', 'Disability', Disability::class],
+            'payroll-employment-period' => ['Payroll', 'Employment-period', EmploymentPeriod::class],
+            'payroll-employment-period-without-id' => ['Payroll', 'Employment-period-without-id', EmploymentPeriod::class],
+            'payroll-gross-payment' => ['Payroll', 'Gross-payment', GrossPayment::class],
+            'payroll-gross-payment-without-id' => ['Payroll', 'Gross-payment-without-id', GrossPayment::class],
+            'payroll-hourly-wage' => ['Payroll', 'Hourly-wage', HourlyWage::class],
+            'payroll-month-record' => ['Payroll', 'Month-record', MonthlyRecord::class],
+            'payroll-month-record-without-id' => ['Payroll', 'Month-record-without-id', MonthlyRecord::class],
+            'payroll-personal-data' => ['Payroll', 'Personal-data', PersonalDatum::class],
+            'payroll-private-insurance' => ['Payroll', 'Private-insurance', PrivateInsurance::class],
+            'payroll-social-insurance' => ['Payroll', 'Social-insurance', SocialInsurance::class],
+            'payroll-taxation' => ['Payroll', 'Taxation', Taxation::class],
+            'payroll-tax-card' => ['Payroll', 'Tax-card', TaxCard::class],
+            'payroll-vacation-entitlement' => ['Payroll', 'Vacation-entitlement', VacationEntitlement::class],
+            'payroll-vocational-training' => ['Payroll', 'Vocational-training', VocationalTraining::class],
+            'payroll-vocational-training-without-id' => ['Payroll', 'Vocational-training-without-id', VocationalTraining::class],
+            'payroll-voluntary-insurance' => ['Payroll', 'Voluntary-insurance', VoluntaryInsurance::class],
+            'payroll-batch-response' => ['Payroll', 'Batch-Response', BatchResponse::class],
         ];
     }
 
@@ -56,8 +175,8 @@ final class OpenApiSchemaCoverageTest extends TestCase {
      * @param class-string<NamedEntityInterface> $entityClass
      */
     #[DataProvider('schemas')]
-    public function test_entity_keeps_every_schema_field(string $specFile, string $schema, string $entityClass): void {
-        $spec = json_decode((string) file_get_contents(dirname(__DIR__, 2) . "/docs/OpenAPI/Desktop/{$specFile}"), true);
+    public function test_entity_keeps_every_schema_field(string $domain, string $schema, string $entityClass): void {
+        $spec = OpenApiSpecs::load(OpenApiSpecs::forDomain($domain));
         $this->assertIsArray($spec);
 
         $prefix = isset($spec['components']) ? '#/components/schemas/' : '#/definitions/';
@@ -143,6 +262,16 @@ final class OpenApiSchemaCoverageTest extends TestCase {
             }
 
             return $merged;
+        }
+
+        // hr:exchange 1.0.33 schreibt nullbare Felder als anyOf [Typ, {enum: [null]}]: die erste Alternative mit Wert zählt.
+        foreach (['anyOf', 'oneOf'] as $keyword) {
+            foreach ($schema[$keyword] ?? [] as $alternative) {
+                $alternative = $this->resolve($spec, $alternative);
+                if (($alternative['enum'] ?? null) !== [null]) {
+                    return $alternative;
+                }
+            }
         }
 
         return $schema;

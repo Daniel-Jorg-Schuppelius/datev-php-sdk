@@ -45,11 +45,11 @@ class LegalFormIDTest extends EntityTest {
         ];
         $data1 = [
             [
-                "valid_from" => "2024-09-30T00:00:00.000+00:00",
+                "valid_from" => "2024-09-30",
                 "value" => "S00009",
             ],
             [
-                "valid_from" => "2024-06-20T00:00:00.000+00:00",
+                "valid_from" => "2024-06-20",
                 "value" => "S00019",
             ],
         ];

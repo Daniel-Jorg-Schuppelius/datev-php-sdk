@@ -13,31 +13,33 @@ declare(strict_types=1);
 namespace Datev\Entities\Online\HrExchange\Employees;
 
 use APIToolkit\Contracts\Abstracts\NamedEntity;
+use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Arbeitnehmer-Aggregat des hr:exchange-Dienstes (Schreib- und Lesemodell).
  */
 class Employee extends NamedEntity {
-    protected string $surname;
+    protected ?string $surname;
 
-    protected string $client_id;
+    /** "Beraternummer-Mandantennummer"; nur beim Schreiben, die API liefert ihn nicht zurück. */
+    protected ?string $clientId;
 
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected string $company_personnel_number;
+    protected ?string $company_personnel_number;
 
-    protected string $first_name;
+    protected ?string $first_name;
 
-    protected string $employment_id;
+    protected ?string $employment_id;
 
-    protected int $business_unit_id;
+    protected ?int $business_unit_id;
 
-    protected string $payment_method;
+    protected ?string $payment_method;
 
-    protected string $date_of_instant_registration;
+    protected ?string $date_of_instant_registration;
 
-    protected string $instant_registration_uuid;
+    protected ?string $instant_registration_uuid;
 
     protected Activity $activity;
 
@@ -72,12 +74,31 @@ class Employee extends NamedEntity {
         parent::__construct($data, $logger);
     }
 
+    /**
+     * Bis hr:exchange 1.0.25 hieß das Feld `client_id`; seit 1.0.33 sendet die
+     * Entität `clientId` und liest den alten Schlüssel weiter.
+     *
+     * @param array<string, mixed>|object $data
+     */
+    public function setData(array|object $data): NamedEntityInterface {
+        if (is_object($data)) {
+            $data = (array) $data;
+        }
+
+        if (array_key_exists('client_id', $data) && !array_key_exists('clientId', $data)) {
+            $data['clientId'] = $data['client_id'];
+        }
+        unset($data['client_id']);
+
+        return parent::setData($data);
+    }
+
     public function getSurname(): ?string {
         return $this->surname ?? null;
     }
 
     public function getClientId(): ?string {
-        return $this->client_id ?? null;
+        return $this->clientId ?? null;
     }
 
     public function getPersonnelNumber(): ?int {

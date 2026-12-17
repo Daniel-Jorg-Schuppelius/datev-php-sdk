@@ -19,13 +19,13 @@ use Psr\Log\LoggerInterface;
  * Berufsausbildungsdaten des Arbeitnehmers.
  */
 class VocationalTraining extends NamedEntity {
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected string $start;
+    protected ?string $start;
 
-    protected string $expected_end;
+    protected ?string $expected_end;
 
-    protected string $actual_end;
+    protected ?string $actual_end;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -14,10 +14,13 @@ namespace Datev\Entities\IdentityAndAccessManagement\Groups;
 
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Traits\ApiKeyAliases;
 use Datev\Entities\IdentityAndAccessManagement\Users\ScimMeta;
 use Psr\Log\LoggerInterface;
 
 class Group extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use ApiKeyAliases;
+
     protected ?GroupID $id;
     protected ?ScimMeta $meta;
     /**
@@ -32,11 +35,6 @@ class Group extends NamedEntity implements IdentifiableNamedEntityInterface {
      * @param array<string, mixed>|object|null $data
      */
     public function __construct($data = null, ?LoggerInterface $logger = null) {
-        // Transform SCIM extension key before calling parent constructor
-        if (is_array($data) && isset($data['urn:ietf:params:scim:schemas:extension:datev:2.0:group'])) {
-            $data['datev_extension'] = $data['urn:ietf:params:scim:schemas:extension:datev:2.0:group'];
-            unset($data['urn:ietf:params:scim:schemas:extension:datev:2.0:group']);
-        }
         parent::__construct($data, $logger);
     }
 
@@ -65,5 +63,9 @@ class Group extends NamedEntity implements IdentifiableNamedEntityInterface {
 
     public function getDatevExtension(): ?DatevGroupExtension {
         return $this->datev_extension ?? null;
+    }
+
+    public static function apiKeyAliases(): array {
+        return ['urn:ietf:params:scim:schemas:extension:datev:2.0:group' => 'datev_extension'];
     }
 }

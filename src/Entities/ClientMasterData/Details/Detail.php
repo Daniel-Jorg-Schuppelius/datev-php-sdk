@@ -14,6 +14,7 @@ namespace Datev\Entities\ClientMasterData\Details;
 
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\CodesOfClassificationOfEconomicActivities2003\{CodeOfClassificationOfEconomicActivities2003, CodesOfClassificationOfEconomicActivities2003};
 use Datev\Entities\ClientMasterData\CodesOfClassificationOfEconomicActivities2008\{CodeOfClassificationOfEconomicActivities2008, CodesOfClassificationOfEconomicActivities2008};
 use Datev\Entities\ClientMasterData\CompanyNames\ThreeLined\FirstLine\{CompanyName as ThreeLinedFirstLineCompanyName, CompanyNames as ThreeLinedFirstLineCompanyNames};
@@ -44,6 +45,8 @@ use Datev\Enums\{Country, MeansOfIdentification, NationalLawType, Nationality, P
 use Psr\Log\LoggerInterface;
 
 class Detail extends NamedEntity {
+    use DateOnlyFormat;
+
     protected ?string $complimentary_close;
     protected ?string $correspondence_title;
     protected ?NationalLawType $national_right;

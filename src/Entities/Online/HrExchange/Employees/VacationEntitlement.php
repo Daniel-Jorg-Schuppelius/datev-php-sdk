@@ -19,7 +19,7 @@ use Psr\Log\LoggerInterface;
  * Urlaubsanspruch des Arbeitnehmers.
  */
 class VacationEntitlement extends NamedEntity {
-    protected float $basic_vacation_entitlement;
+    protected ?float $basic_vacation_entitlement;
 
     /**
      * @param array<string, mixed>|object|null $data

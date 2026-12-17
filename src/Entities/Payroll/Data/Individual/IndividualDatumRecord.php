@@ -16,9 +16,11 @@ use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class IndividualDatumRecord extends NamedEntity {
+    use DateOnlyFormat;
     use MoneyAccessorTrait;
 
     protected ?string $long_field_name;

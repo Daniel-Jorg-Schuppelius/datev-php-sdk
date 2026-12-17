@@ -22,7 +22,7 @@ class SelfClientsEndpoint extends EndpointAbstract implements SearchableEndpoint
     protected string $endpoint = 'selfclients';
 
     /**
-     * @deprecated Die DATEV-Spezifikation Order Management 1.4.8 kennt keinen Einzelabruf; search() verwenden.
+     * @deprecated Die DATEV-Spezifikation Order Management 1.4.9 kennt keinen Einzelabruf; search() verwenden.
      */
     public function get(?ID $id = null): ?SelfClient {
         if (is_null($id)) {

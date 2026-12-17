@@ -63,7 +63,7 @@ class InternalCostServicesEndpoint extends EndpointAbstract implements PostableE
      */
     public function create($data): ?InternalCostService {
         return $this->logDebugWithTimer(function () use ($data) {
-            $response = parent::postContents($data->toArray(), [], $this->getBaseUrl());
+            $response = parent::postContents($data->toArray(), ['retry_non_idempotent' => false], $this->getBaseUrl());
 
             if (empty($response) || $response === '[]') {
                 return null;

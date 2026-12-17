@@ -43,17 +43,6 @@ abstract class ClientScopedEndpointAbstract extends EndpointAbstract {
         $this->clientId = $clientId;
     }
 
-    /**
-     * Normalisiert eine ID (NamedValue, Stringable oder string) auf ihren Stringwert.
-     */
-    protected static function idToString(NamedValueInterface|Stringable|string $id): string {
-        if ($id instanceof NamedValueInterface) {
-            return (string) $id->getValue();
-        }
-
-        return (string) $id;
-    }
-
     protected function getEndpointUrl(): string {
         $clientId = self::idToString($this->clientId);
 

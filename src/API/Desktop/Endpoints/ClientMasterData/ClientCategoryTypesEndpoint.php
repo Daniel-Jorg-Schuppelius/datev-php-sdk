@@ -14,12 +14,11 @@ namespace Datev\API\Desktop\Endpoints\ClientMasterData;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
-use Datev\Entities\ClientMasterData\ClientCategoryTypes\{ClientCategoryType, ClientCategoryTypes};
+use Datev\Contracts\Abstracts\API\Desktop\ClientMasterData\MasterDataEndpointAbstract;
+use Datev\Entities\ClientMasterData\ClientCategoryTypes\{ClientCategoryType, ClientCategoryTypeID, ClientCategoryTypes};
 use InvalidArgumentException;
 
-class ClientCategoryTypesEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
-    protected string $endpointPrefix = 'master-data/v1';
+class ClientCategoryTypesEndpoint extends MasterDataEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpoint = 'client-category-types';
 
     public function get(?ID $id = null): ?ClientCategoryType {
@@ -59,5 +58,20 @@ class ClientCategoryTypesEndpoint extends EndpointAbstract implements Searchable
 
             return ClientCategoryTypes::fromJson($response, self::$logger);
         }, 'Searching ClientCategoryTypes');
+    }
+
+    public function create(ClientCategoryType $clientCategoryType): ?ClientCategoryTypeID {
+        return $this->logDebugWithTimer(function () use ($clientCategoryType) {
+            $id = $this->createObject($this->getEndpointUrl(), $clientCategoryType);
+
+            return $id === null ? null : new ClientCategoryTypeID($id);
+        }, 'Creating ClientCategoryType');
+    }
+
+    public function update(ID $id, ClientCategoryType $clientCategoryType): bool {
+        return $this->logDebugWithTimer(
+            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$id->toString()}", $id, $clientCategoryType),
+            "Updating ClientCategoryType (ID: {$id->toString()})"
+        );
     }
 }

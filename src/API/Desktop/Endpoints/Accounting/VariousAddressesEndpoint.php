@@ -14,11 +14,11 @@ namespace Datev\API\Desktop\Endpoints\Accounting;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
-use Datev\Entities\Accounting\VariousAddresses\{VariousAddress, VariousAddresses};
+use Datev\Contracts\Abstracts\API\Desktop\Accounting\AccountingEndpointAbstract;
+use Datev\Entities\Accounting\VariousAddresses\{VariousAddress, VariousAddressID, VariousAddresses};
 use InvalidArgumentException;
 
-class VariousAddressesEndpoint extends EndpointAbstract implements SearchableEndpointInterface {
+class VariousAddressesEndpoint extends AccountingEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpointPrefix = 'accounting/v1';
     protected string $endpoint = 'clients';
 
@@ -82,5 +82,13 @@ class VariousAddressesEndpoint extends EndpointAbstract implements SearchableEnd
 
             return VariousAddresses::fromJson($response, self::$logger);
         }, 'Searching VariousAddresses');
+    }
+
+    public function create(VariousAddress $variousAddress): ?VariousAddressID {
+        return $this->logDebugWithTimer(function () use ($variousAddress) {
+            $id = $this->createObject($this->getBaseUrl(), $variousAddress);
+
+            return $id === null ? null : new VariousAddressID($id);
+        }, 'Creating VariousAddress');
     }
 }

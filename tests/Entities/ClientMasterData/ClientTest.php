@@ -19,8 +19,8 @@ class ClientTest extends EntityTest {
     public function test_create_address(): void {
         $data = [
             "id" => "d13f9c3c-380c-494e-97c8-d12fff738189",
-            "client_since" => "1999-04-15T00:00:00.000+00:00",
-            "client_to" => "2017-03-31T00:00:00.000+00:00",
+            "client_since" => "1999-04-15",
+            "client_to" => "2017-03-31",
             "differing_name" => "Abweichender Mustermeier",
             "legal_person_id" => "fd3b2877-7505-4811-a53f-cd1c28ef627c",
             "name" => "Mustermeier GmbH",
@@ -28,7 +28,7 @@ class ClientTest extends EntityTest {
             "note" => "Notiz zu Mandant 10000",
             "number" => 10000,
             "status" => "active",
-            "timestamp" => "2016-03-31T00:00:00.000+00:00",
+            "timestamp" => "2016-03-31",
             "type" => "legal_person",
             "organization_id" => "f43f9c3g-380c-494e-97c8-d12fff738180",
             "organization_name" => "Musterkanzlei",

@@ -53,4 +53,14 @@ class ResponsibilitiesEndpoint extends EndpointAbstract implements SearchableEnd
             return Responsibilities::fromJson($response, self::$logger);
         }, 'Searching Responsibilities');
     }
+
+    /**
+     * Die Liste ersetzt alle Zuständigkeiten des Mandanten; vorher abrufen, sonst gehen fehlende verloren.
+     */
+    public function updateForClient(ID $clientId, Responsibilities $responsibilities): bool {
+        return $this->logDebugWithTimer(
+            fn () => parent::putContents($responsibilities->toArray(), [], "{$this->getServiceUrl()}/clients/{$clientId->toString()}/responsibilities", 204) === 'success',
+            "Updating Responsibilities (Client: {$clientId->toString()})"
+        );
+    }
 }

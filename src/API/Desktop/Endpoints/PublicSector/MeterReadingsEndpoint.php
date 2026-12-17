@@ -96,7 +96,7 @@ class MeterReadingsEndpoint extends EndpointAbstract implements SearchableEndpoi
         }
 
         return $this->logDebugWithTimer(function () use ($meterReading) {
-            $response = parent::postContents($meterReading->toArray(), [], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/fees/{$this->feeId}/meters/{$this->meterId}/meterreadings/");
+            $response = parent::postContents($meterReading->toArray(), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/fees/{$this->feeId}/meters/{$this->meterId}/meterreadings/");
 
             return $response !== '';
         }, "Creating MeterReading");

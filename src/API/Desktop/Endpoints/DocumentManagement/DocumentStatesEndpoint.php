@@ -51,4 +51,21 @@ class DocumentStatesEndpoint extends EndpointAbstract implements SearchableEndpo
             return DocumentStates::fromJson($response, self::$logger);
         }, 'Searching DocumentStates');
     }
+
+    /**
+     * Nie wiederholt: ein zweiter Versuch legte den Status doppelt an.
+     */
+    public function create(DocumentState $state): ?DocumentState {
+        return $this->logDebugWithTimer(function () use ($state) {
+            $payload = $state->toArray();
+            unset($payload['id']);
+            $response = parent::postContents($payload, ['retry_non_idempotent' => false], $this->getEndpointUrl(), 200);
+
+            if ($response === '' || $response === '[]') {
+                return null;
+            }
+
+            return DocumentState::fromJson($response, self::$logger);
+        }, 'Creating DocumentState');
+    }
 }
