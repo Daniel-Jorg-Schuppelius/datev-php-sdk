@@ -22,9 +22,5 @@ class CorrespondencePartnerLink extends Link {
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
         $this->entityName = 'correspondence_partner_link';
-        // Den Verweis liefert DATEV; er bleibt, wie er kam, statt vom Toolkit normalisiert zu werden.
-        if (is_string($data)) {
-            $this->value = $data;
-        }
     }
 }

@@ -17,7 +17,6 @@ use APIToolkit\Contracts\Abstracts\API\EndpointAbstract as APIEndpointAbstract;
 use APIToolkit\Contracts\Interfaces\{NamedEntityInterface, NamedValueInterface};
 use APIToolkit\Entities\ID;
 use APIToolkit\Exceptions\ApiException;
-use Datev\Contracts\Traits\OpenApiQuery;
 use Generator;
 use InvalidArgumentException;
 use Psr\Http\Message\{ResponseInterface, StreamInterface};
@@ -34,7 +33,8 @@ use Stringable;
  * merge-patch+json sowie Binary-Downloads mit Accept-Negotiation.
  */
 abstract class EndpointAbstract extends APIEndpointAbstract {
-    use OpenApiQuery;
+    /** DATEV liest Listen nur als wiederholten Schlüssel, Wahrheitswerte nur als true/false. */
+    protected bool $openApiQuery = true;
 
     /**
      * Default-Implementierung des EndpointInterface; Endpoints mit

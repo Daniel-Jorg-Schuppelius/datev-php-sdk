@@ -13,12 +13,9 @@ declare(strict_types=1);
 namespace Datev\Entities\IdentityAndAccessManagement\Groups;
 
 use APIToolkit\Contracts\Abstracts\NamedEntity;
-use Datev\Contracts\Traits\ApiKeyAliases;
 use Psr\Log\LoggerInterface;
 
 class GroupMember extends NamedEntity {
-    use ApiKeyAliases;
-
     protected string $value;
     protected ?string $ref;
 

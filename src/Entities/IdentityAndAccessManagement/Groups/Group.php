@@ -14,13 +14,10 @@ namespace Datev\Entities\IdentityAndAccessManagement\Groups;
 
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
-use Datev\Contracts\Traits\ApiKeyAliases;
 use Datev\Entities\IdentityAndAccessManagement\Users\ScimMeta;
 use Psr\Log\LoggerInterface;
 
 class Group extends NamedEntity implements IdentifiableNamedEntityInterface {
-    use ApiKeyAliases;
-
     protected ?GroupID $id;
     protected ?ScimMeta $meta;
     /**

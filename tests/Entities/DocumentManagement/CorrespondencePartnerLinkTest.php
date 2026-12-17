@@ -24,6 +24,12 @@ class CorrespondencePartnerLinkTest extends EntityTest {
         $this->assertEquals('correspondence_partner_link', $link->getEntityName());
     }
 
+    public function test_link_goes_back_as_delivered(): void {
+        $link = new CorrespondencePartnerLink("HTTPS://Example.com:443/partner/");
+
+        $this->assertSame(['correspondence_partner_link' => 'HTTPS://Example.com:443/partner/'], $link->toArray());
+    }
+
     public function test_is_valid(): void {
         $link = new CorrespondencePartnerLink("https://example.com/partner");
         $this->assertTrue($link->isValid());

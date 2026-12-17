@@ -22,7 +22,7 @@
   },
   "require": {
     "php": ">=8.2 <8.6",
-    "daniel-jorg-schuppelius/php-api-toolkit": "^2.12",
+    "daniel-jorg-schuppelius/php-api-toolkit": "^2.13",
     "dschuppelius/php-common-toolkit": "^2.14"
   },
   "autoload-dev": {

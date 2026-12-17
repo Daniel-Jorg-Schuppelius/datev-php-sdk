@@ -442,7 +442,7 @@ Drei Offline-Prüfungen laufen immer mit und vergleichen das SDK mit den OpenAPI
 - `tests/API/OpenApiResponseTest.php` liest für jede GET-Operation ein aus dem Antwortschema erzeugtes Beispiel mit der zurückgegebenen Entität ein und verlangt jedes Feld zurück, auch in verschachtelten Objekten und Listen. Außerdem müssen die Feldtypen zur Spec passen und Enums alle Spec-Werte kennen.
 - `tests/Entities/OpenApiSchemaCoverageTest.php` prüft Schemas, die über keine GET-Operation erreichbar sind (Anfrage-Bodies, eingebettete Objekte), Feld für Feld.
 
-JSON-Schlüssel, die kein PHP-Bezeichner sind (`$ref`, die SCIM-Erweiterungen `urn:ietf:params:scim:…`, im Auftragswesen `time_costs (sales_value)` und Geschwister), führt die Entität über den Baustein `Datev\Contracts\Traits\ApiKeyAliases` unter einem Property-Namen. Gelesen und geschrieben wird unter dem API-Schlüssel.
+JSON-Schlüssel, die kein PHP-Bezeichner sind (`$ref`, die SCIM-Erweiterungen `urn:ietf:params:scim:…`, im Auftragswesen `time_costs (sales_value)` und Geschwister), nennt die Entität in `apiKeyAliases()` (Haken der Toolkit-Basis `NamedEntity`) mit einem Property-Namen. Gelesen und geschrieben wird unter dem API-Schlüssel.
 
 > **Hinweis:** Die Endpoint-Tests erfordern standardmäßig eine laufende DATEV-Installation und sind daher deaktiviert (`DATEV_SKIP_API_TESTS=1` in `phpunit.xml.dist`). Im Mock-Modus werden die Antworten aus den OpenAPI-Spezifikationen in `docs/OpenAPI/` generiert.
 >
@@ -450,7 +450,7 @@ JSON-Schlüssel, die kein PHP-Bezeichner sind (`$ref`, die SCIM-Erweiterungen `u
 
 ## 📖 Abhängigkeiten
 
-- [php-api-toolkit](https://github.com/daniel-jorg-schuppelius/php-api-toolkit) (^2.12) - Basis-Klassen für Clients, Endpoints und Entities
+- [php-api-toolkit](https://github.com/daniel-jorg-schuppelius/php-api-toolkit) (^2.13) - Basis-Klassen für Clients, Endpoints und Entities, Query-Kodierung nach OpenAPI
 - [php-common-toolkit](https://github.com/DSchuppelius/php-common-toolkit) (^2.14) - Wertobjekte (`Money`), Helfer für Zahlen und Daten
 - [GuzzleHttp](https://github.com/guzzle/guzzle) - HTTP Client
 - [PSR-3 Logger](https://www.php-fig.org/psr/psr-3/) - Logging-Interface

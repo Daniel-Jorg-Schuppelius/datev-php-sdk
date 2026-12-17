@@ -16,11 +16,9 @@ use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
-use Datev\Contracts\Traits\ApiKeyAliases;
 use Psr\Log\LoggerInterface;
 
 class MonthlyValue extends NamedEntity {
-    use ApiKeyAliases;
     use MoneyAccessorTrait;
 
     protected ?MonthlyValueID $id;

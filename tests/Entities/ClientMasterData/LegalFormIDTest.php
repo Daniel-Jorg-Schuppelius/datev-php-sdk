@@ -59,4 +59,11 @@ class LegalFormIDTest extends EntityTest {
         $this->assertEquals($data, $legalFormIDs->toArray(true, "Y-m-d"));
         $this->assertEquals($data1, $legalFormIDs->toArray());
     }
+
+    public function test_without_data_the_list_is_empty(): void {
+        $legalFormIDs = new LegalFormIDs;
+
+        $this->assertCount(0, $legalFormIDs);
+        $this->assertSame([], $legalFormIDs->toArray());
+    }
 }

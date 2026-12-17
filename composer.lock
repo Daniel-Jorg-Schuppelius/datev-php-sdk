@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bd87d4c21d00e237b6f911500c4c5091",
+    "content-hash": "19245f4b859bc95abc21f8b6b1e4be7e",
     "packages": [
         {
             "name": "brick/math",
@@ -68,16 +68,16 @@
         },
         {
             "name": "daniel-jorg-schuppelius/php-api-toolkit",
-            "version": "v2.12.0.2",
+            "version": "v2.13.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Daniel-Jorg-Schuppelius/php-api-toolkit.git",
-                "reference": "3d105834ac40f0f1fdeeee2e044919e365f81462"
+                "reference": "aed6ee16554c5469688939858d6dd84b2e8c60f5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Daniel-Jorg-Schuppelius/php-api-toolkit/zipball/3d105834ac40f0f1fdeeee2e044919e365f81462",
-                "reference": "3d105834ac40f0f1fdeeee2e044919e365f81462",
+                "url": "https://api.github.com/repos/Daniel-Jorg-Schuppelius/php-api-toolkit/zipball/aed6ee16554c5469688939858d6dd84b2e8c60f5",
+                "reference": "aed6ee16554c5469688939858d6dd84b2e8c60f5",
                 "shasum": ""
             },
             "require": {
@@ -112,9 +112,9 @@
             "description": "Reused codes for my api php sdks",
             "support": {
                 "issues": "https://github.com/Daniel-Jorg-Schuppelius/php-api-toolkit/issues",
-                "source": "https://github.com/Daniel-Jorg-Schuppelius/php-api-toolkit/tree/v2.12.0.2"
+                "source": "https://github.com/Daniel-Jorg-Schuppelius/php-api-toolkit/tree/v2.13.0"
             },
-            "time": "2026-12-17T09:44:32+00:00"
+            "time": "2026-12-17T14:01:18+00:00"
         },
         {
             "name": "dschuppelius/php-common-toolkit",

@@ -26,8 +26,7 @@ class LegalFormIDs extends NamedValues {
         $this->entityName = "content";
         $this->valueClassName = LegalFormID::class;
 
-        // Ohne Daten legte NamedValues einen null-Eintrag an, an dem toArray() scheiterte.
-        parent::__construct($data ?? [], $logger);
+        parent::__construct($data, $logger);
     }
 
     /**

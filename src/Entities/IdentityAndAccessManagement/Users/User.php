@@ -14,12 +14,9 @@ namespace Datev\Entities\IdentityAndAccessManagement\Users;
 
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
-use Datev\Contracts\Traits\ApiKeyAliases;
 use Psr\Log\LoggerInterface;
 
 class User extends NamedEntity implements IdentifiableNamedEntityInterface {
-    use ApiKeyAliases;
-
     protected ?UserID $id;
     protected ?ScimMeta $meta;
     /**

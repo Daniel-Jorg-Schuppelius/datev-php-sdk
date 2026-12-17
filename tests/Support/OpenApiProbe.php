@@ -300,7 +300,7 @@ final class OpenApiProbe {
 
     /**
      * PHP-Property zu einem JSON-Schlüssel, null wenn keine passt. Abweichende Namen
-     * ("$ref", SCIM-URN, "… (sales_value)") nennt die Entität über ApiKeyAliases.
+     * ("$ref", SCIM-URN, "… (sales_value)") nennt die Entität in apiKeyAliases().
      *
      * @param class-string|null $entity
      */

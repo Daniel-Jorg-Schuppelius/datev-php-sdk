@@ -14,13 +14,10 @@ namespace Datev\Entities\OrderManagement\Suborders;
 
 use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
-use Datev\Contracts\Traits\ApiKeyAliases;
 use Datev\Entities\OrderManagement\Orders\OrderID;
 use Psr\Log\LoggerInterface;
 
 class Suborder extends NamedEntity {
-    use ApiKeyAliases;
-
     protected ?SuborderID $suborder_id;
     protected ?OrderID $order_id;
     protected ?int $suborder_number;

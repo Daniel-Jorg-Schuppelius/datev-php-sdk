@@ -14,11 +14,11 @@ namespace Datev\Contracts\Abstracts\API\Desktop;
 
 use APIToolkit\API\Pagination\LinkHeader;
 use APIToolkit\Contracts\Abstracts\API\EndpointAbstract as APIEndpointAbstract;
-use Datev\Contracts\Traits\OpenApiQuery;
 use Psr\Http\Message\ResponseInterface;
 
 abstract class EndpointAbstract extends APIEndpointAbstract {
-    use OpenApiQuery;
+    /** DATEV liest Listen nur als wiederholten Schlüssel, Wahrheitswerte nur als true/false. */
+    protected bool $openApiQuery = true;
 
     /**
      * Ohne endpointSuffix: den hängt jeder Endpunkt selbst an.
