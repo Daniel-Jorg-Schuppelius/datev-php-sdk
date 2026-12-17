@@ -19,6 +19,7 @@ use Datev\Entities\Accounting\AccountsPayable\AccountPayable;
 use Datev\Entities\Accounting\AccountsReceivable\AccountReceivable;
 use Datev\Entities\Accounting\OpenItems\OpenItem;
 use Datev\Entities\Accounting\RecordReads\RecordRead;
+use Datev\Entities\Accounting\Records\Record;
 use Datev\Entities\DocumentManagement\StructureItems\StructureItem;
 use Datev\Entities\DocumentManagement\StructureItems\Updates\StructureItemUpdate;
 use Datev\Entities\Payroll\Employees\Employee;
@@ -43,6 +44,7 @@ final class OpenApiSchemaCoverageTest extends TestCase {
             'accounts-payable' => ['Accounting-1.7.4.1.json', 'schema_accounts-payable', AccountPayable::class],
             'open-item' => ['Accounting-1.7.4.1.json', 'schema_datev.open-item', OpenItem::class],
             'account-postings' => ['Accounting-1.7.4.1.json', 'schema_account-postings', AccountPosting::class],
+            'accounting-record' => ['Accounting-1.7.4.1.json', 'schema_datev.accounting-record', Record::class],
             'accounting-record-read' => ['Accounting-1.7.4.1.json', 'schema_accounting-record-read', RecordRead::class],
             'structure-item' => ['document management-2.3.1.json', 'StructureItem', StructureItem::class],
             'structure-item-update' => ['document management-2.3.1.json', 'StructureItemUpdate', StructureItemUpdate::class],

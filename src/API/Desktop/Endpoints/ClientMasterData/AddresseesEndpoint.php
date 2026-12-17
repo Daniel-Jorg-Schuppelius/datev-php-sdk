@@ -20,13 +20,17 @@ class AddresseesEndpoint extends EndpointAbstract implements SearchableEndpointI
     protected string $endpointPrefix = 'master-data/v1';
     protected string $endpoint = 'addressees';
 
-    public function get(?ID $id = null): ?Addressee {
+    /**
+     * Ohne $expand (z. B. "*") liefert DATEV Anschriften und Kommunikationsdaten leer.
+     */
+    public function get(?ID $id = null, ?string $select = null, ?string $expand = null): ?Addressee {
         if (is_null($id)) {
             $this->logErrorAndThrow(InvalidArgumentException::class, 'ID is required');
         }
 
-        return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}");
+        return $this->logDebugWithTimer(function () use ($id, $select, $expand) {
+            $queryParams = array_filter(['select' => $select, 'expand' => $expand], fn (?string $value): bool => $value !== null && $value !== '');
+            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$id->toString()}");
 
             if (empty($response) || $response === '[]') {
                 return null;

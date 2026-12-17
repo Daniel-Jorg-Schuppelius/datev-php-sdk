@@ -40,7 +40,8 @@ class DocumentFilesEndpoint extends EndpointAbstract {
         }
 
         return $this->logDebugWithTimer(function () use ($fileId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$fileId}");
+            // Der Client fragt standardmäßig JSON an; Dateien liefert DATEV nur als octet-stream (sonst 406).
+            $response = parent::getContents([], ['headers' => ['Accept' => 'application/octet-stream']], "{$this->getEndpointUrl()}/{$fileId}");
 
             if (empty($response)) {
                 return null;

@@ -12,6 +12,7 @@ namespace Datev\API\Desktop\Endpoints\DocumentManagement;
 
 use APIToolkit\Contracts\Interfaces\API\EndpointInterfaces\SearchableEndpointInterface;
 use APIToolkit\Entities\ID;
+use CommonToolkit\Helper\Data\NumberHelper;
 use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
 use Datev\Entities\DocumentManagement\DispatcherInformations\DispatcherInformation;
 use Datev\Entities\DocumentManagement\Documents\{Document, Documents};
@@ -51,6 +52,38 @@ class DocumentsEndpoint extends EndpointAbstract implements SearchableEndpointIn
 
             return Documents::fromJson($response, self::$logger);
         }, 'Searching Documents');
+    }
+
+    /**
+     * Legt ein Dokument an. Die Dateien lädt vorher DocumentFilesEndpoint::upload() hoch,
+     * die structure_items nennen deren document_file_id. Nie wiederholt: ein zweiter
+     * Versuch legte das Dokument doppelt an.
+     */
+    public function create(Document $document): ?Document {
+        return $this->logDebugWithTimer(function () use ($document) {
+            $payload = $document->toArray();
+            if (isset($payload['amount']) && is_numeric($payload['amount'])) {
+                // DocumentCreate verlangt den Betrag als Text mit Komma (^\d{1,10}(,\d{1,2})?$).
+                $payload['amount'] = NumberHelper::toGermanFormat($payload['amount']);
+            }
+
+            $response = $this->client->post($this->getEndpointUrl(), [
+                'body' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                'retry_non_idempotent' => false,
+            ]);
+
+            $body = $this->handleResponse($response, [200, 201]);
+
+            if ($body !== '' && $body !== '[]') {
+                return Document::fromJson($body, self::$logger);
+            }
+
+            if (preg_match('#/documents/([^/?]+)$#', $response->getHeaderLine('Location'), $match) === 1) {
+                return Document::fromArray(['id' => $match[1]], self::$logger);
+            }
+
+            return null;
+        }, 'Creating Document');
     }
 
     public function deletePermanently(ID $id): bool {

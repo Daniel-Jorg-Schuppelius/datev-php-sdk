@@ -47,6 +47,11 @@ class DocumentFilesBinaryTest extends TestCase {
         $result = $endpoint->getFileById('abc-123');
 
         $this->assertSame($binary, $result, 'Downloaded file content must be byte-identical to the server response.');
+        $this->assertSame(
+            'application/octet-stream',
+            $mock->getRecordedRequests()[0]['options']['headers']['Accept'] ?? null,
+            'DATEV answers 406 to a JSON Accept header on document files.'
+        );
     }
 
     public function test_get_file_by_id_via_id_object(): void {
