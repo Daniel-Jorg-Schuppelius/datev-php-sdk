@@ -118,16 +118,16 @@
         },
         {
             "name": "dschuppelius/php-common-toolkit",
-            "version": "v2.19.2.1",
+            "version": "v2.19.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DSchuppelius/php-common-toolkit.git",
-                "reference": "4cea7d9aed7837aebcfc8ddecfe55bf3ebe45708"
+                "reference": "25a24f5bb36e5ee551536502de040f67756a6d9d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DSchuppelius/php-common-toolkit/zipball/4cea7d9aed7837aebcfc8ddecfe55bf3ebe45708",
-                "reference": "4cea7d9aed7837aebcfc8ddecfe55bf3ebe45708",
+                "url": "https://api.github.com/repos/DSchuppelius/php-common-toolkit/zipball/25a24f5bb36e5ee551536502de040f67756a6d9d",
+                "reference": "25a24f5bb36e5ee551536502de040f67756a6d9d",
                 "shasum": ""
             },
             "require": {
@@ -169,7 +169,7 @@
                 "issues": "https://github.com/DSchuppelius/php-common-toolkit/issues",
                 "source": "https://github.com/DSchuppelius/php-common-toolkit"
             },
-            "time": "2026-12-17T09:39:04+00:00"
+            "time": "2026-12-17T14:35:58+00:00"
         },
         {
             "name": "dschuppelius/php-config-toolkit",
