@@ -131,16 +131,16 @@
         },
         {
             "name": "dschuppelius/php-common-toolkit",
-            "version": "v2.19.2.1",
+            "version": "v2.23.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DSchuppelius/php-common-toolkit.git",
-                "reference": "4cea7d9aed7837aebcfc8ddecfe55bf3ebe45708"
+                "reference": "841705bdabc5a9d82686b07b9177263f12325f22"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DSchuppelius/php-common-toolkit/zipball/4cea7d9aed7837aebcfc8ddecfe55bf3ebe45708",
-                "reference": "4cea7d9aed7837aebcfc8ddecfe55bf3ebe45708",
+                "url": "https://api.github.com/repos/DSchuppelius/php-common-toolkit/zipball/841705bdabc5a9d82686b07b9177263f12325f22",
+                "reference": "841705bdabc5a9d82686b07b9177263f12325f22",
                 "shasum": ""
             },
             "require": {
@@ -182,25 +182,29 @@
                 "issues": "https://github.com/DSchuppelius/php-common-toolkit/issues",
                 "source": "https://github.com/DSchuppelius/php-common-toolkit"
             },
-            "time": "2026-12-17T09:39:04+00:00"
+            "time": "2026-12-21T18:22:07+00:00"
         },
         {
             "name": "dschuppelius/php-config-toolkit",
-            "version": "v0.5.16.2",
+            "version": "v0.5.17",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DSchuppelius/php-config-toolkit.git",
-                "reference": "8ad78602548847d8781a4d4ad6221480199988f4"
+                "reference": "ab04519150fc120ffec9ddd381ac2e739c1d86af"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DSchuppelius/php-config-toolkit/zipball/8ad78602548847d8781a4d4ad6221480199988f4",
-                "reference": "8ad78602548847d8781a4d4ad6221480199988f4",
+                "url": "https://api.github.com/repos/DSchuppelius/php-config-toolkit/zipball/ab04519150fc120ffec9ddd381ac2e739c1d86af",
+                "reference": "ab04519150fc120ffec9ddd381ac2e739c1d86af",
                 "shasum": ""
             },
             "require": {
                 "dschuppelius/php-error-toolkit": "^2.8.1",
-                "php": ">=8.0 <8.6"
+                "php": ">=8.2 <8.7"
+            },
+            "conflict": {
+                "daniel-jorg-schuppelius/php-pdf-toolkit": "<0.34.0",
+                "dschuppelius/php-common-toolkit": "<2.19.1"
             },
             "require-dev": {
                 "laravel/pint": "^1.27",
@@ -231,7 +235,7 @@
                 "issues": "https://github.com/DSchuppelius/php-config-toolkit/issues",
                 "source": "https://github.com/DSchuppelius/php-config-toolkit"
             },
-            "time": "2026-12-17T09:37:57+00:00"
+            "time": "2026-12-25T10:13:07+00:00"
         },
         {
             "name": "dschuppelius/php-error-toolkit",
