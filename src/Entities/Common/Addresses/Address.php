@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Common\Addresses;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Address extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -30,7 +30,7 @@ class Address extends NamedEntity implements IdentifiableNamedEntityInterface {
     }
 
     public function getID(): ?AddressID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getStreet(): ?string {
@@ -46,6 +46,8 @@ class Address extends NamedEntity implements IdentifiableNamedEntityInterface {
     }
 
     public function getFullAddress(): string {
-        return $this->street . ', ' . $this->postal_code . ' ' . $this->city;
+        $city = trim($this->getPostalCode() . ' ' . $this->getCity());
+
+        return implode(', ', array_filter([$this->getStreet(), $city], static fn (?string $part): bool => $part !== null && $part !== ''));
     }
 }

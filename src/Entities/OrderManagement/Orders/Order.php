@@ -12,11 +12,11 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\Orders;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\OrderManagement\Suborders\Suborders;
 use Psr\Log\LoggerInterface;
 
@@ -28,11 +28,15 @@ class Order extends NamedEntity {
     protected ?int $order_number;
     protected ?string $order_name;
     protected ?string $ordertype;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $ordertype_name;
     protected ?string $ordertype_group;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $ordertype_group_name;
     protected ?GUID $client_id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $client_name;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $client_number;
     protected ?GUID $organization_id;
     protected ?GUID $establishment_id;
@@ -51,11 +55,17 @@ class Order extends NamedEntity {
     protected ?float $planned_expenses_costs;
     protected ?float $planned_material_costs;
     protected ?float $planned_external_costs;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $total_hours;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $total_hours_not_invoiced;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $time_costs;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $material_costs;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $expenses_costs;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $external_costs;
     protected ?GUID $order_responsible1_id;
     protected ?GUID $order_responsible2_id;
@@ -94,6 +104,13 @@ class Order extends NamedEntity {
         return $this->order_id ?? null;
     }
 
+    /**
+     * Kennung des Datensatzes (Feld id); den Auftrag bezeichnet getID() (Feld order_id).
+     */
+    public function getDatasetId(): ?int {
+        return $this->id ?? null;
+    }
+
     public function getCreationYear(): ?int {
         return $this->creation_year ?? null;
     }
@@ -114,6 +131,7 @@ class Order extends NamedEntity {
         return $this->client_id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getClientName(): ?string {
         return $this->client_name ?? null;
     }
@@ -130,10 +148,12 @@ class Order extends NamedEntity {
         return $this->isinternal ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getTotalHours(): ?float {
         return $this->total_hours ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getTimeCosts(): ?Money {
         return $this->toMoney($this->time_costs ?? null);
     }
@@ -220,5 +240,77 @@ class Order extends NamedEntity {
 
     public function getSuborders(): ?Suborders {
         return $this->suborders ?? null;
+    }
+
+    public function getOrdertypeGroup(): ?string {
+        return $this->ordertype_group ?? null;
+    }
+
+    public function getOrganizationId(): ?GUID {
+        return $this->organization_id ?? null;
+    }
+
+    public function getEstablishmentId(): ?GUID {
+        return $this->establishment_id ?? null;
+    }
+
+    public function getFunctionalAreaId(): ?string {
+        return $this->functional_area_id ?? null;
+    }
+
+    public function getAssessmentYear(): ?int {
+        return $this->assessment_year ?? null;
+    }
+
+    public function getFiscalYear(): ?int {
+        return $this->fiscal_year ?? null;
+    }
+
+    public function getFileNumber(): ?string {
+        return $this->file_number ?? null;
+    }
+
+    public function getPlannedStart(): ?DateTime {
+        return $this->planned_start ?? null;
+    }
+
+    public function getPlannedEnd(): ?DateTime {
+        return $this->planned_end ?? null;
+    }
+
+    public function getPlannedTurnover(): ?Money {
+        return $this->toMoney($this->planned_turnover ?? null);
+    }
+
+    public function getPlannedHoursTimeUnits(): ?float {
+        return $this->planned_hours_time_units ?? null;
+    }
+
+    public function getPlannedTimeCosts(): ?Money {
+        return $this->toMoney($this->planned_time_costs ?? null);
+    }
+
+    public function getPlannedExpensesCosts(): ?Money {
+        return $this->toMoney($this->planned_expenses_costs ?? null);
+    }
+
+    public function getPlannedMaterialCosts(): ?Money {
+        return $this->toMoney($this->planned_material_costs ?? null);
+    }
+
+    public function getPlannedExternalCosts(): ?Money {
+        return $this->toMoney($this->planned_external_costs ?? null);
+    }
+
+    public function getOrderResponsible1Id(): ?GUID {
+        return $this->order_responsible1_id ?? null;
+    }
+
+    public function getOrderResponsible2Id(): ?GUID {
+        return $this->order_responsible2_id ?? null;
+    }
+
+    public function getOrderPartnerId(): ?GUID {
+        return $this->order_partner_id ?? null;
     }
 }

@@ -12,36 +12,36 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrEau\EauRequests;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Ansprechpartner der Krankenkasse in der eAU-Rückmeldung.
  */
 class ContactPersonHealthInsurance extends NamedEntity {
-    protected string $gender_contact_person;
+    protected ?string $gender_contact_person;
 
     protected string $name;
 
     protected string $telephone;
 
-    protected string $fax;
+    protected ?string $fax;
 
-    protected string $email;
+    protected ?string $email;
 
     protected string $name1_health_insurance;
 
-    protected string $name2_health_insurance;
+    protected ?string $name2_health_insurance;
 
-    protected string $name3_health_insurance;
+    protected ?string $name3_health_insurance;
 
     protected string $postal_code;
 
     protected string $city;
 
-    protected string $street;
+    protected ?string $street;
 
-    protected string $house_number;
+    protected ?string $house_number;
 
     /**
      * @param array<string, mixed>|object|null $data

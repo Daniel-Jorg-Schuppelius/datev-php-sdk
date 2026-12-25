@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExchange\Employees;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -25,11 +25,11 @@ class GrossPayment extends NamedEntity {
 
     protected ?int $id;
 
-    protected float $amount;
+    protected ?float $amount;
 
-    protected int $salary_type_id;
+    protected ?int $salary_type_id;
 
-    protected string $payment_months;
+    protected ?string $payment_months;
 
     /**
      * @param array<string, mixed>|object|null $data

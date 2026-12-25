@@ -12,13 +12,13 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\CostUnits;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class CostUnit extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected CostUnitID $id;
-    protected string $name;
+    protected ?CostUnitID $id;
+    protected ?string $name;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -27,11 +27,11 @@ class CostUnit extends NamedEntity implements IdentifiableNamedEntityInterface {
         parent::__construct($data, $logger);
     }
 
-    public function getID(): CostUnitID {
-        return $this->id;
+    public function getID(): ?CostUnitID {
+        return $this->id ?? null;
     }
 
-    public function getName(): string {
-        return $this->name;
+    public function getName(): ?string {
+        return $this->name ?? null;
     }
 }

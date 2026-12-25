@@ -47,7 +47,7 @@ abstract class TenantScopedEndpointAbstract extends EndpointAbstract {
             self::logErrorAndThrow(InvalidArgumentException::class, 'Tenant-ID is required (Class: ' . static::class . ')');
         }
 
-        $url = str_replace('{tenant-id}', rawurlencode($tenantId), parent::getEndpointUrl());
+        $url = str_replace('{tenant-id}', self::pathSegment($tenantId), parent::getEndpointUrl());
 
         return rtrim($url, '/');
     }

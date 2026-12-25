@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Data\Personal;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class PersonalDatum extends NamedEntity implements IdentifiableNamedEntityInterface {
     use DateOnlyFormat;
 
-    protected PersonalDataID $id;
+    protected ?PersonalDataID $id;
     protected ?string $first_name;
     protected ?string $surname;
     protected ?string $academic_title;
@@ -46,8 +46,8 @@ class PersonalDatum extends NamedEntity implements IdentifiableNamedEntityInterf
         parent::__construct($data, $logger);
     }
 
-    public function getID(): PersonalDataID {
-        return $this->id;
+    public function getID(): ?PersonalDataID {
+        return $this->id ?? null;
     }
 
     public function getFirstName(): ?string {

@@ -51,7 +51,7 @@ abstract class IndividualReferencesAbstract extends EndpointAbstract implements 
      */
     public function create(IndividualReference $reference): ?IndividualReference {
         return $this->logDebugWithTimer(function () use ($reference) {
-            $payload = $reference->toArray();
+            $payload = self::payload($reference);
             unset($payload['id']);
             $response = parent::postContents($payload, ['retry_non_idempotent' => false], $this->getEndpointUrl(), 200);
 
@@ -72,14 +72,14 @@ abstract class IndividualReferencesAbstract extends EndpointAbstract implements 
      */
     public function update(ID $id, IndividualReference $reference): bool {
         return $this->logDebugWithTimer(
-            fn () => parent::putContents(['id' => $id->toString()] + $reference->toArray(), [], "{$this->getEndpointUrl()}/{$id->toString()}", 204) === 'success',
+            fn () => parent::putContents(['id' => $id->toString()] + self::payload($reference), [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}", 204) === 'success',
             "Updating IndividualReference (ID: {$id->toString()})"
         );
     }
 
     public function delete(ID $id): bool {
         return $this->logDebugWithTimer(
-            fn () => parent::deleteContents([], "{$this->getEndpointUrl()}/{$id->toString()}") === 'success',
+            fn () => parent::deleteContents([], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}") === 'success',
             "Deleting IndividualReference (ID: {$id->toString()})"
         );
     }

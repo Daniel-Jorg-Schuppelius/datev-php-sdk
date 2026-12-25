@@ -90,7 +90,7 @@ class ExtfFilesEndpoint extends ClientScopedEndpointAbstract {
         $id = $jobId instanceof ID ? $jobId->toString() : (string) $jobId;
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/jobs/" . rawurlencode($id));
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/jobs/" . self::pathSegment($id));
 
             if (empty($response) || $response === '[]') {
                 return null;

@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\MonthlyValues;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class MonthlyValue extends NamedEntity {
@@ -25,6 +25,7 @@ class MonthlyValue extends NamedEntity {
     protected ?int $order_id;
     protected ?int $creation_year;
     protected ?int $order_number;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $order_name;
     protected ?string $ordertype;
     protected ?string $ordertype_group;
@@ -51,17 +52,22 @@ class MonthlyValue extends NamedEntity {
     protected ?float $expenses_costs_not_invoiced_sales_value;
     protected ?float $external_costs;
     protected ?float $external_costs_not_invoiced;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $total_costs;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $total_costs_not_invoiced;
     protected ?float $total_turnover;
     protected ?float $fees;
     protected ?float $expenses;
     protected ?float $credit_fees;
     protected ?float $credit_expenses;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $credit_amount;
     protected ?float $on_account_fees_offset;
     protected ?float $on_account_expenses_offset;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $on_account_amount_offset;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $contribution_margin;
     protected ?int $assessment_year;
     protected ?int $fiscal_year;
@@ -94,6 +100,7 @@ class MonthlyValue extends NamedEntity {
         return $this->order_number ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getOrderName(): ?string {
         return $this->order_name ?? null;
     }
@@ -174,10 +181,12 @@ class MonthlyValue extends NamedEntity {
         return $this->toMoney($this->external_costs_not_invoiced ?? null);
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getTotalCosts(): ?Money {
         return $this->toMoney($this->total_costs ?? null);
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getTotalCostsNotInvoiced(): ?Money {
         return $this->toMoney($this->total_costs_not_invoiced ?? null);
     }
@@ -202,6 +211,7 @@ class MonthlyValue extends NamedEntity {
         return $this->credit_expenses ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getCreditAmount(): ?Money {
         return $this->toMoney($this->credit_amount ?? null);
     }
@@ -214,10 +224,12 @@ class MonthlyValue extends NamedEntity {
         return $this->on_account_expenses_offset ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getOnAccountAmountOffset(): ?Money {
         return $this->toMoney($this->on_account_amount_offset ?? null);
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getContributionMargin(): ?Money {
         return $this->toMoney($this->contribution_margin ?? null);
     }

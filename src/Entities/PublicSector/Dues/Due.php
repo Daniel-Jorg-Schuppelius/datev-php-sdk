@@ -12,13 +12,15 @@ declare(strict_types=1);
 
 namespace Datev\Entities\PublicSector\Dues;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class Due extends NamedEntity {
+    use DateOnlyFormat;
     use MoneyAccessorTrait;
 
     protected ?DateTime $assessment_period;
@@ -65,5 +67,17 @@ class Due extends NamedEntity {
 
     public function getTariffCaption(): ?string {
         return $this->tariff_caption ?? null;
+    }
+
+    public function getSupplementaryWork(): ?string {
+        return $this->supplementary_work ?? null;
+    }
+
+    public function getNotificationDate(): ?DateTime {
+        return $this->notification_date ?? null;
+    }
+
+    public function getTariffAdditionalCaption(): ?string {
+        return $this->tariff_additional_caption ?? null;
     }
 }

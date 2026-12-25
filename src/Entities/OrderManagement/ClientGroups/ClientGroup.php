@@ -12,17 +12,23 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\ClientGroups;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Entities\OrderManagement\IntegerID;
 use Psr\Log\LoggerInterface;
 
 class ClientGroup extends NamedEntity {
-    protected ?GUID $id;
+    protected ?IntegerID $id;
     protected ?GUID $client_id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $client_number;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $client_name;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?GUID $group_id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $group_number;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $group_name;
     protected ?string $client_group;
     protected ?string $client_group_name;
@@ -42,22 +48,27 @@ class ClientGroup extends NamedEntity {
         return $this->client_id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getClientNumber(): ?string {
         return $this->client_number ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getClientName(): ?string {
         return $this->client_name ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getGroupID(): ?GUID {
         return $this->group_id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getGroupNumber(): ?string {
         return $this->group_number ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getGroupName(): ?string {
         return $this->group_name ?? null;
     }

@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\ReasonsForAbsence;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class ReasonForAbsenceID extends ID {
+class ReasonForAbsenceID extends StringID {
     /**
      * @param mixed $data
      */

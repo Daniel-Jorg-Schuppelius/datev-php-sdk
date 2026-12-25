@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\Creditors;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class CreditorID extends ID {
+class CreditorID extends StringID {
     /**
      * @param mixed $data
      */

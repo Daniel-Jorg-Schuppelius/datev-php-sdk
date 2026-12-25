@@ -17,6 +17,7 @@ use APIToolkit\Contracts\Abstracts\API\EndpointAbstract as APIEndpointAbstract;
 use APIToolkit\Contracts\Interfaces\{NamedEntityInterface, NamedValueInterface};
 use APIToolkit\Entities\ID;
 use APIToolkit\Exceptions\ApiException;
+use Datev\Contracts\Traits\ChecksPayload;
 use Generator;
 use InvalidArgumentException;
 use Psr\Http\Message\{ResponseInterface, StreamInterface};
@@ -33,6 +34,8 @@ use Stringable;
  * merge-patch+json sowie Binary-Downloads mit Accept-Negotiation.
  */
 abstract class EndpointAbstract extends APIEndpointAbstract {
+    use ChecksPayload;
+
     /** DATEV liest Listen nur als wiederholten Schlüssel, Wahrheitswerte nur als true/false. */
     protected bool $openApiQuery = true;
 
@@ -89,7 +92,9 @@ abstract class EndpointAbstract extends APIEndpointAbstract {
      *
      * Die Online-Dienste geben die Folgeseite als rel="next" mit; der
      * {@see LinkHeaderPaginator} des api-toolkits folgt ihr, bis keine mehr da
-     * ist. Aufrufer arbeiten damit mit einer Sequenz statt mit Seiten-URLs.
+     * ist. Aufrufer arbeiten damit mit einer Sequenz statt mit Seiten-URLs. Die Folge-URL
+     * kommt vom Server; geladen wird sie immer auf dem Host des Dienstes, denn der Client
+     * schickt das Zugriffstoken mit.
      *
      * @param callable(ResponseInterface): array<int, mixed> $itemsFromResponse Zieht die Einträge aus einer Seiten-Response
      * @param array<string, mixed> $options
@@ -98,12 +103,32 @@ abstract class EndpointAbstract extends APIEndpointAbstract {
      */
     protected function iterateLinkPages(string $firstUrl, callable $itemsFromResponse, array $options = [], ?int $maxPages = null): Generator {
         $paginator = new LinkHeaderPaginator(
-            fn (?string $url): ResponseInterface => $this->requestResponse('GET', $url ?? $firstUrl, $options, 200),
+            fn (?string $url): ResponseInterface => $this->requestResponse('GET', $url === null ? $firstUrl : self::pageUrl($url, $firstUrl), $options, 200),
             $itemsFromResponse,
             $maxPages
         );
 
         yield from $paginator;
+    }
+
+    /**
+     * DATEV nennt die Folgeseite laut Spec nur als Abfrage (<?skip=200&top=100>), live auch
+     * absolut. Von einer absoluten URL zählen Pfad und Abfrage, nie der Host.
+     */
+    private static function pageUrl(string $next, string $firstUrl): string {
+        if (str_starts_with($next, '?')) {
+            return explode('?', $firstUrl, 2)[0] . $next;
+        }
+
+        $parts = parse_url($next);
+        if ($parts === false) {
+            self::logErrorAndThrow(InvalidArgumentException::class, "Unusable rel=\"next\" link: {$next}");
+        }
+        if (!isset($parts['host']) && !isset($parts['scheme'])) {
+            return $next;
+        }
+
+        return '/' . ltrim($parts['path'] ?? '', '/') . (isset($parts['query']) ? "?{$parts['query']}" : '');
     }
 
     /**
@@ -164,14 +189,15 @@ abstract class EndpointAbstract extends APIEndpointAbstract {
     }
 
     /**
-     * Multipart-Upload per PUT (z. B. accounting:documents mit Dokument-ID).
+     * Multipart-Upload per PUT (z. B. accounting:documents mit Dokument-ID). Er legt an und wird nie
+     * wiederholt: Kam nur die Antwort nicht an, endete ein zweiter Versuch mit 409, obwohl der Beleg liegt.
      *
      * @param array<int, array<string, mixed>> $multipart Guzzle-Multipart-Elemente
      * @param int|array<int, int> $expectedStatusCodes
      * @param array<string, mixed> $headers
      */
     protected function putMultipartRequest(array $multipart, ?string $urlPath = null, int|array $expectedStatusCodes = [200, 201, 202], array $headers = []): ResponseInterface {
-        $options = ['multipart' => $multipart];
+        $options = ['multipart' => $multipart, 'idempotent' => false, 'retry_non_idempotent' => false];
         if (!empty($headers)) {
             $options['headers'] = $headers;
         }
@@ -200,12 +226,11 @@ abstract class EndpointAbstract extends APIEndpointAbstract {
      *
      * @param array<string, mixed> $data
      * @param int|array<int, int> $expectedStatusCodes
+     * @param array<string, mixed> $options Weitere Request-Optionen, z. B. idempotent
      */
-    protected function putMergePatch(array $data, ?string $urlPath = null, int|array $expectedStatusCodes = [200, 204]): ResponseInterface {
-        $options = [
-            'body' => json_encode($data, JSON_THROW_ON_ERROR),
-            'headers' => ['Content-Type' => 'application/merge-patch+json'],
-        ];
+    protected function putMergePatch(array $data, ?string $urlPath = null, int|array $expectedStatusCodes = [200, 204], array $options = []): ResponseInterface {
+        $options['body'] = json_encode($data, JSON_THROW_ON_ERROR);
+        $options['headers'] = ['Content-Type' => 'application/merge-patch+json'];
 
         return $this->requestResponse('PUT', $urlPath, $options, $expectedStatusCodes);
     }

@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\IdentityAndAccessManagement\Users;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class ScimLinkage extends NamedEntity {
@@ -27,8 +27,8 @@ class ScimLinkage extends NamedEntity {
         parent::__construct($data, $logger);
     }
 
-    public function getValue(): string {
-        return $this->value;
+    public function getValue(): ?string {
+        return $this->value ?? null;
     }
 
     public function getDisplay(): ?string {

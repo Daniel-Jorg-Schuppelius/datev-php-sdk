@@ -12,38 +12,38 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\FiscalYears;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Wirtschaftsjahr des Mandanten (Accounting Data Exchange).
  */
 class FiscalYear extends NamedEntity {
-    protected int $accountLength;
+    protected ?int $accountLength;
 
-    protected int $accountSystem;
+    protected ?int $accountSystem;
 
-    protected string $advanceTurnoverTaxReturn;
+    protected ?string $advanceTurnoverTaxReturn;
 
-    protected int $costLength;
+    protected ?int $costLength;
 
-    protected string $currencyCode;
+    protected ?string $currencyCode;
 
-    protected bool $isInvoiceDateCheckOn;
+    protected ?bool $isInvoiceDateCheckOn;
 
-    protected bool $isUsingDeliveryDate;
+    protected ?bool $isUsingDeliveryDate;
 
-    protected string $legalForm;
+    protected ?string $legalForm;
 
-    protected string $methodOfDeterminingNetIncome;
+    protected ?string $methodOfDeterminingNetIncome;
 
-    protected string $nationalRight;
+    protected ?string $nationalRight;
 
-    protected string $taxationMethod;
+    protected ?string $taxationMethod;
 
-    protected string $yearBegin;
+    protected ?string $yearBegin;
 
-    protected string $yearEnd;
+    protected ?string $yearEnd;
 
     /**
      * @param array<string, mixed>|object|null $data

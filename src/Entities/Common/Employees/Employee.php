@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Common\Employees;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Employee extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -27,6 +27,6 @@ class Employee extends NamedEntity implements IdentifiableNamedEntityInterface {
     }
 
     public function getID(): ?EmployeeID {
-        return $this->id;
+        return $this->id ?? null;
     }
 }

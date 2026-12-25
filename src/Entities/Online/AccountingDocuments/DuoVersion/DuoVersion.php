@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDocuments\DuoVersion;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -21,12 +21,12 @@ use Psr\Log\LoggerInterface;
  */
 class DuoVersion extends NamedEntity {
     /** @var array<int, string> */
-    protected array $allowed_file_extensions;
+    protected ?array $allowed_file_extensions;
 
     /** @var array<int, string> */
-    protected array $allowed_staple_file_extensions;
+    protected ?array $allowed_staple_file_extensions;
 
-    protected string $staple_logic;
+    protected ?string $staple_logic;
 
     /**
      * @param array<string, mixed>|object|null $data

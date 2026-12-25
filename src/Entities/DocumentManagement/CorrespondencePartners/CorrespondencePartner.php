@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\CorrespondencePartners;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class CorrespondencePartner extends NamedEntity {
@@ -30,10 +30,10 @@ class CorrespondencePartner extends NamedEntity {
      * @return array<array-key, mixed>
      */
     public function toArray(): array {
-        return [
-            'domain' => $this->domain,
-            'link' => $this->link?->getValue(),
-        ];
+        return array_filter([
+            'domain' => $this->getDomain(),
+            'link' => $this->getLink()?->getValue(),
+        ], static fn (mixed $value): bool => $value !== null);
     }
 
     public function getDomain(): ?string {

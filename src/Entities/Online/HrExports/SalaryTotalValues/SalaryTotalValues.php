@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\SalaryTotalValues;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -23,23 +23,23 @@ use Psr\Log\LoggerInterface;
 class SalaryTotalValues extends NamedEntity {
     use MoneyAccessorTrait;
 
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected string $company_personnel_number;
+    protected ?string $company_personnel_number;
 
-    protected string $accounting_month;
+    protected ?string $accounting_month;
 
-    protected string $month_of_recalculation;
+    protected ?string $month_of_recalculation;
 
-    protected float $current_gross_payment;
+    protected ?float $current_gross_payment;
 
-    protected float $amount_paid;
+    protected ?float $amount_paid;
 
-    protected float $net_income;
+    protected ?float $net_income;
 
-    protected float $net_payments_and_net_deductions;
+    protected ?float $net_payments_and_net_deductions;
 
-    protected float $total_statutory_deductions;
+    protected ?float $total_statutory_deductions;
 
     /**
      * @param array<string, mixed>|object|null $data

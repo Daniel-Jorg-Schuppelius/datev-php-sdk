@@ -59,7 +59,7 @@ class PersonalDataEndpoint extends PayrollEndpointAbstract implements Searchable
 
     public function update(ID $employeeId, PersonalDatum $personalDatum): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $personalDatum) {
-            return parent::putContents($personalDatum->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+            return parent::putContents(self::payload($personalDatum), [], $this->employeeUrl($employeeId), 204) === 'success';
         }, "Updating PersonalData for Employee (ID: {$employeeId->toString()})");
     }
 

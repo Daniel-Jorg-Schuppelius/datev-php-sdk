@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\SuborderStateBilling;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class SuborderStateBilling extends NamedEntity {

@@ -27,7 +27,7 @@ class CostUnitsEndpoint extends PayrollEndpointAbstract implements SearchableEnd
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -55,7 +55,7 @@ class CostUnitsEndpoint extends PayrollEndpointAbstract implements SearchableEnd
 
     public function update(ID $id, CostUnit $costUnit): bool {
         return $this->logDebugWithTimer(function () use ($id, $costUnit) {
-            return parent::putContents($costUnit->toArray(), [], $this->resourceUrl($id), 204) === 'success';
+            return parent::putContents(self::payload($costUnit), [], $this->resourceUrl($id), 204) === 'success';
         }, "Updating CostUnit (ID: {$id->toString()})");
     }
 

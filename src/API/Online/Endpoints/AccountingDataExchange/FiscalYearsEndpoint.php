@@ -49,7 +49,7 @@ class FiscalYearsEndpoint extends ClientScopedEndpointAbstract {
         $id = $fiscalYearId instanceof ID ? $fiscalYearId->toString() : (string) $fiscalYearId;
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode($id);
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($id);
             $response = $this->requestResponse('GET', $urlPath, ['headers' => ['Accept' => 'application/x-ndjson']], 200);
             $rows = $this->parseNdjson((string) $response->getBody());
 

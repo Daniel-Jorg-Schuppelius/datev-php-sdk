@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\AcknowledgementUsers;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class AcknowledgementUser extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -31,8 +31,8 @@ class AcknowledgementUser extends NamedEntity implements IdentifiableNamedEntity
         parent::__construct($data, $logger);
     }
 
-    public function getID(): AcknowledgementUserID {
-        return $this->id;
+    public function getID(): ?AcknowledgementUserID {
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

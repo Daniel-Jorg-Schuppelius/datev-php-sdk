@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\Communications;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Common\NumberStandardized;
 use Datev\Enums\CommunicationType;
 use Psr\Log\LoggerInterface;
@@ -22,8 +22,9 @@ class Communication extends NamedEntity implements IdentifiableNamedEntityInterf
     protected ?CommunicationID $id;
     protected CommunicationType $type;
     protected ?string $data_content;
-    protected NumberStandardized $number_standardized;
+    protected ?NumberStandardized $number_standardized;
     protected ?string $note;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $name;
     protected ?bool $is_main_communication;
     protected ?bool $is_management_phone;
@@ -39,25 +40,26 @@ class Communication extends NamedEntity implements IdentifiableNamedEntityInterf
     }
 
     public function getID(): ?CommunicationID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
-    public function getType(): CommunicationType {
-        return $this->type;
+    public function getType(): ?CommunicationType {
+        return $this->type ?? null;
     }
 
     public function getDataContent(): ?string {
         return $this->data_content ?? null;
     }
 
-    public function getNumberStandardized(): NumberStandardized {
-        return $this->number_standardized;
+    public function getNumberStandardized(): ?NumberStandardized {
+        return $this->number_standardized ?? null;
     }
 
     public function getNote(): ?string {
         return $this->note ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getName(): ?string {
         return $this->name ?? null;
     }

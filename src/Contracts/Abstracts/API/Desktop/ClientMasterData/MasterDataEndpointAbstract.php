@@ -29,7 +29,7 @@ abstract class MasterDataEndpointAbstract extends EndpointAbstract {
      * @param array<string, scalar|null> $queryParams
      */
     protected function createObject(string $urlPath, NamedEntityInterface $entity, array $queryParams = []): ?string {
-        $payload = $entity->toArray();
+        $payload = self::payload($entity);
         unset($payload['id']);
         return $this->createResource(self::withQuery($urlPath, $queryParams), $payload, 204)['id'];
     }
@@ -38,6 +38,6 @@ abstract class MasterDataEndpointAbstract extends EndpointAbstract {
      * Die Spec verlangt die ID auch im Body; sie folgt dem Pfad.
      */
     protected function updateObject(string $urlPath, ID $id, NamedEntityInterface $entity): bool {
-        return parent::putContents(['id' => $id->toString()] + $entity->toArray(), [], $urlPath, 204) === 'success';
+        return parent::putContents(['id' => $id->toString()] + self::payload($entity), [], $urlPath, 204) === 'success';
     }
 }

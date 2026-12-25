@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Data\Individual;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
@@ -36,18 +36,18 @@ class IndividualDatumRecord extends NamedEntity {
     }
 
     public function getLongFieldName(): ?string {
-        return $this->long_field_name;
+        return $this->long_field_name ?? null;
     }
 
     public function getShortFieldName(): ?string {
-        return $this->short_field_name;
+        return $this->short_field_name ?? null;
     }
 
     public function getDate(): ?DateTime {
-        return $this->date;
+        return $this->date ?? null;
     }
 
     public function getAmount(): ?Money {
-        return $this->toMoney($this->amount);
+        return $this->toMoney($this->amount ?? null);
     }
 }

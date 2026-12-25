@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\TermsOfPayment;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Enums\Online\DataExchangeRelatedMonth;
 use Psr\Log\LoggerInterface;
 
@@ -22,7 +22,7 @@ use Psr\Log\LoggerInterface;
 class DueDate extends NamedEntity {
     protected DataExchangeRelatedMonth $relatedMonth;
 
-    protected int $dayOfMonth;
+    protected ?int $dayOfMonth;
 
     /**
      * @param array<string, mixed>|object|null $data

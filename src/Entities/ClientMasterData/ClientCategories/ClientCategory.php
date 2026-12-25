@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\ClientCategories;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\ClientCategoryTypes\ID\ClientCategoryTypeID;
 use Datev\Entities\Common\Clients\ID\ClientID;
@@ -40,20 +40,20 @@ class ClientCategory extends NamedEntity implements IdentifiableNamedEntityInter
         parent::__construct($data, $logger);
     }
 
-    public function getID(): ClientCategoryID {
-        return $this->id;
+    public function getID(): ?ClientCategoryID {
+        return $this->id ?? null;
     }
 
-    public function getClientCategoryTypeID(): ClientCategoryTypeID {
-        return $this->client_category_type_id;
+    public function getClientCategoryTypeID(): ?ClientCategoryTypeID {
+        return $this->client_category_type_id ?? null;
     }
 
     public function getClientCategoryTypeShortName(): ?string {
         return $this->client_category_type_short_name ?? null;
     }
 
-    public function getClientID(): ClientID {
-        return $this->client_id;
+    public function getClientID(): ?ClientID {
+        return $this->client_id ?? null;
     }
 
     public function getClientName(): ?string {

@@ -35,7 +35,7 @@ class EmployeesEndpoint extends MasterDataEndpointAbstract implements Searchable
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -71,7 +71,7 @@ class EmployeesEndpoint extends MasterDataEndpointAbstract implements Searchable
 
     public function update(ID $id, Employee $employee): bool {
         return $this->logDebugWithTimer(
-            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$id->toString()}", $id, $employee),
+            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}", $id, $employee),
             "Updating Employee (ID: {$id->toString()})"
         );
     }

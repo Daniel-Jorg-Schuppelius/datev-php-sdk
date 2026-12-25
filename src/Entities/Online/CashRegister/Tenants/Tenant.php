@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\CashRegister\Tenants;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
 class Tenant extends NamedEntity {
     protected string $id;
 
-    protected string $name;
+    protected ?string $name;
 
     /**
      * @param array<string, mixed>|object|null $data

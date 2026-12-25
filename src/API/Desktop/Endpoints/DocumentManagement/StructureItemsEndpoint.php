@@ -27,9 +27,14 @@ class StructureItemsEndpoint extends EndpointAbstract implements SearchableEndpo
 
     protected DocumentID $documentID;
 
-    public function __construct(ApiClientInterface $client, ?LoggerInterface $logger = null, DocumentID $documentID = new DocumentID) {
+    /**
+     * Ohne $documentID vor dem ersten Aufruf setDocumentID() verwenden.
+     */
+    public function __construct(ApiClientInterface $client, ?LoggerInterface $logger = null, ?DocumentID $documentID = null) {
         parent::__construct($client, $logger);
-        $this->documentID = $documentID;
+        if ($documentID !== null) {
+            $this->documentID = $documentID;
+        }
     }
 
     public function get(?ID $id = null): ?StructureItem {
@@ -38,7 +43,7 @@ class StructureItemsEndpoint extends EndpointAbstract implements SearchableEndpo
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -71,7 +76,7 @@ class StructureItemsEndpoint extends EndpointAbstract implements SearchableEndpo
      */
     public function create(StructureItem $item, ?string $insertPosition = null): ?StructureItem {
         return $this->logDebugWithTimer(function () use ($item, $insertPosition) {
-            $payload = $item->toArray();
+            $payload = self::payload($item);
             unset($payload['id']);
             $response = parent::postContents(
                 $payload,
@@ -93,12 +98,16 @@ class StructureItemsEndpoint extends EndpointAbstract implements SearchableEndpo
      */
     public function update(ID $id, StructureItemUpdate $item): bool {
         return $this->logDebugWithTimer(
-            fn () => parent::putContents(['id' => (int) $id->toString()] + $item->toArray(), [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$id->toString()}", 204) === 'success',
+            fn () => parent::putContents(['id' => (int) $id->toString()] + self::payload($item), [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$this->pathSegment($id->toString())}", 204) === 'success',
             "Updating StructureItem (ID: {$id->toString()})"
         );
     }
 
     public function getDocumentID(): DocumentID {
+        if (!isset($this->documentID)) {
+            $this->logErrorAndThrow(InvalidArgumentException::class, 'Document ID is required');
+        }
+
         return $this->documentID;
     }
 
@@ -107,6 +116,6 @@ class StructureItemsEndpoint extends EndpointAbstract implements SearchableEndpo
     }
 
     protected function getEndpointUrl(): string {
-        return str_replace('{id}', $this->documentID->toString(), parent::getEndpointUrl());
+        return str_replace('{id}', self::pathSegment($this->getDocumentID()->toString()), parent::getEndpointUrl());
     }
 }

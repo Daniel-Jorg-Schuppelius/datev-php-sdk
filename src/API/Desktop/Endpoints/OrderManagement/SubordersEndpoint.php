@@ -35,7 +35,7 @@ class SubordersEndpoint extends EndpointAbstract {
         }
 
         return $this->logDebugWithTimer(function () use ($orderId, $suborderId, $queryParams) {
-            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$orderId}/suborders/{$suborderId}");
+            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$this->pathSegment($orderId)}/suborders/{$this->pathSegment($suborderId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -47,9 +47,9 @@ class SubordersEndpoint extends EndpointAbstract {
 
     public function update(int $orderId, int $suborderId, Suborder $suborder): bool {
         return $this->logDebugWithTimer(function () use ($orderId, $suborderId, $suborder) {
-            $response = parent::putContents($suborder->toArray(), [], "{$this->getEndpointUrl()}/{$orderId}/suborders/{$suborderId}");
+            parent::putContents(self::payload($suborder), [], "{$this->getEndpointUrl()}/{$this->pathSegment($orderId)}/suborders/{$this->pathSegment($suborderId)}", 204);
 
-            return $response !== '';
+            return true;
         }, "Updating Suborder (OrderID: {$orderId}, SuborderID: {$suborderId})");
     }
 }

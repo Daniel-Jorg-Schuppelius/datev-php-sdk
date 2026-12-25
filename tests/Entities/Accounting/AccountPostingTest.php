@@ -28,7 +28,7 @@ class AccountPostingTest extends EntityTest {
         $posting = new AccountPosting($data);
         $this->assertInstanceOf(AccountPosting::class, new AccountPosting);
         $this->assertInstanceOf(AccountPosting::class, $posting);
-        $this->assertEquals(1, $posting->getID()->getValue());
+        $this->assertEquals(1, $posting->getID()?->getValue());
     }
 
     public function test_create_account_postings(): void {

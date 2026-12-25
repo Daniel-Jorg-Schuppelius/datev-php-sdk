@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Tests\Endpoints\Payroll;
 
 use Datev\API\Desktop\Endpoints\Payroll\AddressEndpoint;
+use Datev\Entities\Common\Clients\ClientID;
 use Datev\Entities\Payroll\Addresses\{Address, Addresses};
 use Tests\Contracts\EndpointTest;
 
@@ -21,7 +22,7 @@ class AddressTest extends EndpointTest {
     protected string $mockDomain = 'payroll';
 
     protected function createEndpoint(): AddressEndpoint {
-        return new AddressEndpoint($this->client, self::getLogger());
+        return new AddressEndpoint($this->client, self::getLogger(), new ClientID('11111111-2222-4333-8444-555555555555'));
     }
 
     public function test_json_serialize(): void {

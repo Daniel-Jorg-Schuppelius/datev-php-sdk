@@ -36,7 +36,7 @@ class CorporateStructuresEndpoint extends EndpointAbstract implements Searchable
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -52,7 +52,7 @@ class CorporateStructuresEndpoint extends EndpointAbstract implements Searchable
         }
 
         return $this->logDebugWithTimer(function () use ($organizationId, $establishmentId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$organizationId}/establishments/{$establishmentId}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($organizationId)}/establishments/{$this->pathSegment($establishmentId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;

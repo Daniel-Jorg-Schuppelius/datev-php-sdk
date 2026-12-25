@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\ContactPersons;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\ClientMasterData\Addressees\ID\AddresseeID;
 use Psr\Log\LoggerInterface;
 
@@ -23,7 +23,7 @@ class ContactPerson extends NamedEntity implements IdentifiableNamedEntityInterf
     protected ?string $department;
     protected ?string $display_name;
     protected ?string $function;
-    protected string $note;
+    protected ?string $note;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -33,6 +33,26 @@ class ContactPerson extends NamedEntity implements IdentifiableNamedEntityInterf
     }
 
     public function getID(): ?ContactPersonID {
-        return $this->id;
+        return $this->id ?? null;
+    }
+
+    public function getAddresseeID(): ?AddresseeID {
+        return $this->addressee_id ?? null;
+    }
+
+    public function getDepartment(): ?string {
+        return $this->department ?? null;
+    }
+
+    public function getDisplayName(): ?string {
+        return $this->display_name ?? null;
+    }
+
+    public function getFunction(): ?string {
+        return $this->function ?? null;
+    }
+
+    public function getNote(): ?string {
+        return $this->note ?? null;
     }
 }

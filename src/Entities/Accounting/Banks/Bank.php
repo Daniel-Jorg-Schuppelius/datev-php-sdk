@@ -26,4 +26,16 @@ class Bank extends BankAccount {
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
     }
+
+    public function getBusinessPartnerBankPosition(): ?int {
+        return $this->business_partner_bank_position ?? null;
+    }
+
+    public function isBusinessPartnerBank(): ?bool {
+        return $this->is_business_partner_bank ?? null;
+    }
+
+    public function getSepaMandateReference(): ?string {
+        return $this->sepa_mandate_reference ?? null;
+    }
 }

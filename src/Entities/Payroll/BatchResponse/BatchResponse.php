@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\BatchResponse;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Payroll\BatchResponse\Failed\FailedResponses;
 use Datev\Entities\Payroll\BatchResponse\Succeeded\SucceededResponses;
 use Psr\Log\LoggerInterface;

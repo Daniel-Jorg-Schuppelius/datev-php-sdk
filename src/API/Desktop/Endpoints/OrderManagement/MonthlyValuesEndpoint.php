@@ -30,7 +30,7 @@ class MonthlyValuesEndpoint extends EndpointAbstract implements SearchableEndpoi
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -63,7 +63,7 @@ class MonthlyValuesEndpoint extends EndpointAbstract implements SearchableEndpoi
      */
     public function getForOrder(int $orderId, array $queryParams = []): ?MonthlyValues {
         return $this->logDebugWithTimer(function () use ($orderId, $queryParams) {
-            $response = parent::getContents($queryParams, [], "{$this->getServiceUrl()}/orders/{$orderId}/monthlyvalues");
+            $response = parent::getContents($queryParams, [], "{$this->getServiceUrl()}/orders/{$this->pathSegment($orderId)}/monthlyvalues");
 
             if (empty($response) || $response === '[]') {
                 return null;

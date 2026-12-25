@@ -18,7 +18,7 @@ use Psr\Log\LoggerInterface;
  * Mandant inkl. Zugriffsliste auf Dokumenttypen (GET /clients/{client-id}).
  */
 class ClientWithAccessList extends Client {
-    protected DocumentTypesAccess $document_types;
+    protected ?DocumentTypesAccess $document_types;
 
     /**
      * @param array<string, mixed>|object|null $data

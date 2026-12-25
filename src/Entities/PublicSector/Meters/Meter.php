@@ -12,14 +12,19 @@ declare(strict_types=1);
 
 namespace Datev\Entities\PublicSector\Meters;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class Meter extends NamedEntity {
+    use DateOnlyFormat;
+
     protected ?string $id;
     protected ?string $number;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $meter_number;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?DateTime $installation_date;
     protected ?string $usagetype;
     protected ?string $effect_on_billing;
@@ -50,10 +55,12 @@ class Meter extends NamedEntity {
         return $this->number ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getMeterNumber(): ?string {
         return $this->meter_number ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getInstallationDate(): ?DateTime {
         return $this->installation_date ?? null;
     }
@@ -80,5 +87,33 @@ class Meter extends NamedEntity {
 
     public function getLocalization(): ?MeterLocalization {
         return $this->localization ?? null;
+    }
+
+    public function getUsagetype(): ?string {
+        return $this->usagetype ?? null;
+    }
+
+    public function getEffectOnBilling(): ?string {
+        return $this->effect_on_billing ?? null;
+    }
+
+    public function getFirstDate(): ?DateTime {
+        return $this->first_date ?? null;
+    }
+
+    public function getLastDate(): ?DateTime {
+        return $this->last_date ?? null;
+    }
+
+    public function getChangedReason(): ?string {
+        return $this->changed_reason ?? null;
+    }
+
+    public function getComment(): ?string {
+        return $this->comment ?? null;
+    }
+
+    public function getOrientation(): ?string {
+        return $this->orientation ?? null;
     }
 }

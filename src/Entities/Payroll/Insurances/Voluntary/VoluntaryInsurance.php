@@ -12,12 +12,12 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Insurances\Voluntary;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class VoluntaryInsurance extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected VoluntaryInsuranceID $id;
+    protected ?VoluntaryInsuranceID $id;
     protected ?string $maximal_premium_for_voluntary_health_insurance;
     protected ?string $maximal_premium_for_voluntary_nursing_insurance;
 
@@ -28,8 +28,8 @@ class VoluntaryInsurance extends NamedEntity implements IdentifiableNamedEntityI
         parent::__construct($data, $logger);
     }
 
-    public function getID(): VoluntaryInsuranceID {
-        return $this->id;
+    public function getID(): ?VoluntaryInsuranceID {
+        return $this->id ?? null;
     }
 
     public function getMaximalPremiumForVoluntaryHealthInsurance(): ?string {

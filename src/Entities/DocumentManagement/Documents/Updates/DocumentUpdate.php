@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\Documents\Updates;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use CommonToolkit\Helper\Data\NumberHelper;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\DocumentManagement\CorrespondencePartners\CorrespondencePartnerGUID;
 use Datev\Entities\DocumentManagement\Documents\Classes\DocumentClass;
 use Datev\Entities\DocumentManagement\Documents\{DocumentID, ReceiptNumber};
@@ -36,6 +36,11 @@ use Psr\Log\LoggerInterface;
  * einzelnes structure_item, die Document nicht kennt.
  */
 class DocumentUpdate extends NamedEntity implements IdentifiableNamedEntityInterface {
+    /** Muster des Betrags in der Spec: ^\d{1,10}(,\d{1,2})?$ */
+    protected const LIMITS = [
+        'amount' => ['min' => 0, 'max' => 9999999999.99, 'scale' => 2],
+    ];
+
     protected ?DocumentID $id;
     protected ?float $amount;
     protected ?string $application;

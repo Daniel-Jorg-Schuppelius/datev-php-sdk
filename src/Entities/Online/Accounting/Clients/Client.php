@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\Accounting\Clients;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Online\Common\ConsultantClientNumber;
 use Psr\Log\LoggerInterface;
 
@@ -21,13 +21,13 @@ use Psr\Log\LoggerInterface;
  * Die id ist die technische Verbundnummer "Beraternummer-Mandantennummer".
  */
 class Client extends NamedEntity {
-    protected string $id;
+    protected ?string $id;
 
-    protected int $client_number;
+    protected ?int $client_number;
 
-    protected int $consultant_number;
+    protected ?int $consultant_number;
 
-    protected string $name;
+    protected ?string $name;
 
     /**
      * @param array<string, mixed>|object|null $data

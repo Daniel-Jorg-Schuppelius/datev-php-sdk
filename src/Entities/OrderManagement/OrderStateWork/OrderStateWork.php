@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\OrderStateWork;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class OrderStateWork extends NamedEntity {
@@ -23,16 +23,22 @@ class OrderStateWork extends NamedEntity {
     protected ?int $creation_year;
     protected ?int $order_number;
     protected ?DateTime $creation_date;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?GUID $creation_employee_id;
     protected ?DateTime $start_date;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?GUID $start_employee_id;
     protected ?DateTime $done_date;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?GUID $done_employee_id;
     protected ?DateTime $interruption_date;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?GUID $interruption_employee_id;
     protected ?DateTime $resume_date;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?GUID $resume_employee_id;
     protected ?DateTime $completion_date;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?GUID $completion_employee_id;
 
     /**
@@ -62,6 +68,7 @@ class OrderStateWork extends NamedEntity {
         return $this->creation_date ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getCreationEmployeeId(): ?GUID {
         return $this->creation_employee_id ?? null;
     }
@@ -70,6 +77,7 @@ class OrderStateWork extends NamedEntity {
         return $this->start_date ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getStartEmployeeId(): ?GUID {
         return $this->start_employee_id ?? null;
     }
@@ -78,6 +86,7 @@ class OrderStateWork extends NamedEntity {
         return $this->done_date ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getDoneEmployeeId(): ?GUID {
         return $this->done_employee_id ?? null;
     }
@@ -86,6 +95,7 @@ class OrderStateWork extends NamedEntity {
         return $this->interruption_date ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getInterruptionEmployeeId(): ?GUID {
         return $this->interruption_employee_id ?? null;
     }
@@ -94,6 +104,7 @@ class OrderStateWork extends NamedEntity {
         return $this->resume_date ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getResumeEmployeeId(): ?GUID {
         return $this->resume_employee_id ?? null;
     }
@@ -102,6 +113,7 @@ class OrderStateWork extends NamedEntity {
         return $this->completion_date ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getCompletionEmployeeId(): ?GUID {
         return $this->completion_employee_id ?? null;
     }

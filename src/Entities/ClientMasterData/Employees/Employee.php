@@ -28,7 +28,7 @@ class Employee extends BaseEmployee {
     protected ?DateTime $entry_date;
     protected ?FaxNumber $fax;
     protected ?string $initials;
-    protected string $name;
+    protected ?string $name;
     protected NaturalPersonID $natural_person_id;
     protected ?string $note;
     protected ?int $number;
@@ -43,7 +43,7 @@ class Employee extends BaseEmployee {
     protected ?string $establishment_name;
     protected ?int $establishment_number;
     protected ?string $establishment_short_name;
-    protected FunctionalAreaID $functional_area_id;
+    protected ?FunctionalAreaID $functional_area_id;
     protected ?string $functional_area_name;
     protected ?string $functional_area_short_name;
 
@@ -67,12 +67,12 @@ class Employee extends BaseEmployee {
         return $this->initials ?? null;
     }
 
-    public function getName(): string {
-        return $this->name;
+    public function getName(): ?string {
+        return $this->name ?? null;
     }
 
-    public function getNaturalPersonID(): NaturalPersonID {
-        return $this->natural_person_id;
+    public function getNaturalPersonID(): ?NaturalPersonID {
+        return $this->natural_person_id ?? null;
     }
 
     public function getNote(): ?string {
@@ -127,8 +127,8 @@ class Employee extends BaseEmployee {
         return $this->establishment_short_name ?? null;
     }
 
-    public function getFunctionalAreaID(): FunctionalAreaID {
-        return $this->functional_area_id;
+    public function getFunctionalAreaID(): ?FunctionalAreaID {
+        return $this->functional_area_id ?? null;
     }
 
     public function getFunctionalAreaName(): ?string {

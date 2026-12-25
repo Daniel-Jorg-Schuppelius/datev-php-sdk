@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\BatchResponses;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Common\AdditionalMessages\AdditionalMessages;
 use Psr\Log\LoggerInterface;
 

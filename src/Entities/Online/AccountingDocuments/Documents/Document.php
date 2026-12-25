@@ -12,20 +12,20 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDocuments\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Beleg in accounting:documents (Antwort eines Uploads).
  */
 class Document extends NamedEntity {
-    protected string $id;
+    protected ?string $id;
 
-    protected FileInfos $files;
+    protected ?FileInfos $files;
 
-    protected string $document_type;
+    protected ?string $document_type;
 
-    protected string $note;
+    protected ?string $note;
 
     /**
      * @param array<string, mixed>|object|null $data

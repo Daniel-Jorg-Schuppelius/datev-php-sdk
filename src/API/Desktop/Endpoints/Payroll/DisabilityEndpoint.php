@@ -59,7 +59,7 @@ class DisabilityEndpoint extends PayrollEndpointAbstract implements SearchableEn
 
     public function update(ID $employeeId, Disability $disability): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $disability) {
-            return parent::putContents($disability->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+            return parent::putContents(self::payload($disability), [], $this->employeeUrl($employeeId), 204) === 'success';
         }, "Updating Disability for Employee (ID: {$employeeId->toString()})");
     }
 

@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Law\PartyRoles;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class PartyRole extends NamedEntity implements IdentifiableNamedEntityInterface {

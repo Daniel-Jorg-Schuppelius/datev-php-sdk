@@ -26,7 +26,7 @@ class DocumentStatesEndpoint extends EndpointAbstract implements SearchableEndpo
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -57,7 +57,7 @@ class DocumentStatesEndpoint extends EndpointAbstract implements SearchableEndpo
      */
     public function create(DocumentState $state): ?DocumentState {
         return $this->logDebugWithTimer(function () use ($state) {
-            $payload = $state->toArray();
+            $payload = self::payload($state);
             unset($payload['id']);
             $response = parent::postContents($payload, ['retry_non_idempotent' => false], $this->getEndpointUrl(), 200);
 

@@ -40,7 +40,7 @@ class Client extends CommonClient {
     protected ?string $establishment_name;
     protected ?int $establishment_number;
     protected ?string $establishment_short_name;
-    protected FunctionalAreaID $functional_area_id;
+    protected ?FunctionalAreaID $functional_area_id;
     protected ?string $functional_area_name;
     protected ?string $functional_area_short_name;
 
@@ -83,8 +83,8 @@ class Client extends CommonClient {
         return $this->timestamp ?? null;
     }
 
-    public function getType(): PersonType {
-        return $this->type;
+    public function getType(): ?PersonType {
+        return $this->type ?? null;
     }
 
     public function getOrganizationID(): ?OrganizationID {
@@ -115,8 +115,8 @@ class Client extends CommonClient {
         return $this->establishment_short_name ?? null;
     }
 
-    public function getFunctionalAreaID(): FunctionalAreaID {
-        return $this->functional_area_id;
+    public function getFunctionalAreaID(): ?FunctionalAreaID {
+        return $this->functional_area_id ?? null;
     }
 
     public function getFunctionalAreaName(): ?string {

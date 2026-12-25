@@ -27,6 +27,6 @@ class AccountableEmployee extends Employee {
     }
 
     public function getDateOfTerminationOfEmployment(): ?DateTime {
-        return $this->date_of_termination_of_employment;
+        return $this->date_of_termination_of_employment ?? null;
     }
 }

@@ -59,7 +59,7 @@ class TaxationEndpoint extends PayrollEndpointAbstract implements SearchableEndp
 
     public function update(ID $employeeId, Taxation $taxation): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $taxation) {
-            return parent::putContents($taxation->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+            return parent::putContents(self::payload($taxation), [], $this->employeeUrl($employeeId), 204) === 'success';
         }, "Updating Taxation for Employee (ID: {$employeeId->toString()})");
     }
 

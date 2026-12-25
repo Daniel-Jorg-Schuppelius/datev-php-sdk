@@ -59,7 +59,7 @@ class VacationEntitlementEndpoint extends PayrollEndpointAbstract implements Sea
 
     public function update(ID $employeeId, VacationEntitlement $vacationEntitlement): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $vacationEntitlement) {
-            return parent::putContents($vacationEntitlement->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+            return parent::putContents(self::payload($vacationEntitlement), [], $this->employeeUrl($employeeId), 204) === 'success';
         }, "Updating VacationEntitlement for Employee (ID: {$employeeId->toString()})");
     }
 

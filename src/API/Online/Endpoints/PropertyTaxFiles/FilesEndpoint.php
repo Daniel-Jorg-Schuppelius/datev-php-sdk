@@ -38,10 +38,10 @@ class FilesEndpoint extends EndpointAbstract {
         }
 
         return $this->logDebugWithTimer(function () use ($id, $file, $filename, $metadata) {
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode($id) . '/files';
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($id) . '/files';
             $response = $this->postMultipartRequest([
                 ['name' => 'file', 'contents' => $file, 'filename' => $filename],
-                ['name' => 'metadata', 'contents' => $metadata->toJson(), 'headers' => ['Content-Type' => 'application/json']],
+                ['name' => 'metadata', 'contents' => json_encode(self::payload($metadata), JSON_THROW_ON_ERROR), 'headers' => ['Content-Type' => 'application/json']],
             ], $urlPath, 202, [], ['retry_non_idempotent' => false]);
 
             $body = (string) $response->getBody();

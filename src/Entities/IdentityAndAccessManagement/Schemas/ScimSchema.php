@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\IdentityAndAccessManagement\Schemas;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\IdentityAndAccessManagement\Users\ScimMeta;
 use Psr\Log\LoggerInterface;
 
@@ -30,8 +30,8 @@ class ScimSchema extends NamedEntity {
         parent::__construct($data, $logger);
     }
 
-    public function getID(): string {
-        return $this->id;
+    public function getID(): ?string {
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

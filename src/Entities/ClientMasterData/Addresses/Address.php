@@ -53,8 +53,8 @@ class Address extends CommonAddress {
         parent::__construct($data, $logger);
     }
 
-    public function getType(): AddressType {
-        return $this->type;
+    public function getType(): ?AddressType {
+        return $this->type ?? null;
     }
 
     public function getCountryCode(): ?CountryCode {

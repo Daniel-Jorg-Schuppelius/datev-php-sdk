@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Law\Files;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class LawFile extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -21,7 +21,9 @@ class LawFile extends NamedEntity implements IdentifiableNamedEntityInterface {
     protected ?string $file_number_short;
     protected ?string $file_number;
     protected ?string $file_name;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $short_name;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $category;
     protected ?string $project_number;
     protected ?string $short_reason;
@@ -87,10 +89,12 @@ class LawFile extends NamedEntity implements IdentifiableNamedEntityInterface {
         return $this->file_name ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getShortName(): ?string {
         return $this->short_name ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getCategory(): ?string {
         return $this->category ?? null;
     }

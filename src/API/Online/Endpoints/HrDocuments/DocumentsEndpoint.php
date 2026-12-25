@@ -38,7 +38,7 @@ class DocumentsEndpoint extends EndpointAbstract {
         $guid = $clientGuid instanceof GUID ? $clientGuid->toString() : $clientGuid;
 
         $this->logDebugWithTimer(function () use ($guid, $file, $filename, $clientApplication) {
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode($guid) . '/documents';
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($guid) . '/documents';
             $this->uploadDocument($urlPath, $file, $filename, $clientApplication);
         }, "Uploading HR document '{$filename}' (Client-GUID: {$guid})");
     }
@@ -53,7 +53,7 @@ class DocumentsEndpoint extends EndpointAbstract {
         $number = (string) $clientNumber;
 
         $this->logDebugWithTimer(function () use ($number, $file, $filename, $clientApplication) {
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode($number) . '/documents/upload';
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($number) . '/documents/upload';
             $this->uploadDocument($urlPath, $file, $filename, $clientApplication);
         }, "Uploading HR document '{$filename}' (Client: {$number})");
     }

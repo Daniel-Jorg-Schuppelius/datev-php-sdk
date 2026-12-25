@@ -283,6 +283,19 @@ final class PayrollRecordsOfflineTest extends TestCase {
         $this->assertSame([['personnel_number' => '00001', 'accounting_month' => '2024-03']], $request['options']['json']);
     }
 
+    /**
+     * DATEV antwortet laut Spec auch dann mit 201, wenn kein Satz angelegt wurde.
+     */
+    public function test_batch_create_reports_failed_records(): void {
+        $client = new MockClient;
+        $client->registerMockResponse('POST', self::BASE . '/month-records/batch', 201, ['failed' => [['index' => 0]]]);
+
+        $result = self::endpoint(MonthRecordsEndpoint::class, $client)->createBatchWithResult(new MonthlyRecords([['personnel_number' => '00001']]));
+
+        $this->assertSame(1, $result?->getFailed()?->count());
+        $this->assertNull($result->getSucceeded());
+    }
+
     public function test_writes_default_to_todays_reference_date(): void {
         $client = new MockClient;
         $client->registerMockResponse('DELETE', self::BASE . '/month-records/15', 204);

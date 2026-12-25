@@ -127,13 +127,14 @@ abstract class DocumentsEndpointAbstract extends SmartTransferEndpointAbstract {
     }
 
     /**
-     * PUT /Documents/{id}/{action} ohne Body.
+     * PUT /Documents/{id}/{action} ohne Body. Die Aktion stößt einen Vorgang an (Versand, Freigabe,
+     * Neuverarbeitung) und wird nie wiederholt.
      */
     protected function documentAction(ID|int $id, string $action): ?int {
         $segment = $this->idSegment($id);
 
         return $this->logDebugWithTimer(
-            fn () => self::toInt($this->apiRequest('PUT', "{$this->getEndpointUrl()}/{$segment}/{$action}", [], [200, 204])),
+            fn () => self::toInt($this->apiRequest('PUT', "{$this->getEndpointUrl()}/{$segment}/{$action}", ['idempotent' => false, 'retry_non_idempotent' => false], [200, 204])),
             "SmartTransfer document action {$action} ({$segment})"
         );
     }

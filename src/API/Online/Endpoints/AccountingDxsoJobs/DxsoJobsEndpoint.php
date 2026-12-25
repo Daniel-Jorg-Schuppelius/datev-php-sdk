@@ -59,7 +59,7 @@ class DxsoJobsEndpoint extends ClientScopedEndpointAbstract {
         $id = $jobId instanceof ID ? $jobId->toString() : (string) $jobId;
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($id));
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id));
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -76,7 +76,7 @@ class DxsoJobsEndpoint extends ClientScopedEndpointAbstract {
      */
     public function addFile(string $jobId, string|StreamInterface $file, string $filename): void {
         $this->logDebugWithTimer(function () use ($jobId, $file, $filename) {
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode($jobId) . '/files';
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($jobId) . '/files';
 
             $this->postMultipartRequest([
                 ['name' => 'files', 'contents' => $file, 'filename' => $filename],
@@ -90,8 +90,8 @@ class DxsoJobsEndpoint extends ClientScopedEndpointAbstract {
      */
     public function finalize(string $jobId): void {
         $this->logDebugWithTimer(function () use ($jobId) {
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode($jobId);
-            $this->putMergePatch(['ready' => 'true'], $urlPath, 204);
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($jobId);
+            $this->putMergePatch(['ready' => 'true'], $urlPath, 204, ['idempotent' => false, 'retry_non_idempotent' => false]);
         }, "Finalizing DxsoJob (ID: {$jobId})");
     }
 
@@ -100,7 +100,7 @@ class DxsoJobsEndpoint extends ClientScopedEndpointAbstract {
      */
     public function cancel(string $jobId): void {
         $this->logDebugWithTimer(function () use ($jobId) {
-            parent::deleteContents([], "{$this->getEndpointUrl()}/" . rawurlencode($jobId), 204);
+            parent::deleteContents([], "{$this->getEndpointUrl()}/" . self::pathSegment($jobId), 204);
         }, "Cancelling DxsoJob (ID: {$jobId})");
     }
 
@@ -109,7 +109,7 @@ class DxsoJobsEndpoint extends ClientScopedEndpointAbstract {
      */
     public function getProtocolEntries(string $jobId): ?ProtocolEntries {
         return $this->logDebugWithTimer(function () use ($jobId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($jobId) . '/protocol-entries');
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($jobId) . '/protocol-entries');
 
             if (empty($response) || $response === '[]') {
                 return null;

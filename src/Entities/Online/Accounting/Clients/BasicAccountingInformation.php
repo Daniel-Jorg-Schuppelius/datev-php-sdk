@@ -12,22 +12,22 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\Accounting\Clients;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Buchführungs-Grunddaten eines Wirtschaftsjahres.
  */
 class BasicAccountingInformation extends NamedEntity {
-    protected string $fiscal_year_start;
+    protected ?string $fiscal_year_start;
 
-    protected string $fiscal_year_end;
+    protected ?string $fiscal_year_end;
 
-    protected int $account_length;
+    protected ?int $account_length;
 
-    protected int $datev_chart_of_accounts;
+    protected ?int $datev_chart_of_accounts;
 
-    protected Ledgers $ledgers;
+    protected ?Ledgers $ledgers;
 
     /**
      * @param array<string, mixed>|object|null $data

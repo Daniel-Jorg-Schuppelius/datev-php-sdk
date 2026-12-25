@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\EmployeeIds;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Zuordnung Firmen-Personalnummer zu DATEV-Personalnummer.
  */
 class EmployeeIds extends NamedEntity {
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected string $company_personnel_number;
+    protected ?string $company_personnel_number;
 
     /**
      * @param array<string, mixed>|object|null $data

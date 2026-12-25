@@ -59,7 +59,7 @@ class VoluntaryInsuranceEndpoint extends PayrollEndpointAbstract implements Sear
 
     public function update(ID $employeeId, VoluntaryInsurance $voluntaryInsurance): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $voluntaryInsurance) {
-            return parent::putContents($voluntaryInsurance->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+            return parent::putContents(self::payload($voluntaryInsurance), [], $this->employeeUrl($employeeId), 204) === 'success';
         }, "Updating VoluntaryInsurance for Employee (ID: {$employeeId->toString()})");
     }
 

@@ -37,7 +37,7 @@ class JobsEndpoint extends ClientScopedEndpointAbstract {
      * @param string|null $notifyAuth Header Notify-Auth (Authorization für den Callback)
      */
     public function create(Resource|array $resource, ?HrTargetSystem $targetSystem = null, ?string $notifyUrl = null, ?string $notifyAuth = null): ?Job {
-        $data = $resource instanceof Resource ? $resource->toArray() : $resource;
+        $data = $resource instanceof Resource ? self::payload($resource) : $resource;
 
         $headers = [];
         if ($targetSystem !== null) {
@@ -67,7 +67,7 @@ class JobsEndpoint extends ClientScopedEndpointAbstract {
         $id = $uuid instanceof ID ? $uuid->toString() : (string) $uuid;
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($id));
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id));
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -82,7 +82,7 @@ class JobsEndpoint extends ClientScopedEndpointAbstract {
      */
     public function delete(string $uuid): void {
         $this->logDebugWithTimer(function () use ($uuid) {
-            parent::deleteContents([], "{$this->getEndpointUrl()}/" . rawurlencode($uuid), 204);
+            parent::deleteContents([], "{$this->getEndpointUrl()}/" . self::pathSegment($uuid), 204);
         }, "Deleting hr:exchange Job (UUID: {$uuid})");
     }
 
@@ -157,7 +157,7 @@ class JobsEndpoint extends ClientScopedEndpointAbstract {
 
     private function fetchResult(string $uuid, string $subPath): ?JobResult {
         return $this->logDebugWithTimer(function () use ($uuid, $subPath) {
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode($uuid) . '/result' . $subPath;
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($uuid) . '/result' . $subPath;
             // 301 signalisiert, dass das Ergebnis über die Unterressourcen abzurufen ist
             $response = $this->requestResponse('GET', $urlPath, [], [200, 301]);
             $body = (string) $response->getBody();

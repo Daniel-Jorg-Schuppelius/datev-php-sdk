@@ -46,7 +46,7 @@ class CreditorsEndpoint extends AccountingEndpointAbstract implements Searchable
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Fiscal Year ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/creditors";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/creditors";
     }
 
     public function get(?ID $id = null): ?Creditor {
@@ -62,7 +62,7 @@ class CreditorsEndpoint extends AccountingEndpointAbstract implements Searchable
         }
 
         return $this->logDebugWithTimer(function () use ($creditorId) {
-            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$creditorId}");
+            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$this->pathSegment($creditorId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -97,7 +97,7 @@ class CreditorsEndpoint extends AccountingEndpointAbstract implements Searchable
     }
 
     public function update(ID $id, Creditor $creditor): bool {
-        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$id->toString()}", $creditor, $id), "Updating Creditor (ID: {$id->toString()})");
+        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$this->pathSegment($id->toString())}", $creditor, $id), "Updating Creditor (ID: {$id->toString()})");
     }
 
     public function updateBatch(Creditors $creditors): ?BatchResponseMessage {

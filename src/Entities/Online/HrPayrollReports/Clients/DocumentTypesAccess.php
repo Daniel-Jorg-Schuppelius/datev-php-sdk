@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrPayrollReports\Clients;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -20,10 +20,10 @@ use Psr\Log\LoggerInterface;
  */
 class DocumentTypesAccess extends NamedEntity {
     /** @var array<int, string> */
-    protected array $access_granted;
+    protected ?array $access_granted;
 
     /** @var array<int, string> */
-    protected array $access_denied;
+    protected ?array $access_denied;
 
     /**
      * @param array<string, mixed>|object|null $data

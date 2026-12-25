@@ -12,11 +12,11 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\Invoices;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Invoice extends NamedEntity {
@@ -101,5 +101,37 @@ class Invoice extends NamedEntity {
 
     public function getSubInvoices(): ?SubInvoices {
         return $this->sub_invoices ?? null;
+    }
+
+    public function getDocumentDate(): ?DateTime {
+        return $this->document_date ?? null;
+    }
+
+    public function getPerformanceDate(): ?DateTime {
+        return $this->performance_date ?? null;
+    }
+
+    public function getFees(): ?Money {
+        return $this->toMoney($this->fees ?? null);
+    }
+
+    public function getExpenses(): ?Money {
+        return $this->toMoney($this->expenses ?? null);
+    }
+
+    public function getAdvance(): ?Money {
+        return $this->toMoney($this->advance ?? null);
+    }
+
+    public function getOrganizationId(): ?GUID {
+        return $this->organization_id ?? null;
+    }
+
+    public function getEstablishmentId(): ?GUID {
+        return $this->establishment_id ?? null;
+    }
+
+    public function getOriginFlag(): ?string {
+        return $this->origin_flag ?? null;
     }
 }

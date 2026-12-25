@@ -33,7 +33,7 @@ class ClientGroupsEndpoint extends EndpointAbstract implements SearchableEndpoin
 
     protected function getBaseUrl(): string {
         if (isset($this->clientId)) {
-            return "{$this->getServiceUrl()}/clients/{$this->clientId->toString()}/client-groups";
+            return "{$this->getServiceUrl()}/clients/{$this->pathSegment($this->clientId->toString())}/client-groups";
         }
         return $this->getEndpointUrl();
     }
@@ -59,7 +59,7 @@ class ClientGroupsEndpoint extends EndpointAbstract implements SearchableEndpoin
      */
     public function updateForClient(ID $clientId, ClientGroups $clientGroups): bool {
         return $this->logDebugWithTimer(
-            fn () => parent::putContents($clientGroups->toArray(), [], "{$this->getServiceUrl()}/clients/{$clientId->toString()}/client-groups", 204) === 'success',
+            fn () => parent::putContents(self::payload($clientGroups), [], "{$this->getServiceUrl()}/clients/{$this->pathSegment($clientId->toString())}/client-groups", 204) === 'success',
             "Updating ClientGroups (Client: {$clientId->toString()})"
         );
     }

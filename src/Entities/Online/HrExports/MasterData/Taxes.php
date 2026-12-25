@@ -12,18 +12,18 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\MasterData;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Steuermerkmale des Arbeitnehmers.
  */
 class Taxes extends NamedEntity {
-    protected string $denomination;
+    protected ?string $denomination;
 
-    protected string $spouses_denomination;
+    protected ?string $spouses_denomination;
 
-    protected string $tax_class;
+    protected ?string $tax_class;
 
     /**
      * @param array<string, mixed>|object|null $data

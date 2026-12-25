@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\AccountingSumsAndBalances;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class MonthValue extends NamedEntity {
@@ -22,7 +22,9 @@ class MonthValue extends NamedEntity {
 
     protected ?float $monthly_balance;
     protected ?string $debit_credit_identifier;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $month_debit;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $month_credit;
     protected ?int $month;
 
@@ -41,10 +43,12 @@ class MonthValue extends NamedEntity {
         return $this->debit_credit_identifier ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getMonthDebit(): ?float {
         return $this->month_debit ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getMonthCredit(): ?float {
         return $this->month_credit ?? null;
     }

@@ -12,12 +12,12 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Departments;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Department extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected DepartmentID $id;
+    protected ?DepartmentID $id;
     protected ?string $name;
     protected ?string $contact_person;
 
@@ -28,8 +28,8 @@ class Department extends NamedEntity implements IdentifiableNamedEntityInterface
         parent::__construct($data, $logger);
     }
 
-    public function getID(): DepartmentID {
-        return $this->id;
+    public function getID(): ?DepartmentID {
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

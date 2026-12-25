@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\PostingProposalRules;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class PostingProposalRuleID extends ID {
+class PostingProposalRuleID extends StringID {
     /**
      * @param mixed $data
      */

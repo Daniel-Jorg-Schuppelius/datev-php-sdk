@@ -29,7 +29,7 @@ class CalendarRecordsEndpoint extends PayrollEndpointAbstract implements Searcha
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -55,12 +55,18 @@ class CalendarRecordsEndpoint extends PayrollEndpointAbstract implements Searcha
         }, "Searching CalendarRecords");
     }
 
+    /**
+     * true heißt nur: DATEV hat die Liste angenommen. Ob einzelne oder alle Sätze gescheitert
+     * sind, sagt createBatchWithResult().
+     */
     public function createBatch(CalendarRecords $records): bool {
-        return $this->logDebugWithTimer(function () use ($records) {
-            $response = parent::postContents($records->toArray(), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/batch");
+        $this->createBatchWithResult($records);
 
-            return $response !== '';
-        }, "Creating batch CalendarRecords");
+        return true;
+    }
+
+    public function createBatchWithResult(CalendarRecords $records): ?BatchResponse {
+        return $this->logDebugWithTimer(fn () => $this->createObjects("{$this->resourceUrl()}/batch", $records), "Creating batch CalendarRecords");
     }
 
     public function create(CalendarRecord $calendarRecord): ?CreatedID {
@@ -69,7 +75,7 @@ class CalendarRecordsEndpoint extends PayrollEndpointAbstract implements Searcha
 
     public function update(ID $id, CalendarRecord $calendarRecord): bool {
         return $this->logDebugWithTimer(function () use ($id, $calendarRecord) {
-            return parent::putContents($calendarRecord->toArray(), [], $this->resourceUrl($id), 204) === 'success';
+            return parent::putContents(self::payload($calendarRecord), [], $this->resourceUrl($id), 204) === 'success';
         }, "Updating CalendarRecord (ID: {$id->toString()})");
     }
 
@@ -116,7 +122,7 @@ class CalendarRecordsEndpoint extends PayrollEndpointAbstract implements Searcha
 
     public function updateForEmployee(ID $employeeId, ID $id, CalendarRecord $calendarRecord): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $id, $calendarRecord) {
-            return parent::putContents($calendarRecord->toArray(), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
+            return parent::putContents(self::payload($calendarRecord), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
         }, "Updating CalendarRecord (ID: {$id->toString()}) for Employee (ID: {$employeeId->toString()})");
     }
 

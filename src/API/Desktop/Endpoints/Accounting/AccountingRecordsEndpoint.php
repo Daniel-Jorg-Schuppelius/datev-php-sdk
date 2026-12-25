@@ -51,7 +51,7 @@ class AccountingRecordsEndpoint extends EndpointAbstract implements SearchableEn
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Sequence ID is required    ');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/accounting-sequences-processed/{$this->sequenceId->toString()}/accounting-records";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/accounting-sequences-processed/{$this->pathSegment($this->sequenceId->toString())}/accounting-records";
     }
 
     public function get(?ID $id = null): ?RecordRead {
@@ -67,7 +67,7 @@ class AccountingRecordsEndpoint extends EndpointAbstract implements SearchableEn
         }
 
         return $this->logDebugWithTimer(function () use ($recordId) {
-            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$recordId}");
+            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$this->pathSegment($recordId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;

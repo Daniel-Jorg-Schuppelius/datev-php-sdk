@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Tests\Endpoints\Payroll;
 
 use Datev\API\Desktop\Endpoints\Payroll\VoluntaryInsuranceEndpoint;
+use Datev\Entities\Common\Clients\ClientID;
 use Datev\Entities\Payroll\Insurances\Voluntary\{VoluntaryInsurance, VoluntaryInsurances};
 use Tests\Contracts\EndpointTest;
 
@@ -21,7 +22,7 @@ class VoluntaryInsuranceTest extends EndpointTest {
     protected string $mockDomain = 'payroll';
 
     protected function createEndpoint(): VoluntaryInsuranceEndpoint {
-        return new VoluntaryInsuranceEndpoint($this->client, self::getLogger());
+        return new VoluntaryInsuranceEndpoint($this->client, self::getLogger(), new ClientID('11111111-2222-4333-8444-555555555555'));
     }
 
     public function test_json_serialize(): void {

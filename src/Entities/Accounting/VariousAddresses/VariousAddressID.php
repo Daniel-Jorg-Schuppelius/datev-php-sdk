@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\VariousAddresses;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class VariousAddressID extends ID {
+class VariousAddressID extends StringID {
     /**
      * @param mixed $data
      */

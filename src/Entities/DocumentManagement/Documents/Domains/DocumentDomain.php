@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\Documents\Domains;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class DocumentDomain extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -28,7 +28,7 @@ class DocumentDomain extends NamedEntity implements IdentifiableNamedEntityInter
     }
 
     public function getID(): ?DocumentDomainID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

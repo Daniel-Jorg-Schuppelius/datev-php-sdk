@@ -12,12 +12,12 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\VacationEntitlements;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class VacationEntitlement extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected VacationEntitlementID $id;
+    protected ?VacationEntitlementID $id;
     protected ?float $basic_vacation_entitlement;
     protected ?float $current_year_vacation_entitlement;
     protected ?float $remaining_days_of_vacation_previous_year;
@@ -29,8 +29,8 @@ class VacationEntitlement extends NamedEntity implements IdentifiableNamedEntity
         parent::__construct($data, $logger);
     }
 
-    public function getID(): VacationEntitlementID {
-        return $this->id;
+    public function getID(): ?VacationEntitlementID {
+        return $this->id ?? null;
     }
 
     public function getBasicVacationEntitlement(): ?float {

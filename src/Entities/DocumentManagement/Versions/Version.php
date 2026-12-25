@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\Versions;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Version extends NamedEntity {
@@ -27,10 +27,10 @@ class Version extends NamedEntity {
     }
 
     public function getName(): ?string {
-        return $this->name;
+        return $this->name ?? null;
     }
 
     public function getNumber(): ?string {
-        return $this->number;
+        return $this->number ?? null;
     }
 }

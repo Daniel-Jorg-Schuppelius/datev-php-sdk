@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\PublicSector\Citizens;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\PublicSector\Common\Location;
 use Psr\Log\LoggerInterface;
 
@@ -23,11 +23,17 @@ class Citizen extends NamedEntity {
     protected ?int $account_number;
     protected ?string $registration_id;
     protected ?int $account_number_short;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $first_name;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $last_name;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $email;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $mobile_phone;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?DateTime $date_of_birth;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?Location $location;
 
     /**
@@ -53,26 +59,32 @@ class Citizen extends NamedEntity {
         return $this->account_number_short ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getFirstName(): ?string {
         return $this->first_name ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getLastName(): ?string {
         return $this->last_name ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getEmail(): ?string {
         return $this->email ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getMobilePhone(): ?string {
         return $this->mobile_phone ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getDateOfBirth(): ?DateTime {
         return $this->date_of_birth ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getLocation(): ?Location {
         return $this->location ?? null;
     }

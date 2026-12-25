@@ -105,7 +105,7 @@ class DocumentManagementWritesOfflineTest extends TestCase {
         $state = (new DocumentStatesEndpoint($mock))->create(new DocumentState(['id' => '1', 'name' => 'geprüft', 'valid_document_classes' => [1, 3]]));
 
         $this->assertNotNull($state);
-        $this->assertSame('12', $state->getID()->toString());
+        $this->assertSame('12', $state->getID()?->toString());
 
         $request = $mock->getRecordedRequests()[0];
         $this->assertFalse($request['options']['retry_non_idempotent']);
@@ -140,7 +140,7 @@ class DocumentManagementWritesOfflineTest extends TestCase {
         $created = $references->create(new IndividualReference(['id' => '99', 'name' => 'Projekt Nord']));
 
         $this->assertNotNull($created);
-        $this->assertSame('7', $created->getID()->toString());
+        $this->assertSame('7', $created->getID()?->toString());
         $this->assertTrue($references->update(new ID('7'), new IndividualReference(['name' => 'Projekt Süd'])));
         $this->assertTrue($references->delete(new ID('7')));
 

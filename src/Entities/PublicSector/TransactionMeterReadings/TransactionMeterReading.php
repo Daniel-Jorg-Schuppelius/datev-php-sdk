@@ -12,12 +12,13 @@ declare(strict_types=1);
 
 namespace Datev\Entities\PublicSector\TransactionMeterReadings;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class TransactionMeterReading extends NamedEntity {
     protected ?int $id;
     protected ?string $status;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $type;
     protected ?string $notification_e_mail;
     protected ?TransactionMeterReadingData $meter_reading;
@@ -38,6 +39,7 @@ class TransactionMeterReading extends NamedEntity {
         return $this->status ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getType(): ?string {
         return $this->type ?? null;
     }

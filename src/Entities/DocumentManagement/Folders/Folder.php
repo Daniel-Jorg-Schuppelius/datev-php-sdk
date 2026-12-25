@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\Folders;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\DocumentManagement\Registers\Registers;
 use Psr\Log\LoggerInterface;
 
@@ -29,8 +29,8 @@ class Folder extends NamedEntity implements IdentifiableNamedEntityInterface {
         parent::__construct($data, $logger);
     }
 
-    public function getID(): FolderID {
-        return $this->id;
+    public function getID(): ?FolderID {
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

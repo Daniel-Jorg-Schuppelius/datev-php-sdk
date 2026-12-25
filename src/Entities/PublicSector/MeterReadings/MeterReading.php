@@ -12,22 +12,28 @@ declare(strict_types=1);
 
 namespace Datev\Entities\PublicSector\MeterReadings;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class MeterReading extends NamedEntity {
+    use DateOnlyFormat;
     use MoneyAccessorTrait;
 
     protected ?string $id;
     protected ?DateTime $date;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?DateTime $reading_date;
     protected ?int $date_serial_number;
     protected ?float $value;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $reading_value;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $reading_reason;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?bool $is_estimated;
     protected ?float $consumption;
     protected ?string $relevance;
@@ -59,18 +65,22 @@ class MeterReading extends NamedEntity {
         return $this->value ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getReadingValue(): ?float {
         return $this->reading_value ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getReadingDate(): ?DateTime {
         return $this->reading_date ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getReadingReason(): ?string {
         return $this->reading_reason ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getIsEstimated(): ?bool {
         return $this->is_estimated ?? null;
     }
@@ -97,5 +107,25 @@ class MeterReading extends NamedEntity {
 
     public function isOverrun(): ?bool {
         return $this->overrun ?? null;
+    }
+
+    public function getDateSerialNumber(): ?int {
+        return $this->date_serial_number ?? null;
+    }
+
+    public function isReverseRunning(): ?bool {
+        return $this->reverse_running ?? null;
+    }
+
+    public function isInitialised(): ?bool {
+        return $this->initialised ?? null;
+    }
+
+    public function getCommentForNotification(): ?string {
+        return $this->comment_for_notification ?? null;
+    }
+
+    public function getComment(): ?string {
+        return $this->comment ?? null;
     }
 }

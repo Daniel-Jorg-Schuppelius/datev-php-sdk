@@ -12,12 +12,12 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\ReasonsForAbsence;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class ReasonForAbsence extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected ReasonForAbsenceID $id;
+    protected ?ReasonForAbsenceID $id;
     protected ?string $name;
 
     /**
@@ -27,8 +27,8 @@ class ReasonForAbsence extends NamedEntity implements IdentifiableNamedEntityInt
         parent::__construct($data, $logger);
     }
 
-    public function getID(): ReasonForAbsenceID {
-        return $this->id;
+    public function getID(): ?ReasonForAbsenceID {
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

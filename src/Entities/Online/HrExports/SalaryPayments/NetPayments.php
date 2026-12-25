@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\SalaryPayments;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -23,13 +23,13 @@ use Psr\Log\LoggerInterface;
 class NetPayments extends NamedEntity {
     use MoneyAccessorTrait;
 
-    protected string $net_payment_number;
+    protected ?string $net_payment_number;
 
-    protected string $net_payment_name;
+    protected ?string $net_payment_name;
 
-    protected float $net_payment_amount;
+    protected ?float $net_payment_amount;
 
-    protected float $net_payment_amount_difference;
+    protected ?float $net_payment_amount_difference;
 
     /**
      * @param array<string, mixed>|object|null $data

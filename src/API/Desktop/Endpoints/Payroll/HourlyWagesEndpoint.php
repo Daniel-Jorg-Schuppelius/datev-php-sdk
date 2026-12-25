@@ -31,7 +31,7 @@ class HourlyWagesEndpoint extends PayrollEndpointAbstract implements SearchableE
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -90,7 +90,7 @@ class HourlyWagesEndpoint extends PayrollEndpointAbstract implements SearchableE
 
     public function updateForEmployee(ID $employeeId, ID $id, HourlyWage $hourlyWage): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $id, $hourlyWage) {
-            return parent::putContents($hourlyWage->toArray(), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
+            return parent::putContents(self::payload($hourlyWage), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
         }, "Updating HourlyWage (ID: {$id->toString()}) for Employee (ID: {$employeeId->toString()})");
     }
 

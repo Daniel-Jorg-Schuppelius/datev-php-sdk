@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\TaxAuthorities;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class TaxAuthorityID extends ID {
+class TaxAuthorityID extends StringID {
     /**
      * @param mixed $data
      */

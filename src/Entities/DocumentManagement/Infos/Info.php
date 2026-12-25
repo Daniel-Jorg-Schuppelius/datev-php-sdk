@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\Infos;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\DocumentManagement\Versions\Versions;
 use Psr\Log\LoggerInterface;
 

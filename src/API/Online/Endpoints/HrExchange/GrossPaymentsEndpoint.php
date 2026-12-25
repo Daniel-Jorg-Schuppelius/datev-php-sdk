@@ -28,7 +28,7 @@ class GrossPaymentsEndpoint extends EmployeeScopedEndpointAbstract {
      * @param GrossPayment|array<string, mixed> $grossPayment
      */
     public function create(GrossPayment|array $grossPayment): ?Job {
-        $data = $grossPayment instanceof GrossPayment ? $grossPayment->toArray() : $grossPayment;
+        $data = $grossPayment instanceof GrossPayment ? self::payload($grossPayment) : $grossPayment;
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('POST', null, $data),
@@ -40,7 +40,7 @@ class GrossPaymentsEndpoint extends EmployeeScopedEndpointAbstract {
      * @param GrossPayment|array<string, mixed> $grossPayment
      */
     public function update(GrossPayment|array $grossPayment): ?Job {
-        $data = $grossPayment instanceof GrossPayment ? $grossPayment->toArray() : $grossPayment;
+        $data = $grossPayment instanceof GrossPayment ? self::payload($grossPayment) : $grossPayment;
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('PUT', null, $data),
@@ -52,8 +52,8 @@ class GrossPaymentsEndpoint extends EmployeeScopedEndpointAbstract {
      * @param GrossPayment|array<string, mixed> $grossPayment
      */
     public function updateById(int|string $grossPaymentId, GrossPayment|array $grossPayment): ?Job {
-        $data = $grossPayment instanceof GrossPayment ? $grossPayment->toArray() : $grossPayment;
-        $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode((string) $grossPaymentId);
+        $data = $grossPayment instanceof GrossPayment ? self::payload($grossPayment) : $grossPayment;
+        $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($grossPaymentId);
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('PUT', $urlPath, $data),

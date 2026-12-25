@@ -29,7 +29,7 @@ class MonthRecordsEndpoint extends PayrollEndpointAbstract implements Searchable
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -55,12 +55,18 @@ class MonthRecordsEndpoint extends PayrollEndpointAbstract implements Searchable
         }, "Searching MonthlyRecords");
     }
 
+    /**
+     * true heißt nur: DATEV hat die Liste angenommen. Ob einzelne oder alle Sätze gescheitert
+     * sind, sagt createBatchWithResult().
+     */
     public function createBatch(MonthlyRecords $records): bool {
-        return $this->logDebugWithTimer(function () use ($records) {
-            $response = parent::postContents($records->toArray(), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/batch");
+        $this->createBatchWithResult($records);
 
-            return $response !== '';
-        }, "Creating batch MonthlyRecords");
+        return true;
+    }
+
+    public function createBatchWithResult(MonthlyRecords $records): ?BatchResponse {
+        return $this->logDebugWithTimer(fn () => $this->createObjects("{$this->resourceUrl()}/batch", $records), "Creating batch MonthlyRecords");
     }
 
     public function create(MonthlyRecord $monthlyRecord): ?CreatedID {
@@ -69,7 +75,7 @@ class MonthRecordsEndpoint extends PayrollEndpointAbstract implements Searchable
 
     public function update(ID $id, MonthlyRecord $monthlyRecord): bool {
         return $this->logDebugWithTimer(function () use ($id, $monthlyRecord) {
-            return parent::putContents($monthlyRecord->toArray(), [], $this->resourceUrl($id), 204) === 'success';
+            return parent::putContents(self::payload($monthlyRecord), [], $this->resourceUrl($id), 204) === 'success';
         }, "Updating MonthlyRecord (ID: {$id->toString()})");
     }
 
@@ -116,7 +122,7 @@ class MonthRecordsEndpoint extends PayrollEndpointAbstract implements Searchable
 
     public function updateForEmployee(ID $employeeId, ID $id, MonthlyRecord $monthlyRecord): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $id, $monthlyRecord) {
-            return parent::putContents($monthlyRecord->toArray(), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
+            return parent::putContents(self::payload($monthlyRecord), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
         }, "Updating MonthlyRecord (ID: {$id->toString()}) for Employee (ID: {$employeeId->toString()})");
     }
 

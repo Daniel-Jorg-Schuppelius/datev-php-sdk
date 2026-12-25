@@ -42,7 +42,7 @@ class PostingProposalRulesOutgoingInvoicesEndpoint extends EndpointAbstract impl
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Fiscal Year ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/posting-proposal-rules-outgoing-invoices";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/posting-proposal-rules-outgoing-invoices";
     }
 
     public function get(?ID $id = null): ?PostingProposalRule {
@@ -58,7 +58,7 @@ class PostingProposalRulesOutgoingInvoicesEndpoint extends EndpointAbstract impl
         }
 
         return $this->logDebugWithTimer(function () use ($ruleId) {
-            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$ruleId}");
+            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$this->pathSegment($ruleId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;

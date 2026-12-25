@@ -12,13 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\LegalForms\ID;
 
-use DateTime;
 use Datev\Entities\ClientMasterData\LegalForms\LegalFormID as BaseLegalFormID;
 use Psr\Log\LoggerInterface;
 
 class LegalFormID extends BaseLegalFormID {
-    protected ?DateTime $valid_from;
-
     /**
      * @param mixed $data
      */

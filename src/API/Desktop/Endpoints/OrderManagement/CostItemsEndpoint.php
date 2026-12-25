@@ -38,7 +38,7 @@ class CostItemsEndpoint extends EndpointAbstract implements SearchableEndpointIn
         }
 
         return $this->logDebugWithTimer(function () use ($orderId, $queryParams) {
-            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$orderId}/costitems");
+            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$this->pathSegment($orderId)}/costitems");
 
             if (empty($response) || $response === '[]') {
                 return null;

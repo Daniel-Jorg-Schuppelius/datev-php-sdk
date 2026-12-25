@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\Addressees;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\Addresses\Addresses;
 use Datev\Entities\ClientMasterData\BankAccounts\BankAccounts;
@@ -69,7 +69,7 @@ class Addressee extends NamedEntity implements IdentifiableNamedEntityInterface 
     }
 
     public function getID(): ?AddresseeID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getEuVatIdCountryCode(): ?string {

@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Common\AdditionalMessages;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Entities\Information\Link;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Common\HelpURI;
 use Psr\Log\LoggerInterface;
 

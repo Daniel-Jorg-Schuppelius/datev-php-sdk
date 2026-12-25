@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\CalendarRecords;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\Payroll\Salaries\SalaryTypes\ID\SalaryTypeID;
 use Psr\Log\LoggerInterface;
@@ -50,7 +50,7 @@ class CalendarRecord extends NamedEntity implements IdentifiableNamedEntityInter
     }
 
     public function getID(): ?CalendarRecordID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getPersonnelNumber(): ?string {

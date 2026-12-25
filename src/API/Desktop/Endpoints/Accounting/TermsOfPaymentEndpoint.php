@@ -42,7 +42,7 @@ class TermsOfPaymentEndpoint extends AccountingEndpointAbstract implements Searc
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Fiscal Year ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/terms-of-payment";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/terms-of-payment";
     }
 
     public function get(?ID $id = null): ?TermOfPayment {
@@ -58,7 +58,7 @@ class TermsOfPaymentEndpoint extends AccountingEndpointAbstract implements Searc
         }
 
         return $this->logDebugWithTimer(function () use ($termId) {
-            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$termId}");
+            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$this->pathSegment($termId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -93,6 +93,6 @@ class TermsOfPaymentEndpoint extends AccountingEndpointAbstract implements Searc
     }
 
     public function update(ID $id, TermOfPayment $termOfPayment): bool {
-        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$id->toString()}", $termOfPayment, $id), "Updating TermOfPayment (ID: {$id->toString()})");
+        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$this->pathSegment($id->toString())}", $termOfPayment, $id), "Updating TermOfPayment (ID: {$id->toString()})");
     }
 }

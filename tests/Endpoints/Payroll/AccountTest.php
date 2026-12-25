@@ -11,6 +11,7 @@
 namespace Tests\Endpoints\Payroll;
 
 use Datev\API\Desktop\Endpoints\Payroll\AccountEndpoint;
+use Datev\Entities\Common\Clients\ClientID;
 use Tests\Contracts\EndpointTest;
 
 class AccountTest extends EndpointTest {
@@ -18,7 +19,7 @@ class AccountTest extends EndpointTest {
     protected string $mockDomain = 'payroll';
 
     protected function createEndpoint(): AccountEndpoint {
-        return new AccountEndpoint($this->client, self::getLogger());
+        return new AccountEndpoint($this->client, self::getLogger(), new ClientID('11111111-2222-4333-8444-555555555555'));
     }
 
     public function test_get_account(): void {

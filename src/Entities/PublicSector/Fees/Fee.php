@@ -12,22 +12,30 @@ declare(strict_types=1);
 
 namespace Datev\Entities\PublicSector\Fees;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\PublicSector\Common\{Location, PaymentMethod};
 use Psr\Log\LoggerInterface;
 
 class Fee extends NamedEntity {
+    use DateOnlyFormat;
+
     protected ?int $id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $fee_name;
     protected ?string $type_name;
     protected ?string $type_shortname;
     protected ?string $reference_number;
     protected ?DateTime $start_date;
     protected ?DateTime $end_date;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?DateTime $date_from;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?DateTime $date_to;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $fee_type;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $invoice_recipient;
     protected ?string $comment;
     protected ?string $notification_address_id;
@@ -66,14 +74,17 @@ class Fee extends NamedEntity {
         return $this->end_date ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getFeeName(): ?string {
         return $this->fee_name ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getFeeType(): ?string {
         return $this->fee_type ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getInvoiceRecipient(): ?string {
         return $this->invoice_recipient ?? null;
     }
@@ -88,5 +99,13 @@ class Fee extends NamedEntity {
 
     public function getPaymentMethod(): ?PaymentMethod {
         return $this->payment_method ?? null;
+    }
+
+    public function getNotificationAddressID(): ?string {
+        return $this->notification_address_id ?? null;
+    }
+
+    public function getNotificationType(): ?string {
+        return $this->notification_type ?? null;
     }
 }

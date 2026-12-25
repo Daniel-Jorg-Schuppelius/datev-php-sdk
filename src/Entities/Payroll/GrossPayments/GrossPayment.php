@@ -12,11 +12,11 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\GrossPayments;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\Payroll\Salaries\SalaryTypes\ID\SalaryTypeID;
 use Psr\Log\LoggerInterface;
@@ -25,7 +25,7 @@ class GrossPayment extends NamedEntity implements IdentifiableNamedEntityInterfa
     use DateOnlyFormat;
     use MoneyAccessorTrait;
 
-    protected GrossPaymentID $id;
+    protected ?GrossPaymentID $id;
     protected ?string $personnel_number;
     protected ?float $amount;
     protected ?SalaryTypeID $salary_type_id;
@@ -49,8 +49,8 @@ class GrossPayment extends NamedEntity implements IdentifiableNamedEntityInterfa
         return ['reference_date'];
     }
 
-    public function getID(): GrossPaymentID {
-        return $this->id;
+    public function getID(): ?GrossPaymentID {
+        return $this->id ?? null;
     }
 
     public function getPersonnelNumber(): ?string {

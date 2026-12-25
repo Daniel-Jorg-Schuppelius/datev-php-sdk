@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\FunctionalAreas;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\ShortNames\ShortName;
 use Datev\Enums\Status;
@@ -37,7 +37,7 @@ class FunctionalArea extends NamedEntity implements IdentifiableNamedEntityInter
     }
 
     public function getID(): ?FunctionalAreaID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

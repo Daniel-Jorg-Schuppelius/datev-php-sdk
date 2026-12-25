@@ -23,4 +23,11 @@ class CustomFieldID extends GUID {
         parent::__construct($data, $logger);
         $this->entityName = 'id';
     }
+
+    /**
+     * Die Spec führt die ID je nach Endpunkt als GUID oder als Zahl.
+     */
+    public function isValid(): bool {
+        return is_int($this->value) || parent::isValid();
+    }
 }

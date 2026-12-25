@@ -28,7 +28,7 @@ class HourlyWagesEndpoint extends EmployeeScopedEndpointAbstract {
      * @param HourlyWage|array<string, mixed> $hourlyWage
      */
     public function create(HourlyWage|array $hourlyWage): ?Job {
-        $data = $hourlyWage instanceof HourlyWage ? $hourlyWage->toArray() : $hourlyWage;
+        $data = $hourlyWage instanceof HourlyWage ? self::payload($hourlyWage) : $hourlyWage;
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('POST', null, $data),
@@ -40,7 +40,7 @@ class HourlyWagesEndpoint extends EmployeeScopedEndpointAbstract {
      * @param HourlyWage|array<string, mixed> $hourlyWage
      */
     public function update(HourlyWage|array $hourlyWage): ?Job {
-        $data = $hourlyWage instanceof HourlyWage ? $hourlyWage->toArray() : $hourlyWage;
+        $data = $hourlyWage instanceof HourlyWage ? self::payload($hourlyWage) : $hourlyWage;
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('PUT', null, $data),
@@ -52,8 +52,8 @@ class HourlyWagesEndpoint extends EmployeeScopedEndpointAbstract {
      * @param HourlyWage|array<string, mixed> $hourlyWage
      */
     public function updateById(int|string $hourlyWageId, HourlyWage|array $hourlyWage): ?Job {
-        $data = $hourlyWage instanceof HourlyWage ? $hourlyWage->toArray() : $hourlyWage;
-        $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode((string) $hourlyWageId);
+        $data = $hourlyWage instanceof HourlyWage ? self::payload($hourlyWage) : $hourlyWage;
+        $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($hourlyWageId);
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('PUT', $urlPath, $data),

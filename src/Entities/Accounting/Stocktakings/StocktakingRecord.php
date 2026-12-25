@@ -12,18 +12,18 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\Stocktakings;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Accounting\GeneralLedgerAccounts\GeneralLedgerAccount;
 use Psr\Log\LoggerInterface;
 
 class StocktakingRecord extends NamedEntity implements IdentifiableNamedEntityInterface {
     use MoneyAccessorTrait;
 
-    protected StocktakingRecordID $id;
+    protected ?StocktakingRecordID $id;
     protected ?int $asset_number;
     protected ?string $inventory_number;
     protected ?int $accounting_reason;
@@ -55,8 +55,8 @@ class StocktakingRecord extends NamedEntity implements IdentifiableNamedEntityIn
         parent::__construct($data, $logger);
     }
 
-    public function getID(): StocktakingRecordID {
-        return $this->id;
+    public function getID(): ?StocktakingRecordID {
+        return $this->id ?? null;
     }
 
     public function getAssetNumber(): ?int {

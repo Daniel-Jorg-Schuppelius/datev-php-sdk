@@ -12,15 +12,15 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\Relationships;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\ClientMasterData\Addressees\AddresseeID;
 use Datev\Entities\ClientMasterData\RelationshipTypes\RelationshipTypeID;
 use Datev\Enums\PersonType;
 use Psr\Log\LoggerInterface;
 
 class Relationship extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected RelationshipID $id;
+    protected ?RelationshipID $id;
     protected ?string $abbreviation;
     protected ?string $name;
     protected ?bool $standard;
@@ -39,8 +39,8 @@ class Relationship extends NamedEntity implements IdentifiableNamedEntityInterfa
         parent::__construct($data, $logger);
     }
 
-    public function getID(): RelationshipID {
-        return $this->id;
+    public function getID(): ?RelationshipID {
+        return $this->id ?? null;
     }
 
     public function getAbbreviation(): ?string {

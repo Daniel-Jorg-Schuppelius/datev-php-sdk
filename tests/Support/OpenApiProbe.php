@@ -16,7 +16,9 @@ use APIToolkit\Contracts\Abstracts\{AbstractUuid, NamedEntity, NamedValue, Named
 use APIToolkit\Contracts\Interfaces\API\ApiClientInterface;
 use APIToolkit\Entities\ID;
 use BackedEnum;
+use DateTime;
 use Datev\API\Online\OnlineService;
+use Datev\Contracts\Abstracts\NamedEntity as SdkEntity;
 use Error;
 use Psr\Log\{LoggerInterface, NullLogger};
 use RecursiveDirectoryIterator;
@@ -47,68 +49,39 @@ final class OpenApiProbe {
      */
     private const VARIANTS = ['default', 'without-setters', 'flags-on', 'nulls'];
 
-    /** @var array<string, list<array{endpoint: string, operation: string, method: string, path: string, suffix: string, returns: class-string|null, template: array{method: string, pattern: string, spec: array<string, mixed>, operation: array<string, mixed>, path: string}|null, variant: bool, retry: mixed}>> */
+    /** @var array<string, list<array{endpoint: string, operation: string, method: string, path: string, suffix: string, returns: class-string|null, template: array{method: string, pattern: string, spec: array<string, mixed>, operation: array<string, mixed>, path: string}|null, variant: bool, mode: string, retry: mixed, idempotent: mixed, accept: string}>> */
     private static array $calls = [];
 
     /** @var array<string, list<array{method: string, pattern: string, spec: array<string, mixed>, operation: array<string, mixed>, path: string}>> */
     private static array $templates = [];
 
+    /** Ersetzt in requestsWithId() jede Text-ID der Aufrufe. */
+    private static ?string $id = null;
+
     /**
      * Alle aufgezeichneten Requests eines API-Typs mit zugeordneter Spec-Operation (oder null).
      *
-     * @return list<array{endpoint: string, operation: string, method: string, path: string, suffix: string, returns: class-string|null, template: array{method: string, pattern: string, spec: array<string, mixed>, operation: array<string, mixed>, path: string}|null, variant: bool, retry: mixed}>
+     * @return list<array{endpoint: string, operation: string, method: string, path: string, suffix: string, returns: class-string|null, template: array{method: string, pattern: string, spec: array<string, mixed>, operation: array<string, mixed>, path: string}|null, variant: bool, mode: string, retry: mixed, idempotent: mixed, accept: string}>
      */
     public static function calls(string $kind): array {
         if (isset(self::$calls[$kind])) {
             return self::$calls[$kind];
         }
 
-        $root = dirname(__DIR__, 2) . "/src/API/{$kind}/Endpoints";
         $calls = [];
 
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root)) as $file) {
-            if ($file->getExtension() !== 'php') {
-                continue;
-            }
-
-            $relative = str_replace(['/', '.php'], ['\\', ''], substr($file->getPathname(), strlen($root) + 1));
-            $class = "Datev\\API\\{$kind}\\Endpoints\\{$relative}";
-            if (!class_exists($class)) {
-                continue;
-            }
-
-            $reflection = new ReflectionClass($class);
-            if ($reflection->isAbstract()) {
-                continue;
-            }
-
+        foreach (self::endpoints($kind) as $relative => $reflection) {
             $suffix = trim((string) $reflection->getProperty('endpointSuffix')->getDefaultValue(), '/');
             $templates = self::templatesFor($kind, $relative);
 
             foreach (self::operations($reflection) as $method) {
                 foreach (self::VARIANTS as $variant) {
                     $client = new MockClient;
-                    $endpoint = self::instantiate($reflection, $client);
-                    if ($endpoint === null) {
-                        continue;
-                    }
-
-                    if ($variant !== 'without-setters') {
-                        self::applySetters($reflection, $endpoint, $variant === 'flags-on');
-                    }
-
-                    try {
-                        $method->invoke($endpoint, ...self::arguments($method, $variant === 'nulls'));
-                    } catch (Throwable $e) {
-                        self::failOnRecursion($e);
-                        // 404 des Mock-Clients oder fehlende Pflichtwerte; nur der Request zählt.
-                    }
+                    // 404 des Mock-Clients oder fehlende Pflichtwerte zählen hier nicht, nur der Request.
+                    self::invoke($reflection, $method, $client, $variant);
 
                     foreach ($client->getRecordedRequests() as $recorded) {
-                        $path = (string) parse_url($recorded['uri'], PHP_URL_PATH);
-                        if ($kind === 'Online') {
-                            $path = ltrim($path, '/');
-                        }
+                        $path = self::requestPath($kind, $recorded['uri']);
                         $httpMethod = strtoupper($recorded['method']);
 
                         $calls[] = [
@@ -120,14 +93,194 @@ final class OpenApiProbe {
                             'returns' => self::returnedEntity($method),
                             'template' => self::match($templates, $httpMethod, $path),
                             'variant' => $variant !== 'default',
+                            'mode' => $variant,
                             'retry' => $recorded['options']['retry_non_idempotent'] ?? null,
+                            'idempotent' => $recorded['options']['idempotent'] ?? null,
+                            'accept' => (string) ($recorded['options']['headers']['Accept'] ?? 'application/json'),
                         ];
                     }
                 }
             }
         }
-
         return self::$calls[$kind] = $calls;
+    }
+
+    /**
+     * Alle Requests, wenn der Aufrufer für jede ID, die kein GUID ist, $id übergibt.
+     *
+     * @return list<array{operation: string, uri: string, template: string|null}>
+     */
+    public static function requestsWithId(string $kind, string $id): array {
+        self::$id = $id;
+
+        try {
+            $requests = [];
+            foreach (self::endpoints($kind) as $relative => $reflection) {
+                foreach (self::operations($reflection) as $method) {
+                    $client = new MockClient;
+                    self::invoke($reflection, $method, $client);
+                    foreach ($client->getRecordedRequests() as $recorded) {
+                        $requests[] = [
+                            'operation' => "{$relative}::{$method->getName()}",
+                            'uri' => $recorded['uri'],
+                            'template' => self::match(self::templatesFor($kind, $relative), strtoupper($recorded['method']), self::requestPath($kind, $recorded['uri']))['path'] ?? null,
+                        ];
+                    }
+                }
+            }
+
+            return $requests;
+        } finally {
+            self::$id = null;
+        }
+    }
+
+    /**
+     * Ruft jeden Schreibweg noch einmal auf und antwortet mit jedem Erfolgsstatus, den die Spec für
+     * die getroffene Operation nennt: Body nur, wo die Spec einen beschreibt, Link und Location nur,
+     * wo sie dort stehen. error trägt die Ausnahme, mit der ein Erfolg endete.
+     *
+     * @return list<array{operation: string, method: string, path: string, code: int, id: string|null, returnType: string, result: mixed, error: Throwable|null}>
+     */
+    public static function replayWrites(string $kind): array {
+        $endpoints = iterator_to_array(self::endpoints($kind));
+        $replayed = [];
+        $seen = [];
+
+        foreach (self::calls($kind) as $call) {
+            $template = $call['template'];
+            $key = "{$call['operation']} {$call['method']} " . ($template['path'] ?? '');
+            if ($call['variant'] || $call['method'] === 'GET' || $template === null || isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+
+            $method = new ReflectionMethod($endpoints[$call['endpoint']]->getName(), explode('::', $call['operation'])[1]);
+            foreach ($template['operation']['responses'] as $code => $response) {
+                if (!is_numeric($code) || (int) $code >= 400) {
+                    continue;
+                }
+
+                [$headers, $id] = self::responseHeaders($template['spec'], self::resolve($template['spec'], $response));
+                $client = (new MockClient)->registerMockResponse(
+                    $call['method'],
+                    '*',
+                    (int) $code,
+                    self::responseBody($template['spec'], self::resolve($template['spec'], $response), $call['returns'], $headers),
+                    $headers
+                );
+                [$result, $error] = self::invoke($endpoints[$call['endpoint']], $method, $client);
+
+                $replayed[] = [
+                    'operation' => $call['operation'],
+                    'method' => $call['method'],
+                    'path' => $template['path'],
+                    'code' => (int) $code,
+                    'id' => $id,
+                    'returnType' => ltrim((string) $method->getReturnType(), '?'),
+                    'result' => $result,
+                    'error' => $error,
+                ];
+            }
+        }
+
+        return $replayed;
+    }
+
+    /**
+     * @param array<string, mixed> $spec
+     * @param array<string, mixed> $response
+     * @return array{0: array<string, string>, 1: string|null} Header und die ID, die sie nennen
+     */
+    private static function responseHeaders(array $spec, array $response): array {
+        $headers = [];
+        $id = null;
+        foreach (array_keys($response['headers'] ?? []) as $name) {
+            $url = 'https://127.0.0.1:58452/datev/api/' . self::UUID;
+            if (in_array(strtolower((string) $name), ['link', 'location'], true)) {
+                $headers[(string) $name] = strtolower((string) $name) === 'link' ? "<{$url}>; rel=\"self\"" : $url;
+                $id = self::UUID;
+            }
+        }
+
+        return [$headers, $id];
+    }
+
+    /**
+     * @param array<string, mixed> $spec
+     * @param array<string, mixed> $response
+     * @param class-string|null $entity
+     * @param array<string, string> $headers
+     */
+    private static function responseBody(array $spec, array $response, ?string $entity, array &$headers): string {
+        $schema = $response['schema'] ?? null;
+        $type = $schema === null ? null : 'application/json';
+        foreach ($response['content'] ?? [] as $contentType => $content) {
+            if ($type === null || str_contains((string) $contentType, 'json')) {
+                $type = (string) $contentType;
+                $schema = $content['schema'] ?? null;
+            }
+        }
+        if ($type === null) {
+            return '';
+        }
+
+        $headers['Content-Type'] = $type;
+        if (!str_contains($type, 'json')) {
+            return 'x';
+        }
+
+        $list = $entity !== null && is_subclass_of($entity, NamedValues::class);
+
+        return json_encode(self::example($spec, $schema ?? [], $list ? self::listItemClass($entity) : $entity), JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @return iterable<string, ReflectionClass<object>> Klassenname relativ zum Endpunktordner => Klasse
+     */
+    private static function endpoints(string $kind): iterable {
+        $root = dirname(__DIR__, 2) . "/src/API/{$kind}/Endpoints";
+
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root)) as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $relative = str_replace(['/', '.php'], ['\\', ''], substr($file->getPathname(), strlen($root) + 1));
+            $class = "Datev\\API\\{$kind}\\Endpoints\\{$relative}";
+            if (class_exists($class) && !(new ReflectionClass($class))->isAbstract()) {
+                yield $relative => new ReflectionClass($class);
+            }
+        }
+    }
+
+    /**
+     * @param ReflectionClass<object> $reflection
+     * @return array{0: mixed, 1: Throwable|null} Ergebnis und Ausnahme des Aufrufs
+     */
+    private static function invoke(ReflectionClass $reflection, ReflectionMethod $method, MockClient $client, string $variant = 'default'): array {
+        $endpoint = self::instantiate($reflection, $client);
+        if ($endpoint === null) {
+            return [null, null];
+        }
+
+        if ($variant !== 'without-setters') {
+            self::applySetters($reflection, $endpoint, $variant === 'flags-on');
+        }
+
+        try {
+            return [$method->invoke($endpoint, ...self::arguments($method, $variant === 'nulls')), null];
+        } catch (Throwable $e) {
+            self::failOnRecursion($e);
+
+            return [null, $e];
+        }
+    }
+
+    private static function requestPath(string $kind, string $uri): string {
+        $path = (string) parse_url($uri, PHP_URL_PATH);
+
+        return $kind === 'Online' ? ltrim($path, '/') : $path;
     }
 
     /**
@@ -204,7 +357,7 @@ final class OpenApiProbe {
         }
 
         if (isset($schema['allOf'])) {
-            $merged = ['type' => 'object', 'properties' => []] + $schema;
+            $merged = ['properties' => $schema['properties'] ?? []] + $schema + ['type' => 'object'];
             foreach ($schema['allOf'] as $part) {
                 $part = self::resolve($spec, $part);
                 $merged['properties'] += $part['properties'] ?? [];
@@ -354,8 +507,8 @@ final class OpenApiProbe {
             $arguments[] = match (true) {
                 is_a($name, ApiClientInterface::class, true) => $client,
                 is_a($name, LoggerInterface::class, true) => new NullLogger,
-                $parameter->getName() === 'fiscalYearId' => '20240101',
-                $parameter->getName() === 'personnelNumber' => '00001',
+                $parameter->getName() === 'fiscalYearId' => self::$id ?? '20240101',
+                $parameter->getName() === 'personnelNumber' => self::$id ?? '00001',
                 $parameter->isOptional() && !$type instanceof ReflectionUnionType => $parameter->getDefaultValue(),
                 default => self::dummy($type) ?? ($parameter->isOptional() ? $parameter->getDefaultValue() : null),
             };
@@ -426,14 +579,18 @@ final class OpenApiProbe {
     private static function untypedArgument(ReflectionMethod $method): mixed {
         $returned = self::returnedEntity($method);
 
-        return ($returned !== null && is_subclass_of($returned, NamedEntity::class)) ? (self::create($returned) ?? []) : [];
+        return match (true) {
+            $returned === null || !is_subclass_of($returned, NamedEntity::class) => [],
+            is_subclass_of($returned, SdkEntity::class) => new $returned(self::requiredFields($returned)),
+            default => self::create($returned) ?? [],
+        };
     }
 
     private static function dummy(?ReflectionType $type): mixed {
         if ($type instanceof ReflectionUnionType) {
             foreach ($type->getTypes() as $part) {
                 if ($part instanceof ReflectionNamedType && $part->getName() === 'string') {
-                    return '12345-67890';
+                    return self::$id ?? '12345-67890';
                 }
             }
             foreach ($type->getTypes() as $part) {
@@ -454,17 +611,37 @@ final class OpenApiProbe {
 
         return match (true) {
             $name === 'int' => 5,
-            $name === 'string' => 's1',
+            $name === 'string' => self::$id ?? 's1',
             $name === 'bool' => false,
             $name === 'float' => 1.0,
             $name === 'array' => [],
-            $name === ID::class => new ID(77),
+            $name === ID::class => new ID(self::$id ?? 77),
             enum_exists($name) => $name::cases()[0] ?? null,
             is_a($name, AbstractUuid::class, true) => new $name(self::UUID),
-            is_a($name, ID::class, true) => new $name(42),
+            is_a($name, ID::class, true) => new $name(self::$id ?? 42),
+            is_subclass_of($name, SdkEntity::class) && !(new ReflectionClass($name))->isAbstract() => new $name(self::requiredFields($name)),
             class_exists($name) && !(new ReflectionClass($name))->isAbstract() => self::create($name),
             default => null,
         };
+    }
+
+    /**
+     * Werte für die Pflichtfelder, ohne die ein Endpunkt die Entity nicht sendet.
+     *
+     * @param class-string<SdkEntity> $entity
+     * @return array<string, mixed>
+     */
+    private static function requiredFields(string $entity): array {
+        $data = [];
+        $limits = (new ReflectionClass($entity))->getConstant('LIMITS');
+        foreach (is_array($limits) ? $limits : [] as $field => $limit) {
+            if (isset($limit['required'])) {
+                $type = (new ReflectionProperty($entity, $field))->getType();
+                $data[$field] = $type instanceof ReflectionNamedType && $type->getName() === DateTime::class ? '2026-01-01' : self::dummy($type);
+            }
+        }
+
+        return $data;
     }
 
     /**

@@ -23,7 +23,7 @@ class AppsEndpoint extends EndpointAbstract {
 
     public function update(AppUpdate $app): void {
         $this->logDebugWithTimer(function () use ($app): void {
-            parent::putContents($app->toArray(), [], $this->getEndpointUrl(), 200);
+            parent::putContents(self::payload($app), [], $this->getEndpointUrl(), 200);
         }, 'Updating App bricks');
     }
 }

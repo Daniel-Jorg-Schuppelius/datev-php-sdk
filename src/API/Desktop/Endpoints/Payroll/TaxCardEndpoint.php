@@ -59,7 +59,7 @@ class TaxCardEndpoint extends PayrollEndpointAbstract implements SearchableEndpo
 
     public function update(ID $employeeId, TaxCard $taxCard): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $taxCard) {
-            return parent::putContents($taxCard->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+            return parent::putContents(self::payload($taxCard), [], $this->employeeUrl($employeeId), 204) === 'success';
         }, "Updating TaxCard for Employee (ID: {$employeeId->toString()})");
     }
 

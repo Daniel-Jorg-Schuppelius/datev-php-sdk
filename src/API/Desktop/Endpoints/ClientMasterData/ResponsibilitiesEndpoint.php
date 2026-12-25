@@ -33,7 +33,7 @@ class ResponsibilitiesEndpoint extends EndpointAbstract implements SearchableEnd
 
     protected function getBaseUrl(): string {
         if (isset($this->clientId)) {
-            return "{$this->getServiceUrl()}/clients/{$this->clientId->toString()}/responsibilities";
+            return "{$this->getServiceUrl()}/clients/{$this->pathSegment($this->clientId->toString())}/responsibilities";
         }
         return $this->getEndpointUrl();
     }
@@ -59,7 +59,7 @@ class ResponsibilitiesEndpoint extends EndpointAbstract implements SearchableEnd
      */
     public function updateForClient(ID $clientId, Responsibilities $responsibilities): bool {
         return $this->logDebugWithTimer(
-            fn () => parent::putContents($responsibilities->toArray(), [], "{$this->getServiceUrl()}/clients/{$clientId->toString()}/responsibilities", 204) === 'success',
+            fn () => parent::putContents(self::payload($responsibilities), [], "{$this->getServiceUrl()}/clients/{$this->pathSegment($clientId->toString())}/responsibilities", 204) === 'success',
             "Updating Responsibilities (Client: {$clientId->toString()})"
         );
     }

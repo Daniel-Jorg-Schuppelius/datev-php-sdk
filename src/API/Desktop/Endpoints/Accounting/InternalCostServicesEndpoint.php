@@ -55,21 +55,20 @@ class InternalCostServicesEndpoint extends EndpointAbstract implements PostableE
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Cost System ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/cost-systems/{$this->costSystemId->toString()}/internal-cost-services";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/cost-systems/{$this->pathSegment($this->costSystemId->toString())}/internal-cost-services";
     }
 
     /**
+     * DATEV bestätigt mit 200 (Hinweise vorhanden) oder 204 und beschreibt für beide keinen Body.
+     * null ist deshalb der Normalfall nach einer erfolgreichen Buchung; ein Fehler endet als Ausnahme.
+     *
      * @param \APIToolkit\Contracts\Interfaces\NamedEntityInterface $data
      */
     public function create($data): ?InternalCostService {
         return $this->logDebugWithTimer(function () use ($data) {
-            $response = parent::postContents($data->toArray(), ['retry_non_idempotent' => false], $this->getBaseUrl());
+            parent::postContents(self::payload($data), ['retry_non_idempotent' => false], $this->getBaseUrl(), [200, 204]);
 
-            if (empty($response) || $response === '[]') {
-                return null;
-            }
-
-            return InternalCostService::fromJson($response, self::$logger);
+            return null;
         }, 'Creating InternalCostService');
     }
 }

@@ -18,9 +18,9 @@ use Psr\Log\LoggerInterface;
  * Mandant inkl. Buchführungs-Grunddaten (GET /clients/{client-id}).
  */
 class ClientBasics extends Client {
-    protected bool $is_document_management_available;
+    protected ?bool $is_document_management_available;
 
-    protected BasicAccountingInformations $basic_accounting_information;
+    protected ?BasicAccountingInformations $basic_accounting_information;
 
     /**
      * @param array<string, mixed>|object|null $data

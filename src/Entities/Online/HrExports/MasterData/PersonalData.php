@@ -12,36 +12,36 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\MasterData;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Persönliche Daten des Arbeitnehmers.
  */
 class PersonalData extends NamedEntity {
-    protected string $social_security_number;
+    protected ?string $social_security_number;
 
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected string $first_name;
+    protected ?string $first_name;
 
-    protected string $surname;
+    protected ?string $surname;
 
-    protected string $sex;
+    protected ?string $sex;
 
-    protected string $nationality;
+    protected ?string $nationality;
 
-    protected string $date_of_birth;
+    protected ?string $date_of_birth;
 
-    protected string $academic_title;
+    protected ?string $academic_title;
 
-    protected string $name_prefix;
+    protected ?string $name_prefix;
 
-    protected string $title_of_nobility;
+    protected ?string $title_of_nobility;
 
-    protected string $company_personnel_number;
+    protected ?string $company_personnel_number;
 
-    protected EmployeeAddress $address;
+    protected ?EmployeeAddress $address;
 
     /**
      * @param array<string, mixed>|object|null $data

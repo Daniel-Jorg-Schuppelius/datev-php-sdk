@@ -14,6 +14,7 @@ namespace Tests\Entities;
 
 use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
 use DateTimeImmutable;
+use DateTimeZone;
 use Datev\Entities\Accounting\AccountPostings\AccountPosting;
 use Datev\Entities\Accounting\AccountsPayable\AccountPayable;
 use Datev\Entities\Accounting\AccountsReceivable\AccountReceivable;
@@ -284,8 +285,10 @@ final class OpenApiSchemaCoverageTest extends TestCase {
 
         if (is_string($expected) && is_string($actual) && preg_match('/^\d{4}-\d{2}-\d{2}/', $expected) === 1) {
             try {
-                // Das Toolkit gibt Zeitpunkte auf Millisekunden aus.
-                return (new DateTimeImmutable($expected))->format('Y-m-d\TH:i:s.vP') === (new DateTimeImmutable($actual))->format('Y-m-d\TH:i:s.vP');
+                // Das Toolkit gibt Zeitpunkte auf Millisekunden aus; ohne Zeitzone gilt die Ortszeit des DATEV-Systems.
+                $zone = new DateTimeZone('Europe/Berlin');
+
+                return (new DateTimeImmutable($expected, $zone))->format('Y-m-d\TH:i:s.vP') === (new DateTimeImmutable($actual, $zone))->format('Y-m-d\TH:i:s.vP');
             } catch (Throwable) {
                 return false;
             }

@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\Common\Errors;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 
@@ -21,15 +21,17 @@ use Psr\Log\LoggerInterface;
  * accounting:extf-files und der Accounting Data Exchange liefern.
  */
 class ProblemDetail extends NamedEntity {
-    protected string $type;
+    protected ?string $type;
 
-    protected string $title;
+    protected ?string $title;
 
-    protected int $status;
+    protected ?int $status;
 
-    protected string $detail;
+    protected ?string $detail;
 
-    protected string $instance;
+    protected ?string $instance;
+
+    protected ?string $request_id;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -58,6 +60,17 @@ class ProblemDetail extends NamedEntity {
         return $this->instance ?? null;
     }
 
+    public function getRequestId(): ?string {
+        return $this->request_id ?? null;
+    }
+
+    /**
+     * Accounting Data Exchange schreibt requestId, die übrigen Dienste request_id.
+     */
+    public static function apiKeyAliases(): array {
+        return ['requestId' => 'request_id'];
+    }
+
     /**
      * Versucht, aus einer Fehler-Response ein ProblemDetail zu lesen
      * (z. B. aus ApiException::getResponse()). Liefert null, wenn der Body
@@ -71,7 +84,7 @@ class ProblemDetail extends NamedEntity {
         }
 
         $data = json_decode($body, true);
-        if (!is_array($data)) {
+        if (!is_array($data) || array_is_list($data)) {
             return null;
         }
 

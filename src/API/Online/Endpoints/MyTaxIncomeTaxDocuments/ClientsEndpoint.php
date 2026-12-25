@@ -35,7 +35,7 @@ class ClientsEndpoint extends EndpointAbstract {
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($id));
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id));
 
             if (empty($response) || $response === '[]') {
                 return null;

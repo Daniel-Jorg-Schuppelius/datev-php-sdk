@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\CostRates;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class CostRate extends NamedEntity {
@@ -25,5 +25,17 @@ class CostRate extends NamedEntity {
      */
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
+    }
+
+    public function getValidFrom(): ?int {
+        return $this->valid_from ?? null;
+    }
+
+    public function getValidTo(): ?int {
+        return $this->valid_to ?? null;
+    }
+
+    public function getRate(): ?float {
+        return $this->rate ?? null;
     }
 }

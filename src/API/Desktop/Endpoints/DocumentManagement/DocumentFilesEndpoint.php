@@ -13,9 +13,12 @@ declare(strict_types=1);
 namespace Datev\API\Desktop\Endpoints\DocumentManagement;
 
 use APIToolkit\Entities\ID;
+use APIToolkit\Exceptions\ApiException;
 use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
 use Datev\Entities\DocumentManagement\DocumentFiles\DocumentFile;
 use InvalidArgumentException;
+use JsonException;
+use Psr\Http\Message\StreamInterface;
 
 class DocumentFilesEndpoint extends EndpointAbstract {
     protected string $endpointPrefix = 'dms/v2';
@@ -41,18 +44,34 @@ class DocumentFilesEndpoint extends EndpointAbstract {
 
         return $this->logDebugWithTimer(function () use ($fileId) {
             // Der Client fragt standardmäßig JSON an; Dateien liefert DATEV nur als octet-stream (sonst 406).
-            $response = parent::getContents([], ['headers' => ['Accept' => 'application/octet-stream']], "{$this->getEndpointUrl()}/{$fileId}");
+            $response = parent::getContents([], ['headers' => ['Accept' => 'application/octet-stream']], "{$this->getEndpointUrl()}/{$this->pathSegment($fileId)}");
 
-            if (empty($response)) {
-                return null;
-            }
-
-            return $response;
+            return $response === '' ? null : $response;
         }, "Fetching DocumentFile (ID: {$fileId})");
     }
 
-    public function upload(string $fileContent): ?DocumentFile {
-        if (empty($fileContent)) {
+    /**
+     * Dateiinhalt als Stream; große Dateien (die Spec nennt bis 200 MB) liegen damit nicht als Text im Speicher.
+     */
+    public function getFileStream(ID|string $fileId): StreamInterface {
+        $id = $fileId instanceof ID ? $fileId->toString() : $fileId;
+
+        return $this->logDebugWithTimer(function () use ($id) {
+            $response = $this->client->get("{$this->getEndpointUrl()}/{$this->pathSegment($id)}", ['headers' => ['Accept' => 'application/octet-stream']]);
+
+            if ($response->getStatusCode() !== 200) {
+                throw new ApiException('Unexpected response status code', $response->getStatusCode(), $response);
+            }
+
+            return $response->getBody();
+        }, "Fetching DocumentFile as stream (ID: {$id})");
+    }
+
+    /**
+     * Legt eine Datei ab, die danach über ihre ID an ein Strukturelement gehängt wird. Nie wiederholt.
+     */
+    public function upload(string|StreamInterface $fileContent): ?DocumentFile {
+        if ($fileContent === '') {
             $this->logErrorAndThrow(InvalidArgumentException::class, 'File content is required');
         }
 
@@ -65,13 +84,17 @@ class DocumentFilesEndpoint extends EndpointAbstract {
                 'retry_non_idempotent' => false,
             ]);
 
-            $body = $response->getBody()->getContents();
+            $body = $this->handleResponse($response, [200, 201]);
 
-            if (empty($body) || $body === '[]') {
+            if ($body === '' || $body === '[]') {
                 return null;
             }
 
-            return DocumentFile::fromJson($body, self::$logger);
+            try {
+                return DocumentFile::fromJson($body, self::$logger);
+            } catch (JsonException $e) {
+                throw new ApiException('Upload response is not JSON', $response->getStatusCode(), $response, $e);
+            }
         }, 'Uploading DocumentFile');
     }
 }

@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExchange\Errors;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -23,14 +23,14 @@ class AdditionalError extends NamedEntity {
 
     protected string $severity;
 
-    protected string $description;
+    protected ?string $description;
 
-    protected string $help_uri;
+    protected ?string $help_uri;
 
-    protected string $path;
+    protected ?string $path;
 
     /** @var array<int, string> */
-    protected array $affected_fields;
+    protected ?array $affected_fields;
 
     /**
      * @param array<string, mixed>|object|null $data

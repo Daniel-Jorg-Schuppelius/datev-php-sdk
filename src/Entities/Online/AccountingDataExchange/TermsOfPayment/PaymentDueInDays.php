@@ -12,18 +12,18 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\TermsOfPayment;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Fälligkeit in Tagen (Skonto 1/2, netto).
  */
 class PaymentDueInDays extends NamedEntity {
-    protected int $cashDiscount1Days;
+    protected ?int $cashDiscount1Days;
 
-    protected int $cashDiscount2Days;
+    protected ?int $cashDiscount2Days;
 
-    protected int $dueDateNet;
+    protected ?int $dueDateNet;
 
     /**
      * @param array<string, mixed>|object|null $data

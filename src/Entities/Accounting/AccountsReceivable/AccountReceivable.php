@@ -31,4 +31,28 @@ class AccountReceivable extends BaseAccountOpenItem {
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
     }
+
+    public function getBalanceType(): ?BalanceType {
+        return $this->balance_type ?? null;
+    }
+
+    public function getDunningLevel(): ?string {
+        return $this->dunning_level ?? null;
+    }
+
+    public function getDunningDate1(): ?DateTime {
+        return $this->dunning_date1 ?? null;
+    }
+
+    public function getDunningDate2(): ?DateTime {
+        return $this->dunning_date2 ?? null;
+    }
+
+    public function getDunningDate3(): ?DateTime {
+        return $this->dunning_date3 ?? null;
+    }
+
+    public function getEnforcementDate(): ?DateTime {
+        return $this->enforcement_date ?? null;
+    }
 }

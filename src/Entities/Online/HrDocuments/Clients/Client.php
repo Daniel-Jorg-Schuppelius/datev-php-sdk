@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrDocuments\Clients;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -25,7 +25,7 @@ class Client extends NamedEntity {
 
     protected int $client_number;
 
-    protected string $name;
+    protected ?string $name;
 
     /**
      * @param array<string, mixed>|object|null $data

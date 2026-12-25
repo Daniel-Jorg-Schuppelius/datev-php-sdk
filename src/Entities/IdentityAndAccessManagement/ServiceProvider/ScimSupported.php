@@ -12,11 +12,11 @@ declare(strict_types=1);
 
 namespace Datev\Entities\IdentityAndAccessManagement\ServiceProvider;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class ScimSupported extends NamedEntity {
-    protected bool $supported;
+    protected ?bool $supported;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -25,7 +25,7 @@ class ScimSupported extends NamedEntity {
         parent::__construct($data, $logger);
     }
 
-    public function isSupported(): bool {
-        return $this->supported;
+    public function isSupported(): ?bool {
+        return $this->supported ?? null;
     }
 }

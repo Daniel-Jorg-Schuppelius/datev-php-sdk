@@ -42,7 +42,7 @@ class VariousAddressesEndpoint extends AccountingEndpointAbstract implements Sea
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Fiscal Year ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/various-addresses";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/various-addresses";
     }
 
     public function get(?ID $id = null): ?VariousAddress {
@@ -58,7 +58,7 @@ class VariousAddressesEndpoint extends AccountingEndpointAbstract implements Sea
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$id}");
+            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$this->pathSegment($id)}");
 
             if (empty($response) || $response === '[]') {
                 return null;

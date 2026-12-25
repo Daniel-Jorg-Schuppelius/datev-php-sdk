@@ -12,13 +12,13 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\AccountingTransactionKeys;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class AccountingTransactionKey extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected AccountingTransactionKeyID $id;
+    protected ?AccountingTransactionKeyID $id;
     protected ?string $additional_function;
     protected ?string $caption;
     protected ?int $cases_related_to_goods_and_services;
@@ -39,8 +39,8 @@ class AccountingTransactionKey extends NamedEntity implements IdentifiableNamedE
         parent::__construct($data, $logger);
     }
 
-    public function getID(): AccountingTransactionKeyID {
-        return $this->id;
+    public function getID(): ?AccountingTransactionKeyID {
+        return $this->id ?? null;
     }
 
     public function getAdditionalFunction(): ?string {

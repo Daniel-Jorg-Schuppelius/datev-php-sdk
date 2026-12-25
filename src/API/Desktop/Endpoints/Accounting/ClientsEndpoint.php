@@ -35,7 +35,7 @@ class ClientsEndpoint extends EndpointAbstract implements SearchableEndpointInte
             }
 
             $queryString = !empty($queryParams) ? '?' . implode('&', $queryParams) : '';
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}{$queryString}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}{$queryString}");
 
             if (empty($response) || $response === '[]') {
                 return null;

@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\ContactPersons;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class ContactPersonID extends ID {
+class ContactPersonID extends StringID {
     /**
      * @param mixed $data
      */

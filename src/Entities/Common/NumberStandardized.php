@@ -25,10 +25,6 @@ class NumberStandardized extends BasePhoneNumber {
     }
 
     public function isValid(): bool {
-        if (preg_match('/^00[0-9]{9,15}$/', $this->value)) {
-            return true;
-        }
-
-        return false;
+        return is_string($this->value) && preg_match('/^00[0-9]{9,15}$/', $this->value) === 1;
     }
 }

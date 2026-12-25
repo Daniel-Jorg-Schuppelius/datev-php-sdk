@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\CountryCodes;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class CountryCode extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -28,7 +28,7 @@ class CountryCode extends NamedEntity implements IdentifiableNamedEntityInterfac
     }
 
     public function getID(): ?CountryCodeID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrEau\EauRequests;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -21,11 +21,11 @@ use Psr\Log\LoggerInterface;
 class FeedbackFromHealthInsurance extends NamedEntity {
     protected string $guid;
 
-    protected ContactPersonHealthInsurance $contact_person;
+    protected ?ContactPersonHealthInsurance $contact_person;
 
-    protected IncapacityForWork $incapacity_for_work;
+    protected ?IncapacityForWork $incapacity_for_work;
 
-    protected ErrorBlocks $error_block_list;
+    protected ?ErrorBlocks $error_block_list;
 
     /**
      * @param array<string, mixed>|object|null $data

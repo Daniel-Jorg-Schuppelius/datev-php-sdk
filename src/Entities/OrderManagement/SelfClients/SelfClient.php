@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\SelfClients;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class SelfClient extends NamedEntity {

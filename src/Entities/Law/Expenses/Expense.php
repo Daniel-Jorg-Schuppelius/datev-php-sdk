@@ -12,11 +12,13 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Law\Expenses;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Entities\Law\BillingCategories\BillingCategory;
+use Datev\Entities\Law\FeeVersions\FeeVersion;
 use Psr\Log\LoggerInterface;
 
 class Expense extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -48,6 +50,10 @@ class Expense extends NamedEntity implements IdentifiableNamedEntityInterface {
     protected ?float $amount;
     protected ?string $currency;
     protected ?bool $billable;
+    protected ?bool $actual_effort;
+    protected ?BillingCategory $billing_category;
+    protected ?FeeVersion $fee_version;
+    protected ?bool $used_colored_paper;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -158,5 +164,21 @@ class Expense extends NamedEntity implements IdentifiableNamedEntityInterface {
 
     public function isBillable(): ?bool {
         return $this->billable ?? null;
+    }
+
+    public function isActualEffort(): ?bool {
+        return $this->actual_effort ?? null;
+    }
+
+    public function getBillingCategory(): ?BillingCategory {
+        return $this->billing_category ?? null;
+    }
+
+    public function getFeeVersion(): ?FeeVersion {
+        return $this->fee_version ?? null;
+    }
+
+    public function isUsedColoredPaper(): ?bool {
+        return $this->used_colored_paper ?? null;
     }
 }

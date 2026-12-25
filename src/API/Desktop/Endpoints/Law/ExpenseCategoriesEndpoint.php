@@ -34,7 +34,7 @@ class ExpenseCategoriesEndpoint extends EndpointAbstract implements SearchableEn
         }
 
         return $this->logDebugWithTimer(function () use ($number) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$number}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($number)}");
 
             if (empty($response) || $response === '[]') {
                 return null;

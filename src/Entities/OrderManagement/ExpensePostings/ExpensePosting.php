@@ -12,11 +12,11 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\ExpensePostings;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\OrderManagement\Orders\OrderID;
 use Datev\Entities\OrderManagement\Suborders\SuborderID;
 use Psr\Log\LoggerInterface;
@@ -86,5 +86,29 @@ class ExpensePosting extends NamedEntity {
 
     public function getCostAmount(): ?Money {
         return $this->toMoney($this->cost_amount ?? null);
+    }
+
+    public function getEntryDate(): ?DateTime {
+        return $this->entry_date ?? null;
+    }
+
+    public function getFeePosition(): ?string {
+        return $this->fee_position ?? null;
+    }
+
+    public function getObjectNumber(): ?int {
+        return $this->object_number ?? null;
+    }
+
+    public function getStartTime(): ?string {
+        return $this->Start_time ?? null;
+    }
+
+    public function getNumberOfDays(): ?float {
+        return $this->number_of_days ?? null;
+    }
+
+    public function getNumberOfUnits(): ?float {
+        return $this->number_of_units ?? null;
     }
 }

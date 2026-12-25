@@ -43,7 +43,7 @@ class ClientTest extends EntityTest {
         ];
 
         $client = new Client($data);
-        $this->assertFalse($client->isValid());
+        $this->assertTrue($client->isValid());
         $client = new Client($data);
         $this->assertInstanceOf(Client::class, new Client);
         $this->assertInstanceOf(Client::class, $client);

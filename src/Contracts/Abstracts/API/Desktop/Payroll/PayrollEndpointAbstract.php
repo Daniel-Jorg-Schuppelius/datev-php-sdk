@@ -32,9 +32,14 @@ abstract class PayrollEndpointAbstract extends EndpointAbstract {
     protected ClientID $clientID;
     protected ?DateTimeInterface $referenceDate = null;
 
-    public function __construct(ApiClientInterface $client, ?LoggerInterface $logger = null, ClientID $clientID = new ClientID) {
+    /**
+     * Ohne $clientID vor dem ersten Aufruf setClientID() verwenden.
+     */
+    public function __construct(ApiClientInterface $client, ?LoggerInterface $logger = null, ?ClientID $clientID = null) {
         parent::__construct($client, $logger);
-        $this->clientID = $clientID;
+        if ($clientID !== null) {
+            $this->clientID = $clientID;
+        }
     }
 
     public function get(?ID $id = null): ?NamedEntityInterface {
@@ -42,6 +47,10 @@ abstract class PayrollEndpointAbstract extends EndpointAbstract {
     }
 
     public function getClientID(): ClientID {
+        if (!isset($this->clientID)) {
+            $this->logErrorAndThrow(InvalidArgumentException::class, 'Client ID is required');
+        }
+
         return $this->clientID;
     }
 
@@ -98,14 +107,14 @@ abstract class PayrollEndpointAbstract extends EndpointAbstract {
      * Pfad der Ressource dieses Endpunkts beim Mandanten: {suffix}[/{id}].
      */
     protected function resourceUrl(?ID $id = null): string {
-        return "{$this->getEndpointUrl()}/{$this->endpointSuffix}" . ($id === null ? '' : "/{$id->toString()}");
+        return "{$this->getEndpointUrl()}/{$this->endpointSuffix}" . ($id === null ? '' : "/{$this->pathSegment($id->toString())}");
     }
 
     /**
      * Pfad der Ressource dieses Endpunkts je Mitarbeiter: employees/{employee-id}/{suffix}[/{id}].
      */
     protected function employeeUrl(ID $employeeId, ?ID $id = null): string {
-        return "{$this->getEndpointUrl()}/employees/{$employeeId->toString()}/{$this->endpointSuffix}" . ($id === null ? '' : "/{$id->toString()}");
+        return "{$this->getEndpointUrl()}/employees/{$this->pathSegment($employeeId->toString())}/{$this->endpointSuffix}" . ($id === null ? '' : "/{$this->pathSegment($id->toString())}");
     }
 
     /**
@@ -114,7 +123,7 @@ abstract class PayrollEndpointAbstract extends EndpointAbstract {
      * …-without-id-Schemas der Spec unterscheiden sich nur durch das fehlende id.
      */
     protected function createObject(string $urlPath, NamedEntityInterface $entity, bool $withId = false): ?CreatedID {
-        $payload = $entity->toArray();
+        $payload = self::payload($entity);
         if (!$withId) {
             unset($payload['id']);
         }
@@ -130,13 +139,29 @@ abstract class PayrollEndpointAbstract extends EndpointAbstract {
     }
 
     /**
+     * POST einer Liste. DATEV antwortet auch dann mit 201, wenn alle Sätze scheitern;
+     * welche gescheitert sind, steht in BatchResponse::getFailed().
+     *
+     * @param NamedValues<NamedEntityInterface> $values
+     */
+    protected function createObjects(string $urlPath, NamedValues $values): ?BatchResponse {
+        $response = $this->postContents(self::payload($values), ['retry_non_idempotent' => false], $urlPath);
+
+        if ($response === '' || $response === '[]') {
+            return null;
+        }
+
+        return BatchResponse::fromJson($response, self::$logger);
+    }
+
+    /**
      * PUT auf eine Liste. DATEV antwortet auch dann mit 200, wenn alle Sätze scheitern;
      * welche gescheitert sind, steht in BatchResponse::getFailed().
      *
      * @param NamedValues<NamedEntityInterface> $values
      */
     protected function updateObjects(string $urlPath, NamedValues $values): ?BatchResponse {
-        $response = $this->putContents($values->toArray(), [], $urlPath);
+        $response = $this->putContents(self::payload($values), [], $urlPath);
 
         if ($response === '' || $response === '[]') {
             return null;
@@ -165,7 +190,7 @@ abstract class PayrollEndpointAbstract extends EndpointAbstract {
 
     protected function getEndpointUrl(): string {
         $url = parent::getEndpointUrl();
-        $url = str_replace('{client-id}', $this->clientID->toString(), $url);
+        $url = str_replace('{client-id}', self::pathSegment($this->getClientID()->toString()), $url);
         return rtrim($url, '/');
     }
 }

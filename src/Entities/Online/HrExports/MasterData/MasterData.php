@@ -12,28 +12,28 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\MasterData;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Stammdaten eines Arbeitnehmers je Abrechnungsmonat.
  */
 class MasterData extends NamedEntity {
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected string $company_personnel_number;
+    protected ?string $company_personnel_number;
 
-    protected string $accounting_month;
+    protected ?string $accounting_month;
 
-    protected string $month_of_recalculation;
+    protected ?string $month_of_recalculation;
 
-    protected Employment $employment;
+    protected ?Employment $employment;
 
-    protected Taxes $taxes;
+    protected ?Taxes $taxes;
 
-    protected SocialSecurity $social_security;
+    protected ?SocialSecurity $social_security;
 
-    protected PersonalData $personal_data;
+    protected ?PersonalData $personal_data;
 
     /**
      * @param array<string, mixed>|object|null $data

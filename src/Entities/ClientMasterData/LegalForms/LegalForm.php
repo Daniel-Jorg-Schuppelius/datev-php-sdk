@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\LegalForms;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Enums\LegalFormType;
 use Psr\Log\LoggerInterface;
 
@@ -33,7 +33,7 @@ class LegalForm extends NamedEntity implements IdentifiableNamedEntityInterface 
     }
 
     public function getID(): ?LegalFormID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getDisplayName(): ?string {

@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\SelfClients;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class SelfClientID extends ID {
+class SelfClientID extends StringID {
     /**
      * @param mixed $data
      */

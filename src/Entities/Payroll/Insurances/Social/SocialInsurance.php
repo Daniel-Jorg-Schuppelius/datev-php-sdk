@@ -12,12 +12,12 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Insurances\Social;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class SocialInsurance extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected SocialInsuranceID $id;
+    protected ?SocialInsuranceID $id;
     protected ?string $contribution_class_health_insurance;
     protected ?string $contribution_class_pension_insurance;
     protected ?string $contribution_class_unemployment_insurance;
@@ -35,8 +35,8 @@ class SocialInsurance extends NamedEntity implements IdentifiableNamedEntityInte
         parent::__construct($data, $logger);
     }
 
-    public function getID(): SocialInsuranceID {
-        return $this->id;
+    public function getID(): ?SocialInsuranceID {
+        return $this->id ?? null;
     }
 
     public function getContributionClassHealthInsurance(): ?string {

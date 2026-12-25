@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingExtfFiles\Jobs;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Online\Common\Errors\AffectedElements;
 use Psr\Log\LoggerInterface;
 
@@ -20,13 +20,13 @@ use Psr\Log\LoggerInterface;
  * Validierungsdetails eines fehlgeschlagenen EXTF-Imports.
  */
 class ValidationDetails extends NamedEntity {
-    protected string $type;
+    protected ?string $type;
 
-    protected string $title;
+    protected ?string $title;
 
-    protected string $detail;
+    protected ?string $detail;
 
-    protected AffectedElements $affected_elements;
+    protected ?AffectedElements $affected_elements;
 
     /**
      * @param array<string, mixed>|object|null $data

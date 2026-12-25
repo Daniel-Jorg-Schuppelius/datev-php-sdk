@@ -12,12 +12,12 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\CostCenterPropertyCharacteristics;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class CostCenterPropertyCharacteristic extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected CostCenterPropertyCharacteristicID $id;
+    protected ?CostCenterPropertyCharacteristicID $id;
     protected ?string $description;
 
     /**
@@ -27,7 +27,11 @@ class CostCenterPropertyCharacteristic extends NamedEntity implements Identifiab
         parent::__construct($data, $logger);
     }
 
-    public function getID(): CostCenterPropertyCharacteristicID {
-        return $this->id;
+    public function getID(): ?CostCenterPropertyCharacteristicID {
+        return $this->id ?? null;
+    }
+
+    public function getDescription(): ?string {
+        return $this->description ?? null;
     }
 }

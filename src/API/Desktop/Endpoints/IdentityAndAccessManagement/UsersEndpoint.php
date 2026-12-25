@@ -28,7 +28,7 @@ class UsersEndpoint extends EndpointAbstract implements SearchableEndpointInterf
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -72,7 +72,7 @@ class UsersEndpoint extends EndpointAbstract implements SearchableEndpointInterf
      */
     public function create(User $user): ?User {
         return $this->logDebugWithTimer(function () use ($user) {
-            $payload = $user->toArray();
+            $payload = self::payload($user);
             unset($payload['id']);
             ['body' => $body, 'id' => $id] = $this->createResource($this->getEndpointUrl(), $payload, [200, 201, 204]);
 
@@ -89,7 +89,7 @@ class UsersEndpoint extends EndpointAbstract implements SearchableEndpointInterf
      */
     public function update(ID $id, User $user): bool {
         return $this->logDebugWithTimer(function () use ($id, $user) {
-            parent::putContents(['id' => $id->toString()] + $user->toArray(), [], "{$this->getEndpointUrl()}/{$id->toString()}", [200, 204]);
+            parent::putContents(['id' => $id->toString()] + self::payload($user), [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}", [200, 204]);
 
             return true;
         }, "Updating User (ID: {$id->toString()})");
@@ -97,7 +97,7 @@ class UsersEndpoint extends EndpointAbstract implements SearchableEndpointInterf
 
     public function delete(ID $id): bool {
         return $this->logDebugWithTimer(
-            fn () => parent::deleteContents([], "{$this->getEndpointUrl()}/{$id->toString()}") === 'success',
+            fn () => parent::deleteContents([], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}") === 'success',
             "Deleting User (ID: {$id->toString()})"
         );
     }

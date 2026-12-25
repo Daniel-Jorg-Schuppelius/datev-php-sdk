@@ -42,7 +42,7 @@ class GeneralLedgerAccountsEndpoint extends EndpointAbstract implements Searchab
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Fiscal Year ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/general-ledger-accounts";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/general-ledger-accounts";
     }
 
     public function get(?ID $id = null): ?GeneralLedgerAccount {
@@ -58,7 +58,7 @@ class GeneralLedgerAccountsEndpoint extends EndpointAbstract implements Searchab
         }
 
         return $this->logDebugWithTimer(function () use ($accountId) {
-            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$accountId}");
+            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$this->pathSegment($accountId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;

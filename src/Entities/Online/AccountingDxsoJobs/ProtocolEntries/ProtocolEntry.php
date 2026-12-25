@@ -12,22 +12,22 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDxsoJobs\ProtocolEntries;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Protokolleintrag der Verarbeitung eines DXSO-Jobs.
  */
 class ProtocolEntry extends NamedEntity {
-    protected string $time;
+    protected ?string $time;
 
-    protected string $text;
+    protected ?string $text;
 
-    protected string $context;
+    protected ?string $context;
 
-    protected string $type;
+    protected ?string $type;
 
-    protected string $filename;
+    protected ?string $filename;
 
     /**
      * @param array<string, mixed>|object|null $data

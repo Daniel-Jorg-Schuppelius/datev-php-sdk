@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\CostAccountingRecords;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class CostAccountingRecordID extends ID {
+class CostAccountingRecordID extends StringID {
     /**
      * @param mixed $data
      */

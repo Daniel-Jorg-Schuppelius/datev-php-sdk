@@ -58,7 +58,7 @@ class IndividualDatumTest extends EntityTest {
         $this->assertInstanceOf(IndividualDatum::class, new IndividualDatum);
         $this->assertInstanceOf(IndividualDatum::class, $individualDatum);
         $this->assertEquals($data, $individualDatum->toArray());
-        $this->assertEquals('00001', $individualDatum->getID()->getValue());
+        $this->assertEquals('00001', $individualDatum->getID()?->getValue());
     }
 
     public function test_flat_getters_read_the_field_sets_and_keep_gaps(): void {

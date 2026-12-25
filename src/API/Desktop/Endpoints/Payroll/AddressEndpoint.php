@@ -59,7 +59,7 @@ class AddressEndpoint extends PayrollEndpointAbstract implements SearchableEndpo
 
     public function update(ID $employeeId, Address $address): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $address) {
-            return parent::putContents($address->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+            return parent::putContents(self::payload($address), [], $this->employeeUrl($employeeId), 204) === 'success';
         }, "Updating Address for Employee (ID: {$employeeId->toString()})");
     }
 

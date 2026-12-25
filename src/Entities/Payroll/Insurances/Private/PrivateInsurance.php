@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Insurances\Private;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class PrivateInsurance extends NamedEntity implements IdentifiableNamedEntityInterface {
     use MoneyAccessorTrait;
 
-    protected PrivateInsuranceID $id;
+    protected ?PrivateInsuranceID $id;
     protected ?bool $is_private_health_insured;
     protected ?bool $is_private_nursing_insured;
     protected ?float $monthly_premium_for_private_health_insurance;
@@ -35,8 +35,8 @@ class PrivateInsurance extends NamedEntity implements IdentifiableNamedEntityInt
         parent::__construct($data, $logger);
     }
 
-    public function getID(): PrivateInsuranceID {
-        return $this->id;
+    public function getID(): ?PrivateInsuranceID {
+        return $this->id ?? null;
     }
 
     public function isPrivateHealthInsured(): bool {

@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\Common\Errors;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Von einem Fehler betroffenes Element (RFC-7807-Erweiterung der DATEV-Dienste).
  */
 class AffectedElement extends NamedEntity {
-    protected string $name;
+    protected ?string $name;
 
-    protected string $reason;
+    protected ?string $reason;
 
     /**
      * @param array<string, mixed>|object|null $data

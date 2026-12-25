@@ -12,12 +12,15 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Law\ContingencyFees;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class ContingencyFee extends NamedEntity implements IdentifiableNamedEntityInterface {
+    use DateOnlyFormat;
+
     protected ?ContingencyFeeID $id;
     protected ?string $object_type;
     protected ?float $unit_rate;

@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\SequenceReads;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Accounting\Records\Records;
 use Datev\Entities\Accounting\Sequences\SequenceID;
 use Datev\Enums\{AccountingReason, AccountingRecordType};
@@ -25,12 +25,13 @@ class SequenceRead extends NamedEntity implements IdentifiableNamedEntityInterfa
     protected ?SequenceID $id;
     protected ?AccountingReason $accounting_reason;
     protected ?string $application_information;
-    protected DateTime $date_from;
-    protected DateTime $date_to;
+    protected ?DateTime $date_from;
+    protected ?DateTime $date_to;
     protected ?string $description;
     protected ?string $initials;
     protected ?bool $is_committed;
     protected ?AccountingRecordType $record_type;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?Records $accounting_records;
     protected ?string $accounting_sequence_id;
     protected ?DateTime $date_committed;
@@ -45,7 +46,7 @@ class SequenceRead extends NamedEntity implements IdentifiableNamedEntityInterfa
     }
 
     public function getID(): ?SequenceID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getAccountingSequenceId(): ?string {
@@ -62,5 +63,37 @@ class SequenceRead extends NamedEntity implements IdentifiableNamedEntityInterfa
 
     public function getMarkOfOrigin(): ?string {
         return $this->mark_of_origin ?? null;
+    }
+
+    public function getAccountingReason(): ?AccountingReason {
+        return $this->accounting_reason ?? null;
+    }
+
+    public function getApplicationInformation(): ?string {
+        return $this->application_information ?? null;
+    }
+
+    public function getDateFrom(): ?DateTime {
+        return $this->date_from ?? null;
+    }
+
+    public function getDateTo(): ?DateTime {
+        return $this->date_to ?? null;
+    }
+
+    public function getDescription(): ?string {
+        return $this->description ?? null;
+    }
+
+    public function getInitials(): ?string {
+        return $this->initials ?? null;
+    }
+
+    public function isCommitted(): ?bool {
+        return $this->is_committed ?? null;
+    }
+
+    public function getRecordType(): ?AccountingRecordType {
+        return $this->record_type ?? null;
     }
 }

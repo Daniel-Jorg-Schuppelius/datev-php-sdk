@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Tests\Endpoints\Payroll;
 
 use Datev\API\Desktop\Endpoints\Payroll\EmployeeGroupEndpoint;
+use Datev\Entities\Common\Clients\ClientID;
 use Datev\Entities\Payroll\Employees\Groups\{EmployeeGroup, EmployeeGroups};
 use Tests\Contracts\EndpointTest;
 
@@ -21,7 +22,7 @@ class EmployeeGroupTest extends EndpointTest {
     protected string $mockDomain = 'payroll';
 
     protected function createEndpoint(): EmployeeGroupEndpoint {
-        return new EmployeeGroupEndpoint($this->client, self::getLogger());
+        return new EmployeeGroupEndpoint($this->client, self::getLogger(), new ClientID('11111111-2222-4333-8444-555555555555'));
     }
 
     public function test_json_serialize(): void {

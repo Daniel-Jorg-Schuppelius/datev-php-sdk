@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\Documents\Classes;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class DocumentClass extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -31,8 +31,8 @@ class DocumentClass extends NamedEntity implements IdentifiableNamedEntityInterf
         parent::__construct($data, $logger);
     }
 
-    public function getID(): DocumentClassID {
-        return $this->id;
+    public function getID(): ?DocumentClassID {
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Law\Employees;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Enums\Status;
 use Psr\Log\LoggerInterface;
 
@@ -22,9 +22,11 @@ class Employee extends NamedEntity implements IdentifiableNamedEntityInterface {
     protected ?int $employee_number;
     protected ?string $display_name;
     protected ?string $surname;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $forename;
     protected ?string $email;
     protected ?string $phone;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?bool $active;
     /**
      * @var array<array-key, mixed>
@@ -72,6 +74,7 @@ class Employee extends NamedEntity implements IdentifiableNamedEntityInterface {
         return $this->surname ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getForename(): ?string {
         return $this->forename ?? null;
     }
@@ -84,6 +87,7 @@ class Employee extends NamedEntity implements IdentifiableNamedEntityInterface {
         return $this->phone ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function isActive(): ?bool {
         return $this->active ?? null;
     }

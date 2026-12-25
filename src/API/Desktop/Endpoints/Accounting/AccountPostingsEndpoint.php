@@ -42,7 +42,7 @@ class AccountPostingsEndpoint extends EndpointAbstract implements SearchableEndp
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Fiscal Year ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/account-postings";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/account-postings";
     }
 
     public function get(?ID $id = null): ?AccountPosting {
@@ -58,7 +58,7 @@ class AccountPostingsEndpoint extends EndpointAbstract implements SearchableEndp
         }
 
         return $this->logDebugWithTimer(function () use ($accountPostingId) {
-            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$accountPostingId}");
+            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$this->pathSegment($accountPostingId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;

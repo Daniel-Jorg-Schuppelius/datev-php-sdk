@@ -32,10 +32,10 @@ class DocumentsEndpoint extends ClientScopedEndpointAbstract {
         }
 
         return $this->logDebugWithTimer(function () use ($taxYear, $folderId, $file, $filename, $metadata) {
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode((string) $taxYear) . '/folders/' . rawurlencode($folderId) . '/documents';
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($taxYear) . '/folders/' . self::pathSegment($folderId) . '/documents';
             $response = $this->postMultipartRequest([
                 ['name' => 'file', 'contents' => $file, 'filename' => $filename],
-                ['name' => 'document', 'contents' => $metadata->toJson(), 'headers' => ['Content-Type' => 'application/json']],
+                ['name' => 'document', 'contents' => json_encode(self::payload($metadata), JSON_THROW_ON_ERROR), 'headers' => ['Content-Type' => 'application/json']],
             ], $urlPath, 200, [], ['retry_non_idempotent' => false]);
 
             $body = (string) $response->getBody();

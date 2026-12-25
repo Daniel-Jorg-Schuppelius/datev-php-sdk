@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\SocialSecurityPayments;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -23,39 +23,39 @@ use Psr\Log\LoggerInterface;
 class SocialSecurityPayments extends NamedEntity {
     use MoneyAccessorTrait;
 
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected string $company_personnel_number;
+    protected ?string $company_personnel_number;
 
-    protected string $accounting_month;
+    protected ?string $accounting_month;
 
-    protected string $month_of_recalculation;
+    protected ?string $month_of_recalculation;
 
-    protected HealthInsurance $health_insurance;
+    protected ?HealthInsurance $health_insurance;
 
-    protected UnemploymentInsurance $unemployment_insurance;
+    protected ?UnemploymentInsurance $unemployment_insurance;
 
-    protected LongTermCareInsurance $long_term_care_insurance;
+    protected ?LongTermCareInsurance $long_term_care_insurance;
 
-    protected PensionInsurance $pension_insurance;
+    protected ?PensionInsurance $pension_insurance;
 
-    protected float $current_payments_to_social_security_employers_contribution;
+    protected ?float $current_payments_to_social_security_employers_contribution;
 
-    protected float $other_payments_to_social_security_employers_contribution;
+    protected ?float $other_payments_to_social_security_employers_contribution;
 
-    protected float $allocation1;
+    protected ?float $allocation1;
 
-    protected float $allocation2;
+    protected ?float $allocation2;
 
-    protected float $monthly_allocation_to_insolvency_benefit;
+    protected ?float $monthly_allocation_to_insolvency_benefit;
 
-    protected float $allocation_insolvency;
+    protected ?float $allocation_insolvency;
 
-    protected float $social_security_days;
+    protected ?float $social_security_days;
 
-    protected float $annual_allocation_to_insolvency_benefit;
+    protected ?float $annual_allocation_to_insolvency_benefit;
 
-    protected float $social_security_deductions;
+    protected ?float $social_security_deductions;
 
     /**
      * @param array<string, mixed>|object|null $data

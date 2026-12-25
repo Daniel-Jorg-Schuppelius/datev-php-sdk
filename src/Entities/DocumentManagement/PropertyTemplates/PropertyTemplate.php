@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\PropertyTemplates;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class PropertyTemplate extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -32,7 +32,7 @@ class PropertyTemplate extends NamedEntity implements IdentifiableNamedEntityInt
     }
 
     public function getID(): ?PropertyTemplateID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

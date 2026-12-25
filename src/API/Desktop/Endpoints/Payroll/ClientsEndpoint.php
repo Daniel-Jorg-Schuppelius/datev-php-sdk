@@ -30,7 +30,7 @@ class ClientsEndpoint extends EndpointAbstract implements SearchableEndpointInte
         $expand = urlencode($expand ?? '');
 
         return $this->logDebugWithTimer(function () use ($id, $expand, $referenceDateFormatted) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}?expand={$expand}&reference-date={$referenceDateFormatted}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}?expand={$expand}&reference-date={$referenceDateFormatted}");
 
             if (empty($response) || $response === '[]') {
                 return null;

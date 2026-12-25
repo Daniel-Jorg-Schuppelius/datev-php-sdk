@@ -49,7 +49,7 @@ class RestHooksEndpoint extends ClientScopedEndpointAbstract implements Searchab
         $id = $uuid instanceof ID ? $uuid->toString() : (string) $uuid;
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($id));
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id));
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -65,7 +65,7 @@ class RestHooksEndpoint extends ClientScopedEndpointAbstract implements Searchab
      * @param RestHook|array<string, mixed> $restHook
      */
     public function create(RestHook|array $restHook): void {
-        $data = $restHook instanceof RestHook ? $restHook->toArray() : $restHook;
+        $data = $restHook instanceof RestHook ? self::payload($restHook) : $restHook;
 
         $this->logDebugWithTimer(function () use ($data) {
             parent::postContents($data, ['retry_non_idempotent' => false], null, 201);
@@ -78,10 +78,10 @@ class RestHooksEndpoint extends ClientScopedEndpointAbstract implements Searchab
      * @param RestHook|array<string, mixed> $restHook
      */
     public function update(string $uuid, RestHook|array $restHook): void {
-        $data = $restHook instanceof RestHook ? $restHook->toArray() : $restHook;
+        $data = $restHook instanceof RestHook ? self::payload($restHook) : $restHook;
 
         $this->logDebugWithTimer(function () use ($uuid, $data) {
-            parent::putContents($data, [], "{$this->getEndpointUrl()}/" . rawurlencode($uuid), 200);
+            parent::putContents($data, [], "{$this->getEndpointUrl()}/" . self::pathSegment($uuid), 200);
         }, "Updating RestHook (UUID: {$uuid})");
     }
 
@@ -90,7 +90,7 @@ class RestHooksEndpoint extends ClientScopedEndpointAbstract implements Searchab
      */
     public function delete(string $uuid): void {
         $this->logDebugWithTimer(function () use ($uuid) {
-            parent::deleteContents([], "{$this->getEndpointUrl()}/" . rawurlencode($uuid), 204);
+            parent::deleteContents([], "{$this->getEndpointUrl()}/" . self::pathSegment($uuid), 204);
         }, "Deleting RestHook (UUID: {$uuid})");
     }
 
@@ -99,7 +99,7 @@ class RestHooksEndpoint extends ClientScopedEndpointAbstract implements Searchab
      */
     public function test(string $uuid): void {
         $this->logDebugWithTimer(function () use ($uuid) {
-            parent::postContents([], ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/" . rawurlencode($uuid) . '/test', 202);
+            parent::postContents([], ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/" . self::pathSegment($uuid) . '/test', 202);
         }, "Testing RestHook (UUID: {$uuid})");
     }
 }

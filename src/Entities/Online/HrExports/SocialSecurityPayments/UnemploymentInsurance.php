@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\SocialSecurityPayments;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -23,23 +23,23 @@ use Psr\Log\LoggerInterface;
 class UnemploymentInsurance extends NamedEntity {
     use MoneyAccessorTrait;
 
-    protected float $unemployment_insurance_monthly_contribution_employer;
+    protected ?float $unemployment_insurance_monthly_contribution_employer;
 
-    protected float $unemployment_insurance_employers_contribution_non_recurring_payment;
+    protected ?float $unemployment_insurance_employers_contribution_non_recurring_payment;
 
-    protected float $unemployment_insurance_employees_contribution_non_recurring_payment;
+    protected ?float $unemployment_insurance_employees_contribution_non_recurring_payment;
 
-    protected float $unemployment_insurance_monthly_contribution_employee;
+    protected ?float $unemployment_insurance_monthly_contribution_employee;
 
-    protected float $unemployment_insurance_gross;
+    protected ?float $unemployment_insurance_gross;
 
-    protected float $unemployment_insurance_gross_non_recurring_payment;
+    protected ?float $unemployment_insurance_gross_non_recurring_payment;
 
-    protected float $unemployment_insurance_gross_monthly_contribution;
+    protected ?float $unemployment_insurance_gross_monthly_contribution;
 
-    protected float $unemployment_insurance_employees_contribution_total;
+    protected ?float $unemployment_insurance_employees_contribution_total;
 
-    protected float $unemployment_insurance_employer_contribution_total;
+    protected ?float $unemployment_insurance_employer_contribution_total;
 
     /**
      * @param array<string, mixed>|object|null $data

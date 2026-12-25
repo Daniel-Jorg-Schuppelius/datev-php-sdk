@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\EmployeeCapacities;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class EmployeeCapacityID extends ID {
+class EmployeeCapacityID extends StringID {
     /**
      * @param mixed $data
      */

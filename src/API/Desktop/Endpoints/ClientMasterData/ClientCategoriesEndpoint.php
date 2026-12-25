@@ -26,9 +26,14 @@ class ClientCategoriesEndpoint extends EndpointAbstract implements SearchableEnd
 
     protected ClientID $clientID;
 
-    public function __construct(ApiClientInterface $client, ?LoggerInterface $logger = null, ClientID $clientID = new ClientID) {
+    /**
+     * Nur searchByClient() und get() brauchen den Mandanten; search() liest alle Zuordnungen.
+     */
+    public function __construct(ApiClientInterface $client, ?LoggerInterface $logger = null, ?ClientID $clientID = null) {
         parent::__construct($client, $logger);
-        $this->clientID = $clientID;
+        if ($clientID !== null) {
+            $this->clientID = $clientID;
+        }
     }
 
     /**
@@ -40,7 +45,7 @@ class ClientCategoriesEndpoint extends EndpointAbstract implements SearchableEnd
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -83,6 +88,10 @@ class ClientCategoriesEndpoint extends EndpointAbstract implements SearchableEnd
     }
 
     public function getClientID(): ClientID {
+        if (!isset($this->clientID)) {
+            $this->logErrorAndThrow(InvalidArgumentException::class, 'Client ID is required');
+        }
+
         return $this->clientID;
     }
 
@@ -91,7 +100,7 @@ class ClientCategoriesEndpoint extends EndpointAbstract implements SearchableEnd
     }
 
     protected function getEndpointUrl(): string {
-        return str_replace('{client-id}', $this->clientID->toString(), parent::getEndpointUrl());
+        return str_replace('{client-id}', self::pathSegment($this->getClientID()->toString()), parent::getEndpointUrl());
     }
 
     /**
@@ -99,7 +108,7 @@ class ClientCategoriesEndpoint extends EndpointAbstract implements SearchableEnd
      */
     public function updateForClient(ID $clientId, ClientCategories $clientCategories): bool {
         return $this->logDebugWithTimer(
-            fn () => parent::putContents($clientCategories->toArray(), [], "{$this->getServiceUrl()}/clients/{$clientId->toString()}/client-categories", 204) === 'success',
+            fn () => parent::putContents(self::payload($clientCategories), [], "{$this->getServiceUrl()}/clients/{$this->pathSegment($clientId->toString())}/client-categories", 204) === 'success',
             "Updating ClientCategories (Client: {$clientId->toString()})"
         );
     }

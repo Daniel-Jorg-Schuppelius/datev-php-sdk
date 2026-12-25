@@ -12,24 +12,24 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\AccountPostings;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Anzahlungsinformationen einer Buchung.
  */
 class AdvancePayment extends NamedEntity {
-    protected string $euMemberState;
+    protected ?string $euMemberState;
 
-    protected float $euTaxRate;
+    protected ?float $euTaxRate;
 
-    protected string $orderNumber;
+    protected ?string $orderNumber;
 
-    protected string $recordType;
+    protected ?string $recordType;
 
-    protected int $revenueAccount;
+    protected ?int $revenueAccount;
 
-    protected int $taxKey;
+    protected ?int $taxKey;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Data\Individual;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class IndividualDatum extends NamedEntity implements IdentifiableNamedEntityInterface {
     private const FIELD_SETS = 8;
 
-    protected IndividualDatumID $id;
+    protected ?IndividualDatumID $id;
     /**
      * Feldsatz n der Spec (long_field_name{n} …) unter dem Schlüssel n - 1; fehlende Sätze bleiben Lücken.
      *
@@ -36,48 +36,41 @@ class IndividualDatum extends NamedEntity implements IdentifiableNamedEntityInte
         parent::__construct($data, $logger);
     }
 
-    public function getID(): IndividualDatumID {
-        return $this->id;
+    public function getID(): ?IndividualDatumID {
+        return $this->id ?? null;
     }
 
     /**
-     * @param mixed $data
+     * @param array<string, mixed>|object $data
      */
-    public function setData($data): NamedEntityInterface {
-        if (is_array($data)) {
-            if (isset($data['id'])) {
-                $this->id = new IndividualDatumID($data['id']);
+    public function setData(array|object $data): NamedEntityInterface {
+        $data = $data instanceof NamedEntityInterface ? $data->toArray() : (array) $data;
+        $records = [];
+
+        for ($number = 1; $number <= self::FIELD_SETS; $number++) {
+            $suffix = $number === 1 ? '' : (string) $number;
+            $record = [];
+            foreach (['long_field_name', 'short_field_name', 'date', 'amount'] as $field) {
+                if (array_key_exists($field . $suffix, $data)) {
+                    $record[$field] = $data[$field . $suffix];
+                    unset($data[$field . $suffix]);
+                }
             }
 
-            $this->data = [];
-
-            for ($number = 1; $number <= self::FIELD_SETS; $number++) {
-                $suffix = $number === 1 ? '' : (string) $number;
-                $keys = ["long_field_name{$suffix}", "short_field_name{$suffix}", "date{$suffix}", "amount{$suffix}"];
-
-                if ($number > 1 && array_intersect($keys, array_keys($data)) === []) {
-                    continue;
-                }
-
-                $this->data[$number - 1] = new IndividualDatumRecord([
-                    'long_field_name' => $data[$keys[0]] ?? null,
-                    'short_field_name' => $data[$keys[1]] ?? null,
-                    'date' => $data[$keys[2]] ?? null,
-                    'amount' => isset($data[$keys[3]]) ? (float) $data[$keys[3]] : null,
-                ], self::$logger);
+            if ($record !== []) {
+                $records[$number - 1] = new IndividualDatumRecord($record, self::$logger);
             }
         }
 
-        return $this;
+        return parent::setData(['data' => $records] + $data);
     }
 
     /**
      * @return array<array-key, mixed>
      */
     public function toArray(): array {
-        $result = [
-            'id' => $this->getID()->toString(),
-        ];
+        $id = $this->getID()?->toString();
+        $result = $id === null ? [] : ['id' => $id];
 
         foreach ($this->data ?? [] as $index => $record) {
             $suffix = $index === 0 ? '' : (string) ($index + 1);

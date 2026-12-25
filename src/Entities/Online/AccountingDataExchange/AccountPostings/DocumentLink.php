@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\AccountPostings;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Verknüpfung einer Buchung mit einem Beleg (z. B. in Belege online).
  */
 class DocumentLink extends NamedEntity {
-    protected string $sourceSystem;
+    protected ?string $sourceSystem;
 
-    protected string $documentGuid;
+    protected ?string $documentGuid;
 
     /**
      * @param array<string, mixed>|object|null $data

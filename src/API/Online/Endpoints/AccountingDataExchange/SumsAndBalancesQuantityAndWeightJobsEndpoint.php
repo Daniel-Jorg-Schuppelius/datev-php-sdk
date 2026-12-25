@@ -24,7 +24,7 @@ class SumsAndBalancesQuantityAndWeightJobsEndpoint extends ClientScopedEndpointA
 
     public function getResult(string $jobId): ?SumsAndBalancesQuantityAndWeightList {
         return $this->logDebugWithTimer(function () use ($jobId) {
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode($jobId);
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($jobId);
             $response = $this->requestResponse('GET', $urlPath, ['headers' => ['Accept' => 'application/x-ndjson']], 200);
             $rows = $this->parseNdjson((string) $response->getBody());
 

@@ -37,7 +37,7 @@ abstract class AccountingClientsEndpointAbstract extends EndpointAbstract {
         $id = $clientId instanceof ID ? $clientId->toString() : (string) $clientId;
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($id));
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id));
 
             if (empty($response) || $response === '[]') {
                 return null;

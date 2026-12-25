@@ -12,14 +12,14 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\Jobs;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Referenz auf einen asynchronen Export-Job (202-Antwort).
  */
 class Job extends NamedEntity {
-    protected string $jobId;
+    protected ?string $jobId;
 
     /**
      * @param array<string, mixed>|object|null $data

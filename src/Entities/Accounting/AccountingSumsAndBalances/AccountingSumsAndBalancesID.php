@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\AccountingSumsAndBalances;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class AccountingSumsAndBalancesID extends ID {
+class AccountingSumsAndBalancesID extends StringID {
     /**
      * @param mixed $data
      */

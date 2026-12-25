@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExchange\Jobs;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Online\HrExchange\Errors\ExchangeErrors;
 use Psr\Log\LoggerInterface;
 
@@ -20,12 +20,12 @@ use Psr\Log\LoggerInterface;
  * Ergebnis eines Lese-Jobs; exchangeObjects enthält die Rohdaten des angefragten Ressourcentyps.
  */
 class JobResult extends NamedEntity {
-    protected string $httpStatus;
+    protected ?string $httpStatus;
 
     /** @var array<int, mixed> */
-    protected array $exchangeObjects;
+    protected ?array $exchangeObjects;
 
-    protected ExchangeErrors $errors;
+    protected ?ExchangeErrors $errors;
 
     /**
      * @param array<string, mixed>|object|null $data

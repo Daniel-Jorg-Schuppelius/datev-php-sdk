@@ -12,13 +12,18 @@ declare(strict_types=1);
 
 namespace Datev\Entities\PublicSector\Meters;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class MeterLocalization extends NamedEntity {
+    use DateOnlyFormat;
+
     protected ?string $is_located;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $location_description;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $building;
     protected ?DateTime $last_replacement_date;
     protected ?string $last_replacement_reason;
@@ -37,10 +42,12 @@ class MeterLocalization extends NamedEntity {
         return $this->is_located ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getLocationDescription(): ?string {
         return $this->location_description ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getBuilding(): ?string {
         return $this->building ?? null;
     }
@@ -55,5 +62,13 @@ class MeterLocalization extends NamedEntity {
 
     public function getReadingDistrict(): ?string {
         return $this->reading_district ?? null;
+    }
+
+    public function getLastReplacementReason(): ?string {
+        return $this->last_replacement_reason ?? null;
+    }
+
+    public function getComment(): ?string {
+        return $this->comment ?? null;
     }
 }

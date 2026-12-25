@@ -59,7 +59,7 @@ class SocialInsuranceEndpoint extends PayrollEndpointAbstract implements Searcha
 
     public function update(ID $employeeId, SocialInsurance $socialInsurance): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $socialInsurance) {
-            return parent::putContents($socialInsurance->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+            return parent::putContents(self::payload($socialInsurance), [], $this->employeeUrl($employeeId), 204) === 'success';
         }, "Updating SocialInsurance for Employee (ID: {$employeeId->toString()})");
     }
 

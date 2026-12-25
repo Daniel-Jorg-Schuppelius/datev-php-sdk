@@ -30,7 +30,7 @@ class ExpensePostingsEndpoint extends EndpointAbstract implements SearchableEndp
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/expensepostings/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/expensepostings/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -45,7 +45,7 @@ class ExpensePostingsEndpoint extends EndpointAbstract implements SearchableEndp
      */
     public function getForOrder(int $orderId, array $queryParams = []): ?ExpensePostings {
         return $this->logDebugWithTimer(function () use ($orderId, $queryParams) {
-            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$orderId}/expensepostings");
+            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$this->pathSegment($orderId)}/expensepostings");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -77,10 +77,11 @@ class ExpensePostingsEndpoint extends EndpointAbstract implements SearchableEndp
     public function create(int $orderId, int $suborderId, ExpensePosting $expensePosting, array $queryParams = []): bool {
         return $this->logDebugWithTimer(function () use ($orderId, $suborderId, $expensePosting, $queryParams) {
             // automaticintegration und deletemassdataonfailure sind Query-Parameter; nie wiederholen, sonst doppelte Auslagen.
-            $urlPath = self::withQuery("{$this->getEndpointUrl()}/{$orderId}/suborders/{$suborderId}/expensepostings", $queryParams);
-            $response = parent::postContents($expensePosting->toArray(), ['retry_non_idempotent' => false], $urlPath);
+            $urlPath = self::withQuery("{$this->getEndpointUrl()}/{$this->pathSegment($orderId)}/suborders/{$this->pathSegment($suborderId)}/expensepostings", $queryParams);
+            parent::postContents(self::payload($expensePosting), ['retry_non_idempotent' => false], $urlPath);
 
-            return $response !== '';
+            // Laut Spec 201 ohne Body; einen anderen Status meldet postContents() als Ausnahme.
+            return true;
         }, "Creating ExpensePosting for Order (ID: {$orderId}, Suborder: {$suborderId})");
     }
 }

@@ -12,13 +12,14 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Diagnostics\EchoResponse;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class EchoResponse extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected EchoResponseID $id;
-    protected string $echo_message;
+    protected ?EchoResponseID $id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
+    protected ?string $echo_message;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -27,10 +28,11 @@ class EchoResponse extends NamedEntity implements IdentifiableNamedEntityInterfa
         parent::__construct($data, $logger);
     }
 
-    public function getID(): EchoResponseID {
-        return $this->id;
+    public function getID(): ?EchoResponseID {
+        return $this->id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getEchoMessage(): ?string {
         return $this->echo_message ?? null;
     }

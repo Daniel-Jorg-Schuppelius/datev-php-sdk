@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\CashRegister\TseLogs;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -21,9 +21,9 @@ use Psr\Log\LoggerInterface;
 class TseLogInfo extends NamedEntity {
     protected string $serial_number;
 
-    protected int $max_signature_counter;
+    protected ?int $max_signature_counter;
 
-    protected string $custom_field;
+    protected ?string $custom_field;
 
     /**
      * @param array<string, mixed>|object|null $data

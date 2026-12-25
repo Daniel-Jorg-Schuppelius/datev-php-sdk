@@ -12,22 +12,22 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\MasterData;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Anschrift des Arbeitnehmers.
  */
 class EmployeeAddress extends NamedEntity {
-    protected string $street;
+    protected ?string $street;
 
-    protected string $house_number;
+    protected ?string $house_number;
 
-    protected string $country;
+    protected ?string $country;
 
-    protected string $zip_code;
+    protected ?string $zip_code;
 
-    protected string $city;
+    protected ?string $city;
 
     /**
      * @param array<string, mixed>|object|null $data

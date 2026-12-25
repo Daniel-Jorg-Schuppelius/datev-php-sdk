@@ -27,7 +27,7 @@ class CostCentersEndpoint extends PayrollEndpointAbstract implements SearchableE
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -55,7 +55,7 @@ class CostCentersEndpoint extends PayrollEndpointAbstract implements SearchableE
 
     public function update(ID $id, CostCenter $costCenter): bool {
         return $this->logDebugWithTimer(function () use ($id, $costCenter) {
-            return parent::putContents($costCenter->toArray(), [], $this->resourceUrl($id), 204) === 'success';
+            return parent::putContents(self::payload($costCenter), [], $this->resourceUrl($id), 204) === 'success';
         }, "Updating CostCenter (ID: {$id->toString()})");
     }
 

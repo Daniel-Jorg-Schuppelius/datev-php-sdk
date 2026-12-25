@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\Addresses;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class AddressUsageType extends NamedEntity {

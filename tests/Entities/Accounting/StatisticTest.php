@@ -26,7 +26,7 @@ class StatisticTest extends EntityTest {
 
         $statistic = new Statistic($data);
         $this->assertInstanceOf(Statistic::class, $statistic);
-        $this->assertSame(1, $statistic->getID()->getValue());
+        $this->assertSame(1, $statistic->getID()?->getValue());
     }
 
     public function test_create_statistics(): void {

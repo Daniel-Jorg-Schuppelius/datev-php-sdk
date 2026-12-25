@@ -21,9 +21,15 @@
     }
   },
   "require": {
-    "php": ">=8.2 <8.6",
-    "daniel-jorg-schuppelius/php-api-toolkit": "^2.13",
-    "dschuppelius/php-common-toolkit": "^2.14"
+    "php": ">=8.2 <8.7",
+    "ext-ctype": "*",
+    "ext-json": "*",
+    "ext-mbstring": "*",
+    "daniel-jorg-schuppelius/php-api-toolkit": "^2.14",
+    "dschuppelius/php-common-toolkit": "^2.14",
+    "guzzlehttp/guzzle": "^7.10 || ^8.0",
+    "psr/http-message": "^1.1 || ^2.0",
+    "psr/log": "^3.0"
   },
   "autoload-dev": {
     "psr-4": {
@@ -31,7 +37,7 @@
     }
   },
   "require-dev": {
-    "phpunit/phpunit": "^11.3@dev",
+    "phpunit/phpunit": "^11.5",
     "laravel/pint": "^1.27",
     "phpstan/phpstan": "^2.1"
   },

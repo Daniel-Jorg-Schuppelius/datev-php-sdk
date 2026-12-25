@@ -27,7 +27,7 @@ class SchemasEndpoint extends EndpointAbstract {
     public function getById(?string $schemaId = null): ScimSchema|ScimSchemas|null {
         if (!is_null($schemaId)) {
             return $this->logDebugWithTimer(function () use ($schemaId) {
-                $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . urlencode($schemaId));
+                $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($schemaId));
 
                 if (empty($response) || $response === '[]') {
                     return null;

@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Law\Employees;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Enums\Status;
 use Psr\Log\LoggerInterface;
 

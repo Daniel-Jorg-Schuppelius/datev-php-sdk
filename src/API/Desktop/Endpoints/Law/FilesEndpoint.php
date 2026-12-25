@@ -32,7 +32,7 @@ class FilesEndpoint extends EndpointAbstract implements SearchableEndpointInterf
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -59,23 +59,21 @@ class FilesEndpoint extends EndpointAbstract implements SearchableEndpointInterf
     }
 
     /**
+     * Vorblatt der Akte als HTML; eine JSON-Fassung kennt die Spec nicht.
+     *
      * @param array<string, mixed> $queryParams
      */
     public function getReferenceSheet(ID $id, array $queryParams = []): ?string {
         return $this->logDebugWithTimer(function () use ($id, $queryParams) {
-            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$id->toString()}/reference-sheet");
+            $response = parent::getContents($queryParams, ['headers' => ['Accept' => 'text/html']], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}/reference-sheet");
 
-            if (empty($response)) {
-                return null;
-            }
-
-            return $response;
+            return $response === '' ? null : $response;
         }, "Fetching ReferenceSheet for LawFile (ID: {$id->toString()})");
     }
 
     public function getLevelsOfJurisdiction(ID $id): ?LevelsOfJurisdiction {
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}/levels-of-jurisdiction");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}/levels-of-jurisdiction");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -87,7 +85,7 @@ class FilesEndpoint extends EndpointAbstract implements SearchableEndpointInterf
 
     public function getCustomFields(ID $id): ?CustomFields {
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}/custom-fields");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}/custom-fields");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -99,7 +97,7 @@ class FilesEndpoint extends EndpointAbstract implements SearchableEndpointInterf
 
     public function getParties(ID $id): ?Parties {
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}/parties");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}/parties");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -111,7 +109,7 @@ class FilesEndpoint extends EndpointAbstract implements SearchableEndpointInterf
 
     public function getPartyCustomFields(ID $fileId, PartyID $partyId): ?CustomFields {
         return $this->logDebugWithTimer(function () use ($fileId, $partyId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$fileId->toString()}/parties/{$partyId->toString()}/custom-fields");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($fileId->toString())}/parties/{$this->pathSegment($partyId->toString())}/custom-fields");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -123,7 +121,7 @@ class FilesEndpoint extends EndpointAbstract implements SearchableEndpointInterf
 
     public function getBudget(ID $id): ?Budget {
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}/budget");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}/budget");
 
             if (empty($response) || $response === '[]') {
                 return null;

@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\ClientGroupTypes;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class ClientGroupType extends NamedEntity implements IdentifiableNamedEntityInterface {
     use DateOnlyFormat;
 
-    protected ClientGroupTypeID $id;
+    protected ?ClientGroupTypeID $id;
     protected ?string $name;
     protected ?string $note;
     protected string $short_name;
@@ -34,8 +34,8 @@ class ClientGroupType extends NamedEntity implements IdentifiableNamedEntityInte
         parent::__construct($data, $logger);
     }
 
-    public function getID(): ClientGroupTypeID {
-        return $this->id;
+    public function getID(): ?ClientGroupTypeID {
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {
@@ -46,8 +46,8 @@ class ClientGroupType extends NamedEntity implements IdentifiableNamedEntityInte
         return $this->note ?? null;
     }
 
-    public function getShortName(): string {
-        return $this->short_name;
+    public function getShortName(): ?string {
+        return $this->short_name ?? null;
     }
 
     public function getTimestamp(): ?DateTime {

@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\VariousAddresses;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Accounting\Banks\Banks;
 use Datev\Entities\Accounting\BusinessPartners\{IndividualFields, LegalPerson, NaturalPerson, NotSpecifiedPerson};
 use Datev\Entities\ClientMasterData\Addresses\Addresses;
@@ -22,7 +22,7 @@ use Datev\Entities\ClientMasterData\Communications\Communications;
 use Psr\Log\LoggerInterface;
 
 class VariousAddress extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected VariousAddressID $id;
+    protected ?VariousAddressID $id;
     protected ?int $account_number;
     protected ?Addresses $addresses;
     protected ?string $business_partner_number;
@@ -47,8 +47,8 @@ class VariousAddress extends NamedEntity implements IdentifiableNamedEntityInter
         parent::__construct($data, $logger);
     }
 
-    public function getID(): VariousAddressID {
-        return $this->id;
+    public function getID(): ?VariousAddressID {
+        return $this->id ?? null;
     }
 
     public function getAccountNumber(): ?int {
