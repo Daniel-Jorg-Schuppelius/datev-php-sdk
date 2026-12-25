@@ -3,7 +3,7 @@
 Was Aufrufer bemerken. Ältere Stände: siehe
 [Tags auf GitHub](https://github.com/daniel-jorg-schuppelius/datev-php-sdk/tags).
 
-## Unveröffentlicht
+## 1.5.0 (2026-12-25)
 
 ### Sicherheit
 
