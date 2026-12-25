@@ -46,5 +46,6 @@ Was Aufrufer bemerken. Ältere Stände: siehe
 ### Voraussetzungen
 
 - PHP 8.6 ist zugelassen.
+- `php-api-toolkit` ab 2.14.
 - Direkt genutzte Pakete und Erweiterungen (Guzzle, PSR, ctype, json, mbstring) sind
   deklariert.

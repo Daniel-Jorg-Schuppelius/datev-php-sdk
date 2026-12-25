@@ -483,7 +483,7 @@ JSON-Schlüssel, die kein PHP-Bezeichner sind (`$ref`, die SCIM-Erweiterungen `u
 
 ## 📖 Abhängigkeiten
 
-- [php-api-toolkit](https://github.com/daniel-jorg-schuppelius/php-api-toolkit) (^2.13) - Basis-Klassen für Clients, Endpoints und Entities, Query-Kodierung nach OpenAPI
+- [php-api-toolkit](https://github.com/daniel-jorg-schuppelius/php-api-toolkit) (^2.14) - Basis-Klassen für Clients, Endpoints und Entities, Query-Kodierung nach OpenAPI
 - [php-common-toolkit](https://github.com/DSchuppelius/php-common-toolkit) (^2.14) - Wertobjekte (`Money`), Helfer für Zahlen und Daten
 - [GuzzleHttp](https://github.com/guzzle/guzzle) - HTTP Client
 - [PSR-3 Logger](https://www.php-fig.org/psr/psr-3/) - Logging-Interface

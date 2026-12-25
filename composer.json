@@ -25,7 +25,7 @@
     "ext-ctype": "*",
     "ext-json": "*",
     "ext-mbstring": "*",
-    "daniel-jorg-schuppelius/php-api-toolkit": "^2.13",
+    "daniel-jorg-schuppelius/php-api-toolkit": "^2.14",
     "dschuppelius/php-common-toolkit": "^2.14",
     "guzzlehttp/guzzle": "^7.10 || ^8.0",
     "psr/http-message": "^1.1 || ^2.0",
