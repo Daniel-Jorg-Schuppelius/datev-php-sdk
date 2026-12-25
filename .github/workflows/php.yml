@@ -14,16 +14,18 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    # Haengender Lauf blockiert sonst bis zur GitHub-Grenze von 6 Stunden
+    timeout-minutes: 30
 
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['8.2', '8.3', '8.4', '8.5']
+        php-version: ['8.2', '8.3', '8.4', '8.5', '8.6']
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Set up PHP
-      uses: shivammathur/setup-php@v2
+      uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
       with:
         php-version: ${{ matrix.php-version }}
 
@@ -32,7 +34,7 @@ jobs:
 
     - name: Cache Composer packages
       id: composer-cache
-      uses: actions/cache@v3
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: vendor
         key: ${{ runner.os }}-php-${{ matrix.php-version }}-${{ hashFiles('**/composer.lock') }}
@@ -41,6 +43,12 @@ jobs:
 
     - name: Install dependencies
       run: composer install --prefer-dist --no-progress --no-interaction
+
+    # Bricht bei bekannten Sicherheitsluecken in den Laufzeit-Abhaengigkeiten
+    # ab; aufgegebene Pakete werden nur gemeldet. require-dev laeuft nur hier
+    # und lokal, dessen Aktualisierung kommt ueber Dependabot.
+    - name: Audit dependencies
+      run: composer audit --no-dev --abandoned=report
 
     - name: Dump Autoload
       run: composer dump-autoload -o
@@ -56,3 +64,77 @@ jobs:
 
     - name: Run test suite
       run: composer run-script test
+
+  # Das Lock steht auf Guzzle 8. Anwendungen, die ein anderes Paket auf Guzzle 7
+  # haelt, bekommen dieselbe Zusage: die Testsuite laeuft auch dort.
+  guzzle-7:
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    name: Tests mit Guzzle 7
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Set up PHP
+      uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      with:
+        php-version: '8.5'
+
+    - name: Install dependencies with Guzzle 7
+      run: composer update guzzlehttp/guzzle guzzlehttp/psr7 guzzlehttp/promises --with "guzzlehttp/guzzle:^7.10" --with-all-dependencies --prefer-dist --no-progress --no-interaction
+
+    - name: Run test suite
+      run: composer run-script test
+
+  # Geheimnis-Suche: gitleaks prueft die Commits, die ein Push bzw. Pull Request
+  # neu bringt. Die eigenen define()-Regeln stehen in .gitleaks.toml. Ohne
+  # Vergleichsstand (neuer Zweig, force-push) laeuft die ganze Historie.
+  gitleaks:
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    name: Geheimnis-Suche (gitleaks)
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+
+    # Release-Archiv statt gitleaks-action: Version und Pruefsumme stehen hier
+    # fest, und kein Fremdcode bekommt den GITHUB_TOKEN zu sehen.
+    - name: Install gitleaks
+      env:
+        GITLEAKS_VERSION: '8.30.1'
+        GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+      run: |
+        archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+        mkdir -p "$RUNNER_TEMP/gitleaks"
+        curl -sSfL -o "$RUNNER_TEMP/$archive" \
+          "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+        echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+        tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/gitleaks" gitleaks
+        echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+
+    # Funde erscheinen nur geschwaerzt (--redact) im Log.
+    - name: Scan new commits
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        PUSH_BEFORE: ${{ github.event.before }}
+        PR_BASE: ${{ github.event.pull_request.base.sha }}
+        PR_HEAD: ${{ github.event.pull_request.head.sha }}
+      run: |
+        range=""
+        if [ "$EVENT_NAME" = "pull_request" ]; then
+          range="${PR_BASE}..${PR_HEAD}"
+        elif [ "$EVENT_NAME" = "push" ] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+          range="${PUSH_BEFORE}..${GITHUB_SHA}"
+        fi
+        if [ -n "$range" ]; then
+          echo "Pruefe die neuen Commits ${range}"
+          gitleaks git --redact --no-banner --verbose --log-opts="$range" .
+        else
+          echo "Kein Vergleichsstand - pruefe die ganze Historie"
+          gitleaks git --redact --no-banner --verbose .
+        fi

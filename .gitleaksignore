@@ -1,0 +1,5 @@
+# Liste der Rechtsformen in der OpenAPI-Beschreibung des Herstellers, kein Schluessel.
+1167dea618e6860066cee18328506681853cd9d2:docs/OpenAPI/Online/master-data_master-clients-3.1.25.json:generic-api-key:2630
+1167dea618e6860066cee18328506681853cd9d2:docs/OpenAPI/Online/master-data_master-clients-3.1.25.json:generic-api-key:5976
+# Erfundener Schluessel im Test zur Log-Schwaerzung.
+1167dea618e6860066cee18328506681853cd9d2:tests/Endpoints/Online/SmartTransferInbound/SmartTransferInboundEndpointsTest.php:generic-api-key:198

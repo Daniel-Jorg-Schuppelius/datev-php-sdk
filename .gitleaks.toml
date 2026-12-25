@@ -1,0 +1,36 @@
+# Geheimnis-Suche, ausgefuehrt vom CI-Job "gitleaks" (.github/workflows/php.yml).
+# Die Standardregeln von gitleaks bleiben aktiv. Dazu kommen zwei eigene Regeln
+# fuer define()-Konstanten mit einem Geheimnis als Literal: die Standardregel
+# "generic-api-key" uebersieht diese Form, weil zwischen Name und Wert ein
+# Komma steht.
+#
+# Ein bewusster Testwert bekommt auf derselben Zeile den Kommentar
+# "gitleaks:allow". Bekannte Altfunde der Historie gehoeren ohne Wert in
+# .gitleaksignore.
+
+title = "datev-php-sdk"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "php-define-credential"
+description = "PHP define() mit Passwort, Secret oder DSN als Literal"
+regex = '''(?i)define\(\s*['"][a-z0-9_]*(?:pass|pwd|secret|dsn)[a-z0-9_]*['"]\s*,\s*['"]([^'"]+)'''
+secretGroup = 1
+keywords = ["define"]
+
+# Key/Token im Namen (z. B. define("X_API_Key", "...")): nur mit einem Wert, der
+# nach Schluessel aussieht - sonst traefe die Regel jeden Cache- oder Array-Key.
+[[rules]]
+id = "php-define-key-token"
+description = "PHP define() mit Key oder Token als Literal"
+regex = '''(?i)define\(\s*['"][a-z0-9_]*(?:key|token)[a-z0-9_]*['"]\s*,\s*['"]([^'"\s]{16,})'''
+secretGroup = 1
+entropy = 3.0
+keywords = ["define"]
+
+# Ein Wert ganz ohne Ziffer ist ein Bezeichner (Kopfzeilenname, Praefix), kein Schluessel.
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = ['''^[^0-9]*$''']
