@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\PublicSector\Common;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Location extends NamedEntity {
@@ -21,9 +21,11 @@ class Location extends NamedEntity {
     protected ?string $address_appendix;
     protected ?string $street;
     protected ?string $street_number;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $house_number;
     protected ?string $district;
     protected ?string $postal_code;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $zip_code;
     protected ?string $city;
     protected ?string $farmland;
@@ -61,11 +63,33 @@ class Location extends NamedEntity {
         return $this->city ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getHouseNumber(): ?string {
         return $this->house_number ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getZipCode(): ?string {
         return $this->zip_code ?? null;
+    }
+
+    public function getAddressAppendix(): ?string {
+        return $this->address_appendix ?? null;
+    }
+
+    public function getDistrict(): ?string {
+        return $this->district ?? null;
+    }
+
+    public function getFarmland(): ?string {
+        return $this->farmland ?? null;
+    }
+
+    public function getFarmlandNumber(): ?string {
+        return $this->farmland_number ?? null;
+    }
+
+    public function getCadastralNumber(): ?string {
+        return $this->cadastral_number ?? null;
     }
 }

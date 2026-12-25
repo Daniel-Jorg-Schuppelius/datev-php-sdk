@@ -42,7 +42,7 @@ class ImportEndpoint extends ClientScopedEndpointAbstract {
     ): ?JobLocation {
         return $this->logDebugWithTimer(function () use ($file, $filename, $source, $requestId, $applicationName, $applicationVersion, $applicationVendor) {
             $multipart = [['name' => 'file', 'contents' => $file, 'filename' => $filename, 'headers' => ['Content-Type' => 'application/xml']]];
-            foreach ($source->toArray() as $name => $value) {
+            foreach (self::payload($source) as $name => $value) {
                 $multipart[] = ['name' => $name, 'contents' => (string) $value];
             }
 

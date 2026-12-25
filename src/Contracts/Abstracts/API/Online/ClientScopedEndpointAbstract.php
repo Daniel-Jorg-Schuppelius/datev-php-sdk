@@ -50,7 +50,7 @@ abstract class ClientScopedEndpointAbstract extends EndpointAbstract {
             self::logErrorAndThrow(InvalidArgumentException::class, 'Client-ID is required (Class: ' . static::class . ')');
         }
 
-        $url = str_replace('{client-id}', rawurlencode($clientId), parent::getEndpointUrl());
+        $url = str_replace('{client-id}', self::pathSegment($clientId), parent::getEndpointUrl());
 
         return rtrim($url, '/');
     }

@@ -12,23 +12,34 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\ChargeRates;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Entities\OrderManagement\IntegerID;
 use Psr\Log\LoggerInterface;
 
 class ChargeRate extends NamedEntity {
-    protected ?GUID $id;
+    protected ?IntegerID $id;
     protected ?GUID $employee_id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?DateTime $valid_from;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $charge_rate_1;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $charge_rate_2;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $charge_rate_3;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $charge_rate_4;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $charge_rate_5;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $charge_rate_6;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $charge_rate_7;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $charge_rate_8;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $charge_rate_9;
     protected ?int $charge_rate_number;
     protected ?int $employee_number;
@@ -64,14 +75,17 @@ class ChargeRate extends NamedEntity {
         return $this->employee_id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getValidFrom(): ?DateTime {
         return $this->valid_from ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getChargeRate1(): ?float {
         return $this->charge_rate_1 ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getChargeRate2(): ?float {
         return $this->charge_rate_2 ?? null;
     }

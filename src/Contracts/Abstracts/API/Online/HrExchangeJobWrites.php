@@ -16,7 +16,8 @@ use Datev\Entities\Online\HrExchange\Jobs\Job;
 
 /**
  * Gemeinsamer Schreibhelfer für hr:exchange: alle Schreiboperationen
- * antworten asynchron (202) mit einem Job-Objekt.
+ * antworten asynchron (202) mit einem Job-Objekt. Jeder Aufruf startet einen
+ * eigenen Job und wird deshalb nie wiederholt, auch PUT und DELETE nicht.
  */
 trait HrExchangeJobWrites {
     /**
@@ -25,12 +26,9 @@ trait HrExchangeJobWrites {
      * @param array<string, string> $headers
      */
     protected function writeJob(string $method, ?string $urlPath, array $data = [], int|array $expectedStatusCodes = 202, array $headers = []): ?Job {
-        $options = [];
+        $options = ['idempotent' => false, 'retry_non_idempotent' => false];
         if ($method !== 'DELETE') {
             $options['json'] = $data;
-        }
-        if ($method === 'POST') {
-            $options['retry_non_idempotent'] = false;
         }
         if (!empty($headers)) {
             $options['headers'] = $headers;

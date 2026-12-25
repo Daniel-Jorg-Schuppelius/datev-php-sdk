@@ -12,12 +12,17 @@ declare(strict_types=1);
 
 namespace Datev\Entities\PublicSector\TransactionMeterReadings;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class TransactionMeterReadingData extends NamedEntity {
+    use DateOnlyFormat;
+
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $meter_id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $identification_number;
     protected ?DateTime $date;
     protected ?float $value;
@@ -41,10 +46,12 @@ class TransactionMeterReadingData extends NamedEntity {
         parent::__construct($data, $logger);
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getMeterId(): ?string {
         return $this->meter_id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getIDentificationNumber(): ?string {
         return $this->identification_number ?? null;
     }

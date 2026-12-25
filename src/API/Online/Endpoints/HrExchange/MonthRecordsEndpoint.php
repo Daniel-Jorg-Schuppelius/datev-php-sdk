@@ -31,7 +31,7 @@ class MonthRecordsEndpoint extends ClientScopedEndpointAbstract {
      * @param MonthRecord|array<string, mixed> $monthRecord
      */
     public function createForClient(MonthRecord|array $monthRecord): ?Job {
-        $data = $monthRecord instanceof MonthRecord ? $monthRecord->toArray() : $monthRecord;
+        $data = $monthRecord instanceof MonthRecord ? self::payload($monthRecord) : $monthRecord;
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('POST', null, $data),
@@ -45,10 +45,10 @@ class MonthRecordsEndpoint extends ClientScopedEndpointAbstract {
      * @param MonthRecord|array<string, mixed> $monthRecord
      */
     public function createForEmployee(int|string $personnelNumber, MonthRecord|array $monthRecord): ?Job {
-        $data = $monthRecord instanceof MonthRecord ? $monthRecord->toArray() : $monthRecord;
+        $data = $monthRecord instanceof MonthRecord ? self::payload($monthRecord) : $monthRecord;
         $urlPath = str_replace(
             '/month-records',
-            '/employees/' . rawurlencode((string) $personnelNumber) . '/month-records',
+            '/employees/' . self::pathSegment($personnelNumber) . '/month-records',
             $this->getEndpointUrl()
         );
 

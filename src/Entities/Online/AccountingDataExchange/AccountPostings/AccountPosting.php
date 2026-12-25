@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\AccountPostings;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Enums\Online\DataExchangeRecordType;
 use Psr\Log\LoggerInterface;
 
@@ -24,85 +24,85 @@ use Psr\Log\LoggerInterface;
 class AccountPosting extends NamedEntity {
     use MoneyAccessorTrait;
 
-    protected int $accountNumber;
+    protected ?int $accountNumber;
 
-    protected int $accountingSequenceId;
+    protected ?int $accountingSequenceId;
 
-    protected int $accountingTransactionKey;
+    protected ?int $accountingTransactionKey;
 
-    protected int $accountingTransactionKey49AdditionalFunction;
+    protected ?int $accountingTransactionKey49AdditionalFunction;
 
-    protected int $accountingTransactionKey49MainFunctionNumber;
+    protected ?int $accountingTransactionKey49MainFunctionNumber;
 
-    protected int $accountingTransactionKey49MainFunctionType;
+    protected ?int $accountingTransactionKey49MainFunctionType;
 
-    protected int $additionalFunctionsForGoodsAndServices;
+    protected ?int $additionalFunctionsForGoodsAndServices;
 
-    protected float $amountCredit;
+    protected ?float $amountCredit;
 
-    protected float $amountDebit;
+    protected ?float $amountDebit;
 
-    protected AdvancePayment $advancePayment;
+    protected ?AdvancePayment $advancePayment;
 
-    protected string $billingReference;
+    protected ?string $billingReference;
 
-    protected float $cashDiscount;
+    protected ?float $cashDiscount;
 
-    protected string $cashDiscountType;
+    protected ?string $cashDiscountType;
 
-    protected int $casesRelatedToGoodsAndServices;
+    protected ?int $casesRelatedToGoodsAndServices;
 
-    protected int $contraAccountNumber;
+    protected ?int $contraAccountNumber;
 
-    protected string $currencyCode;
+    protected ?string $currencyCode;
 
-    protected string $date;
+    protected ?string $date;
 
-    protected string $deliveryDate;
+    protected ?string $deliveryDate;
 
-    protected string $differingTaxationMethod;
+    protected ?string $differingTaxationMethod;
 
-    protected string $documentField1;
+    protected ?string $documentField1;
 
-    protected string $documentField2;
+    protected ?string $documentField2;
 
-    protected DocumentLink $documentLink;
+    protected ?DocumentLink $documentLink;
 
-    protected float $euTaxRate;
+    protected ?float $euTaxRate;
 
-    protected float $euTaxRateForCountryOfOrigin;
+    protected ?float $euTaxRateForCountryOfOrigin;
 
-    protected string $euVatId;
+    protected ?string $euVatId;
 
-    protected string $euVatIdForCountryOfOrigin;
+    protected ?string $euVatIdForCountryOfOrigin;
 
-    protected float $exchangeRate;
+    protected ?float $exchangeRate;
 
-    protected string $followOnPostingType;
+    protected ?string $followOnPostingType;
 
-    protected bool $generalReversal;
+    protected ?bool $generalReversal;
 
-    protected bool $isOpeningBalancePosting;
+    protected ?bool $isOpeningBalancePosting;
 
-    protected string $kostDate;
+    protected ?string $kostDate;
 
-    protected float $kostQuantity;
+    protected ?float $kostQuantity;
 
-    protected string $kost1CostCenterId;
+    protected ?string $kost1CostCenterId;
 
-    protected string $kost2CostCenterId;
+    protected ?string $kost2CostCenterId;
 
-    protected string $markOfOrigin;
+    protected ?string $markOfOrigin;
 
-    protected string $postingDescription;
+    protected ?string $postingDescription;
 
-    protected float $quantity;
+    protected ?float $quantity;
 
-    protected DataExchangeRecordType $recordType;
+    protected ?DataExchangeRecordType $recordType;
 
-    protected float $taxRate;
+    protected ?float $taxRate;
 
-    protected float $weight;
+    protected ?float $weight;
 
     /**
      * @param array<string, mixed>|object|null $data

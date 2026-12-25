@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\Creditors;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Accounting\Banks\Banks;
 use Datev\Entities\Accounting\BusinessPartners\{LegalPerson, NaturalPerson, NotSpecifiedPerson};
 use Datev\Entities\ClientMasterData\Addresses\Addresses;
@@ -22,7 +22,7 @@ use Datev\Entities\ClientMasterData\Communications\Communications;
 use Psr\Log\LoggerInterface;
 
 class Creditor extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected CreditorID $id;
+    protected ?CreditorID $id;
     protected ?int $account_number;
     protected ?string $addressee_id;
     protected ?string $alternative_search_name;
@@ -55,8 +55,8 @@ class Creditor extends NamedEntity implements IdentifiableNamedEntityInterface {
         parent::__construct($data, $logger);
     }
 
-    public function getID(): CreditorID {
-        return $this->id;
+    public function getID(): ?CreditorID {
+        return $this->id ?? null;
     }
 
     public function getAccountNumber(): ?int {
@@ -109,5 +109,49 @@ class Creditor extends NamedEntity implements IdentifiableNamedEntityInterface {
 
     public function getNotSpecifiedPerson(): ?NotSpecifiedPerson {
         return $this->not_specified_person ?? null;
+    }
+
+    public function getAlternativeSearchName(): ?string {
+        return $this->alternative_search_name ?? null;
+    }
+
+    public function getBusinessPartnerNumber(): ?string {
+        return $this->business_partner_number ?? null;
+    }
+
+    public function getBusinessPartnerRelationID(): ?string {
+        return $this->business_partner_relation_id ?? null;
+    }
+
+    public function getComplimentaryClose(): ?string {
+        return $this->complimentary_close ?? null;
+    }
+
+    public function getCorrespondenceTitle(): ?string {
+        return $this->correspondence_title ?? null;
+    }
+
+    public function getEuVatIdCountryCode(): ?string {
+        return $this->eu_vat_id_country_code ?? null;
+    }
+
+    public function getEuVatIdNumber(): ?string {
+        return $this->eu_vat_id_number ?? null;
+    }
+
+    public function isOrganizationBusinessPartner(): ?bool {
+        return $this->is_organization_business_partner ?? null;
+    }
+
+    public function getLegalEntityType(): ?string {
+        return $this->legal_entity_type ?? null;
+    }
+
+    public function getSalutation(): ?string {
+        return $this->salutation ?? null;
+    }
+
+    public function getThirdPartyNumber(): ?string {
+        return $this->third_party_number ?? null;
     }
 }

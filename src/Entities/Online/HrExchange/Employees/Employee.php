@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExchange\Employees;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -41,31 +41,31 @@ class Employee extends NamedEntity {
 
     protected ?string $instant_registration_uuid;
 
-    protected Activity $activity;
+    protected ?Activity $activity;
 
-    protected Account $account;
+    protected ?Account $account;
 
-    protected Address $address;
+    protected ?Address $address;
 
-    protected EmploymentPeriods $employment_periods;
+    protected ?EmploymentPeriods $employment_periods;
 
-    protected GrossPayments $gross_payments;
+    protected ?GrossPayments $gross_payments;
 
-    protected HourlyWages $hourly_wages;
+    protected ?HourlyWages $hourly_wages;
 
-    protected IndividualData $individual_data;
+    protected ?IndividualData $individual_data;
 
-    protected PersonalData $personal_data;
+    protected ?PersonalData $personal_data;
 
-    protected SocialInsurance $social_insurance;
+    protected ?SocialInsurance $social_insurance;
 
-    protected TaxCard $tax_card;
+    protected ?TaxCard $tax_card;
 
-    protected Taxation $taxation;
+    protected ?Taxation $taxation;
 
-    protected VacationEntitlement $vacation_entitlement;
+    protected ?VacationEntitlement $vacation_entitlement;
 
-    protected VocationalTraining $vocational_training;
+    protected ?VocationalTraining $vocational_training;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -12,22 +12,22 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrEau\EauRequests;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Ansprechpartner des Arbeitgebers für die eAU-Anfrage.
  */
 class ContactPerson extends NamedEntity {
-    protected string $gender;
+    protected ?string $gender;
 
     protected string $name;
 
     protected string $telephone;
 
-    protected string $fax;
+    protected ?string $fax;
 
-    protected string $email;
+    protected ?string $email;
 
     protected string $company_name;
 
@@ -37,7 +37,7 @@ class ContactPerson extends NamedEntity {
 
     protected string $street;
 
-    protected string $house_number;
+    protected ?string $house_number;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -12,11 +12,11 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\DocumentManagement\AcknowledgementUsers\AcknowledgementUsers;
 use Datev\Entities\DocumentManagement\CorrespondencePartners\CorrespondencePartnerGUID;
 use Datev\Entities\DocumentManagement\Documents\Classes\DocumentClass;
@@ -37,6 +37,11 @@ use Psr\Log\LoggerInterface;
 
 class Document extends NamedEntity implements IdentifiableNamedEntityInterface {
     use MoneyAccessorTrait;
+
+    /** Muster des Betrags in der Spec: ^\d{1,10}(,\d{1,2})?$ */
+    protected const LIMITS = [
+        'amount' => ['min' => 0, 'max' => 9999999999.99, 'scale' => 2],
+    ];
 
     protected ?DocumentID $id;
     protected ?AcknowledgementUsers $acknowledge_by;
@@ -111,7 +116,7 @@ class Document extends NamedEntity implements IdentifiableNamedEntityInterface {
     }
 
     public function getID(): ?DocumentID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getAcknowledgementUsers(): ?AcknowledgementUsers {
@@ -222,8 +227,11 @@ class Document extends NamedEntity implements IdentifiableNamedEntityInterface {
         return $this->inbox_date ?? null;
     }
 
+    /**
+     * @deprecated Ein Dokument führt keine Liste; die Werte stehen in getIndividualProperty1() bis getIndividualProperty10().
+     */
     public function getIndividualProperties(): ?IndividualProperties {
-        return $this->individual_properties ?? null;
+        return null;
     }
 
     public function getIndividualReference1(): ?IndividualReference {
@@ -329,11 +337,61 @@ class Document extends NamedEntity implements IdentifiableNamedEntityInterface {
         return parent::getArray($asStringValues, $dateAsStringValues, $dateFormat);
     }
 
+    /**
+     * outbox_date ist als einziges Datumsfeld des Dokuments ein Tag ohne Uhrzeit.
+     *
+     * @param array<string, mixed> $property
+     * @return array<string, mixed>
+     */
+    protected function makeArray(string $key, array $property, bool $asStringValues, bool $dateAsStringValues, string $dateFormat): array {
+        return parent::makeArray($key, $property, $asStringValues, $dateAsStringValues, $key === 'outbox_date' ? 'Y-m-d' : $dateFormat);
+    }
+
     public function getCheckoutComputer(): ?string {
         return $this->checkout_computer ?? null;
     }
 
     public function getCheckoutUser(): ?User {
         return $this->checkout_user ?? null;
+    }
+
+    public function getIndividualProperty1(): ?string {
+        return $this->individual_property1 ?? null;
+    }
+
+    public function getIndividualProperty2(): ?string {
+        return $this->individual_property2 ?? null;
+    }
+
+    public function getIndividualProperty3(): ?string {
+        return $this->individual_property3 ?? null;
+    }
+
+    public function getIndividualProperty4(): ?string {
+        return $this->individual_property4 ?? null;
+    }
+
+    public function getIndividualProperty5(): ?float {
+        return $this->individual_property5 ?? null;
+    }
+
+    public function getIndividualProperty6(): ?float {
+        return $this->individual_property6 ?? null;
+    }
+
+    public function getIndividualProperty7(): ?bool {
+        return $this->individual_property7 ?? null;
+    }
+
+    public function getIndividualProperty8(): ?bool {
+        return $this->individual_property8 ?? null;
+    }
+
+    public function getIndividualProperty9(): ?DateTime {
+        return $this->individual_property9 ?? null;
+    }
+
+    public function getIndividualProperty10(): ?DateTime {
+        return $this->individual_property10 ?? null;
     }
 }

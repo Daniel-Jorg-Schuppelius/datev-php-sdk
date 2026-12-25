@@ -61,6 +61,16 @@ final class OpenApiPathTest extends TestCase {
     ];
 
     /**
+     * PUTs, deren Erfolgsstatus es nicht verrät: Die Spec vergibt die Nummer einer Kostensequenz nur einmal
+     * ("cannot be created when already assigned"); das Finalisieren eines DXSO-Jobs startet die Verarbeitung; die Aktionen von SmartTransfer (PUT /Documents/{id}/…)
+     * stoßen einen Vorgang an und stehen im Test selbst.
+     */
+    private const NOT_REPEATABLE = [
+        'PUT /clients/{client-id}/fiscal-years/{fiscal-year-id}/cost-systems/{cost-system-id}/cost-sequences/{cost-sequence-id}',
+        'PUT /clients/{client-id}/dxso-jobs/{job-id}',
+    ];
+
+    /**
      * @return array<string, array{0: string}>
      */
     public static function kinds(): array {
@@ -118,6 +128,122 @@ final class OpenApiPathTest extends TestCase {
         }
 
         $this->assertSame([], array_values(array_unique($undecided)), "POST ohne 'retry_non_idempotent'.");
+    }
+
+    /**
+     * PUT und DELETE wiederholt der Client nach einem Verbindungsabbruch von selbst. Antwortet DATEV laut
+     * Spec mit 201 oder 202, legt der Aufruf etwas an oder startet einen Job; ein zweiter Versuch täte es
+     * noch einmal oder endete als Konflikt, obwohl der erste gewirkt hat.
+     */
+    #[DataProvider('kinds')]
+    public function test_creating_puts_and_deletes_are_not_repeated(string $kind): void {
+        $checked = 0;
+        $repeated = [];
+        foreach (OpenApiProbe::calls($kind) as $call) {
+            if (!in_array($call['method'], ['PUT', 'DELETE'], true) || $call['template'] === null) {
+                continue;
+            }
+
+            $where = "{$call['method']} {$call['template']['path']}";
+            $creates = array_intersect(['201', '202'], array_map('strval', array_keys($call['template']['operation']['responses']))) !== [];
+            if (!$creates && !in_array($where, self::NOT_REPEATABLE, true) && !str_starts_with($where, 'PUT /Documents/{id}/')) {
+                continue;
+            }
+
+            $checked++;
+            // Auch ein client-weites Opt-in für POST (setRetryNonIdempotent) darf sie nicht wiederholen.
+            if ($call['idempotent'] !== false || $call['retry'] !== false) {
+                $repeated[] = "{$call['operation']}: {$where}";
+            }
+        }
+
+        $this->assertGreaterThan(0, $checked);
+        $this->assertSame([], array_values(array_unique($repeated)), "PUT/DELETE ohne 'idempotent' => false und 'retry_non_idempotent' => false.");
+    }
+
+    /**
+     * Liefert eine Operation kein JSON, muss der Aufruf den Typ anfordern: Der Client fragt sonst JSON an (406).
+     */
+    #[DataProvider('kinds')]
+    public function test_non_json_responses_are_requested_with_a_matching_accept_header(string $kind): void {
+        $checked = 0;
+        $violations = [];
+        foreach (OpenApiProbe::calls($kind) as $call) {
+            $response = $call['template']['operation']['responses']['200'] ?? null;
+            if ($call['method'] !== 'GET' || $call['template'] === null || !is_array($response)) {
+                continue;
+            }
+
+            $types = array_map('strval', array_keys(OpenApiProbe::resolve($call['template']['spec'], $response)['content'] ?? []));
+            if ($types === [] || preg_grep('/json|^\*\/\*/', $types) !== []) {
+                continue;
+            }
+
+            $checked++;
+            if ($call['accept'] !== '*/*' && preg_grep('/^' . preg_quote(explode(',', $call['accept'])[0], '/') . '/i', $types) === []) {
+                $violations[] = "{$call['operation']}: Accept {$call['accept']}, Spec " . implode(', ', $types);
+            }
+        }
+
+        $this->assertGreaterThan(0, $checked);
+        $this->assertSame([], array_values(array_unique($violations)));
+    }
+
+    /**
+     * Eine ID ist genau ein Pfadsegment: "5/../../users" oder "5?force=1" darf keine andere Ressource treffen.
+     */
+    #[DataProvider('kinds')]
+    public function test_ids_stay_one_path_segment(string $kind): void {
+        $expected = [];
+        foreach (OpenApiProbe::calls($kind) as $call) {
+            if (!$call['variant'] && $call['template'] !== null) {
+                $expected[$call['operation']][] = $call['template']['path'];
+            }
+        }
+
+        $hit = 0;
+        $violations = [];
+        foreach (OpenApiProbe::requestsWithId($kind, 'a-b/c?d#e') as $request) {
+            $hit += str_contains($request['uri'], 'a-b%2Fc%3Fd%23e') ? 1 : 0;
+            if (isset($expected[$request['operation']]) && !in_array($request['template'], $expected[$request['operation']], true)) {
+                $violations[] = "{$request['operation']}: {$request['uri']}";
+            }
+        }
+
+        $this->assertGreaterThan(30, $hit);
+        $this->assertSame([], $violations, 'Eine ID verlässt ihr Pfadsegment.');
+    }
+
+    /**
+     * Ohne Mandant, Mitarbeiter oder Dokument darf kein Request mit erfundener GUID entstehen; DATEV
+     * antwortete darauf mit 404 statt den Aufrufer auf die fehlende ID hinzuweisen.
+     */
+    #[DataProvider('kinds')]
+    public function test_a_missing_parent_id_is_never_invented(string $kind): void {
+        $violations = [];
+        foreach (OpenApiProbe::calls($kind) as $call) {
+            preg_match_all('/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i', $call['path'], $matches);
+            if ($call['mode'] === 'without-setters' && array_diff($matches[0], [OpenApiProbe::UUID]) !== []) {
+                $violations[] = "{$call['operation']}: {$call['method']} {$call['path']}";
+            }
+        }
+
+        $this->assertSame([], array_values(array_unique($violations)));
+    }
+
+    /**
+     * Leere IDs und Punktsegmente lassen sich nicht kodieren; der Aufruf bricht vor dem Request ab.
+     */
+    #[DataProvider('kinds')]
+    public function test_dot_segments_never_reach_a_path(string $kind): void {
+        $violations = [];
+        foreach (OpenApiProbe::requestsWithId($kind, '..') as $request) {
+            if (preg_match('#(^|/)\.\.(/|$)#', (string) preg_replace('/[?#].*$/', '', $request['uri'])) === 1) {
+                $violations[] = "{$request['operation']}: {$request['uri']}";
+            }
+        }
+
+        $this->assertSame([], $violations);
     }
 
     public function test_exceptions_still_apply(): void {

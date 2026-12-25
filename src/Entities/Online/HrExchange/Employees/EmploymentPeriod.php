@@ -12,14 +12,14 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExchange\Employees;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Beschäftigungszeitraum (Ein-/Austritt).
  */
 class EmploymentPeriod extends NamedEntity {
-    protected string $date_of_commencement_of_employment;
+    protected ?string $date_of_commencement_of_employment;
 
     protected ?string $date_of_termination_of_employment;
 

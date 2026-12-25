@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\OrderTypes;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class OrderType extends NamedEntity {

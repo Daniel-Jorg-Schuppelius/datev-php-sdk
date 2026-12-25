@@ -35,7 +35,7 @@ class OpenItemsJobsEndpoint extends ClientScopedEndpointAbstract {
         }
 
         return $this->logDebugWithTimer(function () use ($jobId, $page) {
-            $urlPath = self::withQuery("{$this->getEndpointUrl()}/" . rawurlencode($jobId), ['page' => $page]);
+            $urlPath = self::withQuery("{$this->getEndpointUrl()}/" . self::pathSegment($jobId), ['page' => $page]);
 
             $response = $this->requestResponse('GET', $urlPath, ['headers' => ['Accept' => 'application/x-ndjson']], 200);
             $rows = $this->parseNdjson((string) $response->getBody());

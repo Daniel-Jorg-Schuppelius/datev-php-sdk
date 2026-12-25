@@ -39,7 +39,7 @@ class MasterClientsEndpoint extends EndpointAbstract {
         $id = $this->requireId($masterClientId);
 
         return $this->logDebugWithTimer(
-            fn () => $this->fetchMasterClient("{$this->getEndpointUrl()}/" . rawurlencode($id), $queryParams, $ifNoneMatch),
+            fn () => $this->fetchMasterClient("{$this->getEndpointUrl()}/" . self::pathSegment($id), $queryParams, $ifNoneMatch),
             "Fetching MasterClient (ID: {$id})"
         );
     }
@@ -53,7 +53,7 @@ class MasterClientsEndpoint extends EndpointAbstract {
         $id = $this->requireId($masterClientId);
 
         return $this->logDebugWithTimer(
-            fn () => $this->fetchMasterClient("{$this->getEndpointUrl()}/" . rawurlencode($id) . '/consultant-client', $queryParams, $ifNoneMatch),
+            fn () => $this->fetchMasterClient("{$this->getEndpointUrl()}/" . self::pathSegment($id) . '/consultant-client', $queryParams, $ifNoneMatch),
             "Fetching consultant client of MasterClient (ID: {$id})"
         );
     }
@@ -62,7 +62,7 @@ class MasterClientsEndpoint extends EndpointAbstract {
         $id = $this->requireId($masterClientId);
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($id) . '/corporate-structure');
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id) . '/corporate-structure');
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -115,7 +115,7 @@ class MasterClientsEndpoint extends EndpointAbstract {
     public function searchByIds(MasterClientSearch $search, bool $expand = false): ?MasterClients {
         return $this->logDebugWithTimer(function () use ($search, $expand) {
             $urlPath = self::withQuery("{$this->getEndpointUrl()}/search", ['expand' => $expand]);
-            $response = parent::postContents($search->toArray(), ['retry_non_idempotent' => true], $urlPath, 200);
+            $response = parent::postContents(self::payload($search), ['retry_non_idempotent' => true], $urlPath, 200);
 
             if (empty($response) || $response === '[]') {
                 return null;

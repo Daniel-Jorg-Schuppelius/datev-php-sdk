@@ -27,7 +27,7 @@ class JobsEndpoint extends ClientScopedEndpointAbstract {
      */
     public function getState(string $jobId): ?JobStateResponse {
         return $this->logDebugWithTimer(function () use ($jobId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($jobId) . '/state');
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($jobId) . '/state');
 
             if (empty($response) || $response === '[]') {
                 return null;

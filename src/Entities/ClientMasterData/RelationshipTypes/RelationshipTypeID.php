@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\RelationshipTypes;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class RelationshipTypeID extends ID {
+class RelationshipTypeID extends StringID {
     /**
      * @param mixed $data
      */

@@ -14,11 +14,11 @@ namespace Datev\API\Desktop\Endpoints\Accounting;
 
 use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
 use APIToolkit\Entities\ID;
-use Datev\Contracts\Abstracts\API\Desktop\EndpointAbstract;
+use Datev\Contracts\Abstracts\API\Desktop\Accounting\AccountingEndpointAbstract;
 use Datev\Contracts\Interfaces\API\PostableEndpointInterface;
 use InvalidArgumentException;
 
-class PostingProposalsOutgoingInvoicesBatchEndpoint extends EndpointAbstract implements PostableEndpointInterface {
+class PostingProposalsOutgoingInvoicesBatchEndpoint extends AccountingEndpointAbstract implements PostableEndpointInterface {
     protected string $endpointPrefix = 'accounting/v1';
     protected string $endpoint = 'clients';
 
@@ -46,16 +46,19 @@ class PostingProposalsOutgoingInvoicesBatchEndpoint extends EndpointAbstract imp
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Fiscal Year ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/posting-proposals-outgoing-invoices/batch";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/posting-proposals-outgoing-invoices/batch";
     }
 
     /**
+     * Auch eine Antwort mit 201 kann gescheiterte Sätze enthalten, 409 trägt dieselbe Antwort;
+     * welche, steht unter 'failed'.
+     *
      * @param array<array-key, mixed> $data
      * @return array<array-key, mixed>
      */
     public function create($data): ?array {
         return $this->logDebugWithTimer(function () use ($data) {
-            $response = parent::postContents($data, ['retry_non_idempotent' => false], $this->getBaseUrl());
+            $response = $this->batchContents(fn (): string => parent::postContents($data, ['retry_non_idempotent' => false], $this->getBaseUrl(), [201, 409]));
 
             if (empty($response) || $response === '[]') {
                 return null;

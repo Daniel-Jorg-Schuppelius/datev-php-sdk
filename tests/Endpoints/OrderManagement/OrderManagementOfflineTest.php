@@ -35,7 +35,7 @@ class OrderManagementOfflineTest extends TestCase {
 
     public function test_expense_posting_create_sends_query_parameters_and_posts_once(): void {
         $mock = new MockClient;
-        $mock->registerMockResponse('POST', self::BASE . '/orders/1056/suborders/1/expensepostings', 201, ['id' => '1']);
+        $mock->registerMockResponse('POST', self::BASE . '/orders/1056/suborders/1/expensepostings', 201, ''); // laut Spec ohne Body
 
         $created = (new ExpensePostingsEndpoint($mock))->create(1056, 1, new ExpensePosting(['id' => '1']), ['automaticintegration' => true, 'deletemassdataonfailure' => false]);
 

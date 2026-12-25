@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\Responsibilities;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Entities\GUID;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Enums\Status;
 use Psr\Log\LoggerInterface;
 
@@ -39,6 +39,46 @@ class Responsibility extends NamedEntity implements IdentifiableNamedEntityInter
     }
 
     public function getID(): ?ResponsibilityID {
-        return $this->id;
+        return $this->id ?? null;
+    }
+
+    public function getAreaOfResponsibilityID(): ?AreaOfResponsibilityID {
+        return $this->area_of_responsibility_id ?? null;
+    }
+
+    public function getAreaOfResponsibilityName(): ?string {
+        return $this->area_of_responsibility_name ?? null;
+    }
+
+    public function getEmployeeID(): ?GUID {
+        return $this->employee_id ?? null;
+    }
+
+    public function getEmployeeDisplayName(): ?string {
+        return $this->employee_display_name ?? null;
+    }
+
+    public function getEmployeeNumber(): ?int {
+        return $this->employee_number ?? null;
+    }
+
+    public function getEmployeeStatus(): ?Status {
+        return $this->employee_status ?? null;
+    }
+
+    public function getClientID(): ?GUID {
+        return $this->client_id ?? null;
+    }
+
+    public function getClientName(): ?string {
+        return $this->client_name ?? null;
+    }
+
+    public function getClientNumber(): ?int {
+        return $this->client_number ?? null;
+    }
+
+    public function getClientStatus(): ?Status {
+        return $this->client_status ?? null;
     }
 }

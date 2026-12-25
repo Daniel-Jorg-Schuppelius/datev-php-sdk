@@ -37,7 +37,7 @@ class EmployeesEndpoint extends PayrollEndpointAbstract implements SearchableEnd
         }
 
         return $this->logDebugWithTimer(function () use ($id, $queryParams) {
-            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$id->toString()}");
+            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;

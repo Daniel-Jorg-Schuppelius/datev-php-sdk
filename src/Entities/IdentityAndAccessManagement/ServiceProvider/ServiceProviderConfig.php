@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\IdentityAndAccessManagement\ServiceProvider;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\IdentityAndAccessManagement\Users\ScimMeta;
 use Psr\Log\LoggerInterface;
 

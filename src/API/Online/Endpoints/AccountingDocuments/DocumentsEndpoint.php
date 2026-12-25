@@ -50,7 +50,7 @@ class DocumentsEndpoint extends ClientScopedEndpointAbstract {
      */
     public function uploadWithId(string $documentId, string|StreamInterface $file, string $filename, ?array $metadata = null, ?array $customMetadata = null): ?Document {
         return $this->logDebugWithTimer(function () use ($documentId, $file, $filename, $metadata, $customMetadata) {
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode($documentId);
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($documentId);
             $response = $this->putMultipartRequest($this->buildMultipart([['contents' => $file, 'filename' => $filename]], $metadata, $customMetadata), $urlPath, 201);
 
             return $this->toDocument((string) $response->getBody());

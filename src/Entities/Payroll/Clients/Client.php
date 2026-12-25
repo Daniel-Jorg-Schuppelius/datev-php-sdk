@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Clients;
 
+use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
 use Datev\Entities\Common\Clients\Client as CommonClient;
 use Datev\Entities\Common\ConsultantNumber;
 use Datev\Entities\Payroll\CostCenters\CostCenters;
@@ -28,13 +29,13 @@ use Datev\Entities\Payroll\WorkingHours\WorkingHours;
 use Psr\Log\LoggerInterface;
 
 class Client extends CommonClient {
-    protected ConsultantNumber $consultant_number;
+    protected ?ConsultantNumber $consultant_number;
     protected ?AccountableEmployees $accountable_employees;
     protected ?CostCenters $cost_centers;
     protected ?CostUnits $cost_units;
     protected ?Departments $departments;
     protected ?EmployeeGroups $employee_group;
-    protected ?EmployeeGroupAccountings $employee_group_accounting;
+    protected ?EmployeeGroupAccountings $employee_group_accountings;
     protected ?Employees $employees;
     protected ?FinancialAccounting $financial_accounting;
     protected ?ReasonsForAbsence $reasons_for_absence;
@@ -48,8 +49,8 @@ class Client extends CommonClient {
         parent::__construct($data, $logger);
     }
 
-    public function getConsultantNumber(): ConsultantNumber {
-        return $this->consultant_number;
+    public function getConsultantNumber(): ?ConsultantNumber {
+        return $this->consultant_number ?? null;
     }
 
     public function getAccountableEmployees(): ?AccountableEmployees {
@@ -72,8 +73,28 @@ class Client extends CommonClient {
         return $this->employee_group ?? null;
     }
 
+    public function getEmployeeGroupAccountings(): ?EmployeeGroupAccountings {
+        return $this->employee_group_accountings ?? null;
+    }
+
+    /** @deprecated Siehe getEmployeeGroupAccountings(). */
     public function getEmployeeGroupAccounting(): ?EmployeeGroupAccountings {
-        return $this->employee_group_accounting ?? null;
+        return $this->getEmployeeGroupAccountings();
+    }
+
+    /**
+     * Bis 1.4.1 hieß das Feld `employee_group_accounting`; die Spec kennt nur die Mehrzahl.
+     *
+     * @param array<string, mixed>|object $data
+     */
+    public function setData(array|object $data): NamedEntityInterface {
+        $data = (array) $data;
+        if (array_key_exists('employee_group_accounting', $data)) {
+            $data['employee_group_accountings'] ??= $data['employee_group_accounting'];
+            unset($data['employee_group_accounting']);
+        }
+
+        return parent::setData($data);
     }
 
     public function getEmployees(): ?Employees {

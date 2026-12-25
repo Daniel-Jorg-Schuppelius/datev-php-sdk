@@ -29,7 +29,7 @@ class AbsencesEndpoint extends EmployeeScopedEndpointAbstract {
      * @param AbsenceLug|array<string, mixed> $absence
      */
     public function createLug(AbsenceLug|array $absence): ?Job {
-        $data = $absence instanceof AbsenceLug ? $absence->toArray() : $absence;
+        $data = $absence instanceof AbsenceLug ? self::payload($absence) : $absence;
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('POST', "{$this->getEndpointUrl()}/lug", $data),
@@ -39,7 +39,7 @@ class AbsencesEndpoint extends EmployeeScopedEndpointAbstract {
 
     public function deleteLug(string $absenceId): ?Job {
         return $this->logDebugWithTimer(
-            fn () => $this->writeJob('DELETE', "{$this->getEndpointUrl()}/lug/" . rawurlencode($absenceId)),
+            fn () => $this->writeJob('DELETE', "{$this->getEndpointUrl()}/lug/" . self::pathSegment($absenceId)),
             "Deleting AbsenceLug (ID: {$absenceId})"
         );
     }
@@ -48,7 +48,7 @@ class AbsencesEndpoint extends EmployeeScopedEndpointAbstract {
      * @param AbsenceLodas|array<string, mixed> $absence
      */
     public function createLodas(AbsenceLodas|array $absence): ?Job {
-        $data = $absence instanceof AbsenceLodas ? $absence->toArray() : $absence;
+        $data = $absence instanceof AbsenceLodas ? self::payload($absence) : $absence;
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('POST', "{$this->getEndpointUrl()}/lodas", $data),
@@ -58,7 +58,7 @@ class AbsencesEndpoint extends EmployeeScopedEndpointAbstract {
 
     public function deleteLodas(string $absenceStartDate): ?Job {
         return $this->logDebugWithTimer(
-            fn () => $this->writeJob('DELETE', "{$this->getEndpointUrl()}/lodas/" . rawurlencode($absenceStartDate)),
+            fn () => $this->writeJob('DELETE', "{$this->getEndpointUrl()}/lodas/" . self::pathSegment($absenceStartDate)),
             "Deleting AbsenceLodas (Start date: {$absenceStartDate})"
         );
     }

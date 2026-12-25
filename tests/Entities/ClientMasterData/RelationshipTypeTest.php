@@ -28,7 +28,7 @@ class RelationshipTypeTest extends EntityTest {
         $relType = new RelationshipType($data);
         $this->assertInstanceOf(RelationshipType::class, new RelationshipType);
         $this->assertInstanceOf(RelationshipType::class, $relType);
-        $this->assertEquals("type-123", $relType->getID()->getValue());
+        $this->assertEquals("type-123", $relType->getID()?->getValue());
         $this->assertEquals("GF", $relType->getAbbreviation());
         $this->assertEquals("Geschäftsführer", $relType->getName());
         $this->assertTrue($relType->isStandard());

@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\Banks;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class BankID extends ID {
+class BankID extends StringID {
     /**
      * @param mixed $data
      */

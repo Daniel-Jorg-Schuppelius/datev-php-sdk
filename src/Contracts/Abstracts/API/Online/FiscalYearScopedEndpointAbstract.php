@@ -47,6 +47,6 @@ abstract class FiscalYearScopedEndpointAbstract extends ClientScopedEndpointAbst
             self::logErrorAndThrow(InvalidArgumentException::class, 'Fiscal-Year-ID is required (Class: ' . static::class . ')');
         }
 
-        return str_replace('{fiscal-year-id}', rawurlencode($fiscalYearId), parent::getEndpointUrl());
+        return str_replace('{fiscal-year-id}', self::pathSegment($fiscalYearId), parent::getEndpointUrl());
     }
 }

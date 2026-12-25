@@ -59,7 +59,7 @@ class ActivityEndpoint extends PayrollEndpointAbstract implements SearchableEndp
 
     public function update(ID $employeeId, Activity $activity): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $activity) {
-            return parent::putContents($activity->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+            return parent::putContents(self::payload($activity), [], $this->employeeUrl($employeeId), 204) === 'success';
         }, "Updating Activity for Employee (ID: {$employeeId->toString()})");
     }
 

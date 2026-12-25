@@ -30,7 +30,7 @@ class EmployeesQualificationEndpoint extends EndpointAbstract implements Searcha
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;

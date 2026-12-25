@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\Creditors;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Accounting\BusinessPartners\IndividualFields;
 use Psr\Log\LoggerInterface;
 

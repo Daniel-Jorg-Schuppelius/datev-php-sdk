@@ -63,6 +63,16 @@ abstract class BaseAccountOpenItem extends OpenItem implements IdentifiableNamed
     protected ?int $term_of_payment_id;
 
     /**
+     * Anders als die Angaben zum Offenen Posten einer Kontobuchung (OpenItem) führt die Spec
+     * hier alle Datumsfelder als Zeitpunkt.
+     *
+     * @return array<string, mixed>
+     */
+    protected function getArray(bool $asStringValues = false, bool $dateAsStringValues = true, string $dateFormat = DateTime::RFC3339_EXTENDED): array {
+        return parent::getArray($asStringValues, $dateAsStringValues, $dateFormat);
+    }
+
+    /**
      * @param array<string, mixed>|object|null $data
      */
     public function __construct($data = null, ?LoggerInterface $logger = null) {
@@ -71,5 +81,137 @@ abstract class BaseAccountOpenItem extends OpenItem implements IdentifiableNamed
 
     public function getID(): ?OpenItemID {
         return $this->id ?? null;
+    }
+
+    public function getAccountingSequenceID(): ?string {
+        return $this->accounting_sequence_id ?? null;
+    }
+
+    public function getAccountNumber(): ?int {
+        return $this->account_number ?? null;
+    }
+
+    public function getAdditionalInformation(): ?AdditionalInformations {
+        return $this->additional_information ?? null;
+    }
+
+    public function getAmountDebit(): ?float {
+        return $this->amount_debit ?? null;
+    }
+
+    public function getAmountCredit(): ?float {
+        return $this->amount_credit ?? null;
+    }
+
+    public function getAmountEntered(): ?float {
+        return $this->amount_entered ?? null;
+    }
+
+    public function getClientBankPosition(): ?int {
+        return $this->client_bank_position ?? null;
+    }
+
+    public function getContraAccountNumber(): ?int {
+        return $this->contra_account_number ?? null;
+    }
+
+    public function getCurrencyCode(): ?CurrencyCode {
+        return $this->currency_code ?? null;
+    }
+
+    public function getDate(): ?DateTime {
+        return $this->date ?? null;
+    }
+
+    public function getDebitCreditIdentifier(): ?DebitCredit {
+        return $this->debit_credit_identifier ?? null;
+    }
+
+    public function getDocumentField1(): ?string {
+        return $this->document_field1 ?? null;
+    }
+
+    public function getDocumentField2(): ?string {
+        return $this->document_field2 ?? null;
+    }
+
+    public function getDocumentLink(): ?string {
+        return $this->document_link ?? null;
+    }
+
+    public function getDueDays(): ?int {
+        return $this->due_days ?? null;
+    }
+
+    public function getEvidenceType(): ?EvidenceType {
+        return $this->evidence_type ?? null;
+    }
+
+    public function getExchangeRate(): ?float {
+        return $this->exchange_rate ?? null;
+    }
+
+    public function isCleared(): ?bool {
+        return $this->is_cleared ?? null;
+    }
+
+    public function isCondensed(): ?bool {
+        return $this->is_condensed ?? null;
+    }
+
+    public function getKost1CostCenterID(): ?CostCenterIDOne {
+        return $this->kost1_cost_center_id ?? null;
+    }
+
+    public function getKost2CostCenterID(): ?CostCenterIDTwo {
+        return $this->kost2_cost_center_id ?? null;
+    }
+
+    public function getKostQuantity(): ?float {
+        return $this->kost_quantity ?? null;
+    }
+
+    public function getMinorDifference(): ?string {
+        return $this->minor_difference ?? null;
+    }
+
+    public function getOpenBalanceOfItem(): ?float {
+        return $this->open_balance_of_item ?? null;
+    }
+
+    public function getOpenItemIndicator(): ?string {
+        return $this->open_item_indicator ?? null;
+    }
+
+    public function getOpenItemNumber(): ?string {
+        return $this->open_item_number ?? null;
+    }
+
+    public function getPaymentIndicator(): ?string {
+        return $this->payment_indicator ?? null;
+    }
+
+    public function getPostingDescription(): ?string {
+        return $this->posting_description ?? null;
+    }
+
+    public function getPostingRecordNumber(): ?int {
+        return $this->posting_record_number ?? null;
+    }
+
+    public function getReceivablesTypeID(): ?string {
+        return $this->receivables_type_id ?? null;
+    }
+
+    public function getTaxRate(): ?float {
+        return $this->tax_rate ?? null;
+    }
+
+    public function getTempDunningBlock(): ?DateTime {
+        return $this->temp_dunning_block ?? null;
+    }
+
+    public function getTermOfPaymentID(): ?int {
+        return $this->term_of_payment_id ?? null;
     }
 }

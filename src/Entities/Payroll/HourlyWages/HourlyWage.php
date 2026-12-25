@@ -12,17 +12,17 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\HourlyWages;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class HourlyWage extends NamedEntity implements IdentifiableNamedEntityInterface {
     use MoneyAccessorTrait;
 
-    protected HourlyWageID $id;
-    protected string $personnel_number;
+    protected ?HourlyWageID $id;
+    protected ?string $personnel_number;
     protected ?float $amount;
 
     /**
@@ -32,12 +32,12 @@ class HourlyWage extends NamedEntity implements IdentifiableNamedEntityInterface
         parent::__construct($data, $logger);
     }
 
-    public function getID(): HourlyWageID {
-        return $this->id;
+    public function getID(): ?HourlyWageID {
+        return $this->id ?? null;
     }
 
-    public function getPersonnelNumber(): string {
-        return $this->personnel_number;
+    public function getPersonnelNumber(): ?string {
+        return $this->personnel_number ?? null;
     }
 
     public function getAmount(): ?Money {

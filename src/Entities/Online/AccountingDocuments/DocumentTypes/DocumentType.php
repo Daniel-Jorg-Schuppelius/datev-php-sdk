@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDocuments\DocumentTypes;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Enums\Online\{DebitCreditIdentifier, DocumentCategory};
 use Psr\Log\LoggerInterface;
 
@@ -20,11 +20,11 @@ use Psr\Log\LoggerInterface;
  * Belegtyp des Mandanten in accounting:documents.
  */
 class DocumentType extends NamedEntity {
-    protected string $name;
+    protected ?string $name;
 
-    protected DocumentCategory $category;
+    protected ?DocumentCategory $category;
 
-    protected DebitCreditIdentifier $debit_credit_identifier;
+    protected ?DebitCreditIdentifier $debit_credit_identifier;
 
     /**
      * @param array<string, mixed>|object|null $data

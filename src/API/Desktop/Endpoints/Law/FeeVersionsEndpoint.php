@@ -34,7 +34,7 @@ class FeeVersionsEndpoint extends EndpointAbstract implements SearchableEndpoint
         }
 
         return $this->logDebugWithTimer(function () use ($number) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$number}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($number)}");
 
             if (empty($response) || $response === '[]') {
                 return null;

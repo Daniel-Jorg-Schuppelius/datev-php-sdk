@@ -12,22 +12,22 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDocuments\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Datei-Metadaten eines hochgeladenen Belegs.
  */
 class FileInfo extends NamedEntity {
-    protected string $id;
+    protected ?string $id;
 
-    protected string $name;
+    protected ?string $name;
 
-    protected int $size;
+    protected ?int $size;
 
-    protected string $upload_date;
+    protected ?string $upload_date;
 
-    protected string $media_type;
+    protected ?string $media_type;
 
     /**
      * @param array<string, mixed>|object|null $data

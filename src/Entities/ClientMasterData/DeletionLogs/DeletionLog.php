@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\DeletionLogs;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
@@ -32,7 +32,7 @@ class DeletionLog extends NamedEntity implements IdentifiableNamedEntityInterfac
     }
 
     public function getID(): ?DeletionLogID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getTimestamp(): ?DateTime {

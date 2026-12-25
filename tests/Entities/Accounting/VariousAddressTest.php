@@ -30,7 +30,7 @@ class VariousAddressTest extends EntityTest {
         $variousAddress = new VariousAddress($data);
         $this->assertInstanceOf(VariousAddress::class, new VariousAddress);
         $this->assertInstanceOf(VariousAddress::class, $variousAddress);
-        $this->assertEquals("VA-10000", $variousAddress->getID()->toString());
+        $this->assertEquals("VA-10000", $variousAddress->getID()?->toString());
         $this->assertEquals(10000, $variousAddress->getAccountNumber());
         $this->assertEquals("BP-2024-001", $variousAddress->getBusinessPartnerNumber());
         $this->assertEquals("Musterfirma GmbH", $variousAddress->getCaption());

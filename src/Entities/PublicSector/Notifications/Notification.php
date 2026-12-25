@@ -12,12 +12,15 @@ declare(strict_types=1);
 
 namespace Datev\Entities\PublicSector\Notifications;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\PublicSector\Common\Location;
 use Psr\Log\LoggerInterface;
 
 class Notification extends NamedEntity {
+    use DateOnlyFormat;
+
     protected ?string $id;
     protected ?string $number;
     protected ?DateTime $date;

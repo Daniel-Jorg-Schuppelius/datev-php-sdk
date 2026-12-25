@@ -17,10 +17,11 @@ use Datev\Enums\StructureItemType;
 use Psr\Log\LoggerInterface;
 
 class StructureItem extends BaseStructureItem {
-    protected string $name;
+    protected ?string $name;
     protected ?int $counter;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?int $size;
-    protected StructureItemType $type;
+    protected ?StructureItemType $type;
     protected ?int $parent_counter;
     protected ?DocumentLink $document_link;
 
@@ -31,16 +32,16 @@ class StructureItem extends BaseStructureItem {
         parent::__construct($data, $logger);
     }
 
-    public function getName(): string {
-        return $this->name;
+    public function getName(): ?string {
+        return $this->name ?? null;
     }
 
     public function getCounter(): ?int {
         return $this->counter ?? null;
     }
 
-    public function getType(): StructureItemType {
-        return $this->type;
+    public function getType(): ?StructureItemType {
+        return $this->type ?? null;
     }
 
     public function getParentCounter(): ?int {

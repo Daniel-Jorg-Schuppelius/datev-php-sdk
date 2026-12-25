@@ -12,11 +12,11 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Salaries;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
@@ -24,7 +24,7 @@ class Salary extends NamedEntity implements IdentifiableNamedEntityInterface {
     use DateOnlyFormat;
     use MoneyAccessorTrait;
 
-    protected SalaryID $id;
+    protected ?SalaryID $id;
     protected ?string $personnel_number;
     protected ?DateTime $date_of_emergence;
     protected ?float $current_gross_payment;
@@ -107,8 +107,8 @@ class Salary extends NamedEntity implements IdentifiableNamedEntityInterface {
         parent::__construct($data, $logger);
     }
 
-    public function getID(): SalaryID {
-        return $this->id;
+    public function getID(): ?SalaryID {
+        return $this->id ?? null;
     }
 
     public function getPersonnelNumber(): ?string {

@@ -12,12 +12,12 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Salaries\SalaryTypes;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class SalaryType extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected SalaryTypeID $id;
+    protected ?SalaryTypeID $id;
     protected ?string $name;
     protected ?string $core;
 
@@ -28,8 +28,8 @@ class SalaryType extends NamedEntity implements IdentifiableNamedEntityInterface
         parent::__construct($data, $logger);
     }
 
-    public function getID(): SalaryTypeID {
-        return $this->id;
+    public function getID(): ?SalaryTypeID {
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

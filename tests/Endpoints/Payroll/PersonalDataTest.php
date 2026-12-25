@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Tests\Endpoints\Payroll;
 
 use Datev\API\Desktop\Endpoints\Payroll\PersonalDataEndpoint;
+use Datev\Entities\Common\Clients\ClientID;
 use Datev\Entities\Payroll\Data\Personal\{PersonalData, PersonalDatum};
 use Tests\Contracts\EndpointTest;
 
@@ -21,7 +22,7 @@ class PersonalDataTest extends EndpointTest {
     protected string $mockDomain = 'payroll';
 
     protected function createEndpoint(): PersonalDataEndpoint {
-        return new PersonalDataEndpoint($this->client, self::getLogger());
+        return new PersonalDataEndpoint($this->client, self::getLogger(), new ClientID('11111111-2222-4333-8444-555555555555'));
     }
 
     public function test_json_serialize(): void {

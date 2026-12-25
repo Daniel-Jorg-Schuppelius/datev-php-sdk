@@ -25,8 +25,8 @@ class StructureItemUpdate extends BaseStructureItem {
         parent::__construct($data, $logger);
     }
 
-    public function getID(): StructureItemID {
-        return $this->id;
+    public function getID(): ?StructureItemID {
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

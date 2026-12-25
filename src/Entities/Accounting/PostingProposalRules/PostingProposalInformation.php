@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\PostingProposalRules;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Enums\DebitCredit;
 use Psr\Log\LoggerInterface;
 

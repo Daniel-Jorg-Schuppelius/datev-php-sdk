@@ -60,7 +60,7 @@ abstract class TraffiqxScopedEndpointAbstract extends EndpointAbstract {
             self::logErrorAndThrow(InvalidArgumentException::class, 'TRAFFIQX-ID is required (Class: ' . static::class . ')');
         }
 
-        return rtrim(str_replace('{traffiqx-id}', rawurlencode($traffiqxId), parent::getEndpointUrl()), '/');
+        return rtrim(str_replace('{traffiqx-id}', self::pathSegment($traffiqxId), parent::getEndpointUrl()), '/');
     }
 
     /**
@@ -80,6 +80,6 @@ abstract class TraffiqxScopedEndpointAbstract extends EndpointAbstract {
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Document-ID is required');
         }
 
-        return rawurlencode($id);
+        return self::pathSegment($id);
     }
 }

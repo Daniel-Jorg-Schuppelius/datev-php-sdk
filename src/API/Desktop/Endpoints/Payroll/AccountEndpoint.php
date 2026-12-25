@@ -31,7 +31,7 @@ class AccountEndpoint extends PayrollEndpointAbstract implements SearchableEndpo
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/employees/{$id->toString()}/{$this->endpointSuffix}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/employees/{$this->pathSegment($id->toString())}/{$this->endpointSuffix}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -61,7 +61,7 @@ class AccountEndpoint extends PayrollEndpointAbstract implements SearchableEndpo
 
     public function update(ID $employeeId, Account $account): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $account) {
-            return parent::putContents($account->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+            return parent::putContents(self::payload($account), [], $this->employeeUrl($employeeId), 204) === 'success';
         }, "Updating Account for Employee (ID: {$employeeId->toString()})");
     }
 

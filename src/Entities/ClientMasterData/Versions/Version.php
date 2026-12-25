@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\Versions;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\ProgramVersion;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Version extends NamedEntity {
@@ -87,5 +87,9 @@ class Version extends NamedEntity {
      */
     protected function getArray(bool $asStringValues = false, bool $dateAsStringValues = true, string $dateFormat = "d.m.Y"): array {
         return parent::getArray($asStringValues, $dateAsStringValues, $dateFormat);
+    }
+
+    public function getID(): ?VersionID {
+        return $this->id ?? null;
     }
 }

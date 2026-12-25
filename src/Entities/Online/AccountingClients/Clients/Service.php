@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingClients\Clients;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -20,10 +20,10 @@ use Psr\Log\LoggerInterface;
  * inkl. der dafür erforderlichen OAuth2-Scopes.
  */
 class Service extends NamedEntity {
-    protected string $name;
+    protected ?string $name;
 
     /** @var array<int, string> */
-    protected array $scopes;
+    protected ?array $scopes;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -34,7 +34,7 @@ class FoldersEndpoint extends ClientScopedEndpointAbstract {
         }
 
         return $this->logDebugWithTimer(function () use ($taxYear, $language) {
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode((string) $taxYear) . '/folders';
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($taxYear) . '/folders';
             $response = parent::getContents([], ['headers' => ['Accept-Language' => $language]], $urlPath);
 
             if (empty($response) || $response === '[]') {

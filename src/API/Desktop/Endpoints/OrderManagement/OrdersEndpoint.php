@@ -38,7 +38,7 @@ class OrdersEndpoint extends EndpointAbstract implements SearchableEndpointInter
         }
 
         return $this->logDebugWithTimer(function () use ($orderId, $queryParams) {
-            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$orderId}");
+            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$this->pathSegment($orderId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -66,9 +66,9 @@ class OrdersEndpoint extends EndpointAbstract implements SearchableEndpointInter
 
     public function update(int $orderId, Order $order): bool {
         return $this->logDebugWithTimer(function () use ($orderId, $order) {
-            $response = parent::putContents($order->toArray(), [], "{$this->getEndpointUrl()}/{$orderId}");
+            parent::putContents(self::payload($order), [], "{$this->getEndpointUrl()}/{$this->pathSegment($orderId)}", 204);
 
-            return $response !== '';
+            return true;
         }, "Updating Order (ID: {$orderId})");
     }
 }

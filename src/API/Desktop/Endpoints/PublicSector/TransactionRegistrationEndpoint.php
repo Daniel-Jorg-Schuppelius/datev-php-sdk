@@ -50,7 +50,7 @@ class TransactionRegistrationEndpoint extends EndpointAbstract implements Search
         }
 
         return $this->logDebugWithTimer(function () use ($transactionId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/transaction-registration/{$transactionId}/");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/transaction-registration/{$this->pathSegment($transactionId)}/");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -70,7 +70,7 @@ class TransactionRegistrationEndpoint extends EndpointAbstract implements Search
         }
 
         return $this->logDebugWithTimer(function () use ($queryParams, $options) {
-            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/transaction-registration/");
+            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/transaction-registration/");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -86,9 +86,9 @@ class TransactionRegistrationEndpoint extends EndpointAbstract implements Search
         }
 
         return $this->logDebugWithTimer(function () use ($transaction) {
-            $response = parent::postContents($transaction->toArray(), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/transaction-registration/");
+            parent::postContents(self::payload($transaction), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/transaction-registration/", 204);
 
-            return $response !== '';
+            return true;
         }, "Creating TransactionRegistration");
     }
 }

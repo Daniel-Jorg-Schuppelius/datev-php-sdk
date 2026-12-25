@@ -12,28 +12,28 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExchange\Jobs;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Beschreibung der anzufragenden Ressource beim Anlegen eines Lese-Jobs (POST /jobs).
  */
 class Resource extends NamedEntity {
-    protected string $path;
+    protected ?string $path;
 
-    protected string $resourceType;
+    protected ?string $resourceType;
 
-    protected string $innermostReferenceDate;
+    protected ?string $innermostReferenceDate;
 
-    protected string $innerResourceName;
+    protected ?string $innerResourceName;
 
-    protected string $innermostResourceType;
+    protected ?string $innermostResourceType;
 
-    protected string $resource_name;
+    protected ?string $resource_name;
 
-    protected string $id;
+    protected ?string $id;
 
-    protected string $reference_date;
+    protected ?string $reference_date;
 
     protected ?Resource $sub_resource = null;
 
@@ -43,12 +43,6 @@ class Resource extends NamedEntity {
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
     }
-
-    /**
-     * NamedEntity::initialize() legt Entitätsfelder sofort an; sub_resource verweist auf
-     * die eigene Klasse und liefe so endlos. Alle übrigen Felder sind Strings.
-     */
-    protected function initialize(): void {}
 
     public function getPath(): ?string {
         return $this->path ?? null;

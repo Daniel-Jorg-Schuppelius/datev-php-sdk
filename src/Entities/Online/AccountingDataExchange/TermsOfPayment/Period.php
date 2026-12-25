@@ -12,20 +12,20 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\TermsOfPayment;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Fälligkeitszeitraum einer Zahlungsbedingung.
  */
 class Period extends NamedEntity {
-    protected int $invoiceDayOfMonth;
+    protected ?int $invoiceDayOfMonth;
 
-    protected DueDate $dueDateCashDiscount1;
+    protected ?DueDate $dueDateCashDiscount1;
 
-    protected DueDate $dueDateCashDiscount2;
+    protected ?DueDate $dueDateCashDiscount2;
 
-    protected DueDate $dueDateNet;
+    protected ?DueDate $dueDateNet;
 
     /**
      * @param array<string, mixed>|object|null $data

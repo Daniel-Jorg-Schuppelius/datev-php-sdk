@@ -34,7 +34,7 @@ class ClientCategoryTypesEndpoint extends MasterDataEndpointAbstract implements 
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -70,7 +70,7 @@ class ClientCategoryTypesEndpoint extends MasterDataEndpointAbstract implements 
 
     public function update(ID $id, ClientCategoryType $clientCategoryType): bool {
         return $this->logDebugWithTimer(
-            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$id->toString()}", $id, $clientCategoryType),
+            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}", $id, $clientCategoryType),
             "Updating ClientCategoryType (ID: {$id->toString()})"
         );
     }

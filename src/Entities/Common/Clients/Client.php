@@ -12,14 +12,14 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Common\Clients;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Client extends NamedEntity implements IdentifiableNamedEntityInterface {
     protected ?ClientID $id;
-    protected string $name;
-    protected int $number;
+    protected ?string $name;
+    protected ?int $number;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -32,11 +32,11 @@ class Client extends NamedEntity implements IdentifiableNamedEntityInterface {
         return $this->id ?? null;
     }
 
-    public function getName(): string {
-        return $this->name;
+    public function getName(): ?string {
+        return $this->name ?? null;
     }
 
-    public function getNumber(): int {
-        return $this->number;
+    public function getNumber(): ?int {
+        return $this->number ?? null;
     }
 }

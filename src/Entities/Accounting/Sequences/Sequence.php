@@ -12,13 +12,22 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\Sequences;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Accounting\Records\Records;
 use Datev\Enums\{AccountingReason, AccountingRecordType};
 use Psr\Log\LoggerInterface;
 
 class Sequence extends NamedEntity {
+    /** Grenzen der Accounting-Spec (OpenApiEntityContractTest vergleicht sie). */
+    protected const LIMITS = [
+        'application_information' => ['maxLength' => 496],
+        'date_from' => ['required' => true],
+        'date_to' => ['required' => true],
+        'description' => ['maxLength' => 30],
+        'initials' => ['maxLength' => 2],
+    ];
+
     protected ?AccountingReason $accounting_reason;
     protected ?string $application_information;
     protected DateTime $date_from;
@@ -34,5 +43,41 @@ class Sequence extends NamedEntity {
      */
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
+    }
+
+    public function getAccountingReason(): ?AccountingReason {
+        return $this->accounting_reason ?? null;
+    }
+
+    public function getApplicationInformation(): ?string {
+        return $this->application_information ?? null;
+    }
+
+    public function getDateFrom(): ?DateTime {
+        return $this->date_from ?? null;
+    }
+
+    public function getDateTo(): ?DateTime {
+        return $this->date_to ?? null;
+    }
+
+    public function getDescription(): ?string {
+        return $this->description ?? null;
+    }
+
+    public function getInitials(): ?string {
+        return $this->initials ?? null;
+    }
+
+    public function isCommitted(): ?bool {
+        return $this->is_committed ?? null;
+    }
+
+    public function getRecordType(): ?AccountingRecordType {
+        return $this->record_type ?? null;
+    }
+
+    public function getAccountingRecords(): ?Records {
+        return $this->accounting_records ?? null;
     }
 }

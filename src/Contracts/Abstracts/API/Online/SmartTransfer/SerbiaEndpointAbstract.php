@@ -40,7 +40,7 @@ abstract class SerbiaEndpointAbstract extends SmartTransferEndpointAbstract {
      */
     protected function postActions(string $resource, SerbiaActions $actions): ?SerbiaActions {
         return $this->logDebugWithTimer(function () use ($resource, $actions) {
-            $body = $this->apiRequest('POST', "{$this->getEndpointUrl()}/{$resource}", ['json' => $actions->toArray(), 'retry_non_idempotent' => false]);
+            $body = $this->apiRequest('POST', "{$this->getEndpointUrl()}/{$resource}", ['json' => self::payload($actions), 'retry_non_idempotent' => false]);
 
             return $body === null ? null : SerbiaActions::fromJson($body, self::$logger);
         }, "Posting SmartTransfer Serbia action {$resource} ({$actions->count()} documents)");

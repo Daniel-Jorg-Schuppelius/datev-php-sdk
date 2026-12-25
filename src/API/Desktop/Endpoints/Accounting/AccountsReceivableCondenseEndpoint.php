@@ -46,7 +46,7 @@ class AccountsReceivableCondenseEndpoint extends EndpointAbstract implements Sea
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Fiscal Year ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/accounts-receivable/condense";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/accounts-receivable/condense";
     }
 
     /**

@@ -12,11 +12,11 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\VocationalTrainings;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
@@ -24,8 +24,9 @@ class VocationalTraining extends NamedEntity implements IdentifiableNamedEntityI
     use DateOnlyFormat;
     use MoneyAccessorTrait;
 
-    protected VocationalTrainingID $id;
-    protected string $personnel_number;
+    protected ?VocationalTrainingID $id;
+    protected ?string $personnel_number;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $amount;
     protected ?DateTime $start;
     protected ?DateTime $expected_end;
@@ -38,14 +39,15 @@ class VocationalTraining extends NamedEntity implements IdentifiableNamedEntityI
         parent::__construct($data, $logger);
     }
 
-    public function getID(): VocationalTrainingID {
-        return $this->id;
+    public function getID(): ?VocationalTrainingID {
+        return $this->id ?? null;
     }
 
-    public function getPersonnelNumber(): string {
-        return $this->personnel_number;
+    public function getPersonnelNumber(): ?string {
+        return $this->personnel_number ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getAmount(): ?Money {
         return $this->toMoney($this->amount ?? null);
     }

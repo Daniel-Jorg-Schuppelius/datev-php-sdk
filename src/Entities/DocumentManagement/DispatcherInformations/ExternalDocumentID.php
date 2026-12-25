@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\DispatcherInformations;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class ExternalDocumentID extends ID {
+class ExternalDocumentID extends StringID {
     /**
      * @param mixed $data
      */

@@ -29,7 +29,7 @@ class AddresseesEndpoint extends MasterDataEndpointAbstract implements Searchabl
 
         return $this->logDebugWithTimer(function () use ($id, $select, $expand) {
             $queryParams = array_filter(['select' => $select, 'expand' => $expand], fn (?string $value): bool => $value !== null && $value !== '');
-            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -71,7 +71,7 @@ class AddresseesEndpoint extends MasterDataEndpointAbstract implements Searchabl
 
     public function update(ID $id, Addressee $addressee): bool {
         return $this->logDebugWithTimer(
-            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$id->toString()}", $id, $addressee),
+            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}", $id, $addressee),
             "Updating Addressee (ID: {$id->toString()})"
         );
     }

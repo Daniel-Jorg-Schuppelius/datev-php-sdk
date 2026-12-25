@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\MonthlyRecords;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\Payroll\Salaries\SalaryTypes\ID\SalaryTypeID;
 use Psr\Log\LoggerInterface;
@@ -22,7 +22,7 @@ use Psr\Log\LoggerInterface;
 class MonthlyRecord extends NamedEntity implements IdentifiableNamedEntityInterface {
     use DateOnlyFormat;
 
-    protected MonthlyRecordID $id;
+    protected ?MonthlyRecordID $id;
     protected ?string $personnel_number;
     protected ?DateTime $month_of_emergence;
     protected ?SalaryTypeID $salary_type_id;
@@ -48,8 +48,8 @@ class MonthlyRecord extends NamedEntity implements IdentifiableNamedEntityInterf
         return ['month_of_emergence', 'accounting_month'];
     }
 
-    public function getID(): MonthlyRecordID {
-        return $this->id;
+    public function getID(): ?MonthlyRecordID {
+        return $this->id ?? null;
     }
 
     public function getPersonnelNumber(): ?string {

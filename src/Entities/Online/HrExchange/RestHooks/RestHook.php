@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExchange\RestHooks;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -21,11 +21,11 @@ use Psr\Log\LoggerInterface;
 class RestHook extends NamedEntity {
     protected string $client_url;
 
-    protected string $authorization_header;
+    protected ?string $authorization_header;
 
-    protected string $time_stamp;
+    protected ?string $time_stamp;
 
-    protected RestHookResourceInfo $event_resource;
+    protected ?RestHookResourceInfo $event_resource;
 
     /**
      * @param array<string, mixed>|object|null $data

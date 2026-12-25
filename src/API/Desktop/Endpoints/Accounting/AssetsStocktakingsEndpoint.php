@@ -53,7 +53,7 @@ class AssetsStocktakingsEndpoint extends AccountingEndpointAbstract implements S
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Fiscal Year ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}";
     }
 
     /**
@@ -72,7 +72,7 @@ class AssetsStocktakingsEndpoint extends AccountingEndpointAbstract implements S
      */
     public function searchByAssetId(ID $assetId): ?StocktakingRecords {
         return $this->logDebugWithTimer(function () use ($assetId) {
-            $response = parent::getContents([], [], "{$this->getFiscalYearUrl()}/assets/{$assetId->toString()}/stocktaking/");
+            $response = parent::getContents([], [], "{$this->getFiscalYearUrl()}/assets/{$this->pathSegment($assetId->toString())}/stocktaking/");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -103,6 +103,6 @@ class AssetsStocktakingsEndpoint extends AccountingEndpointAbstract implements S
      * Inventurdaten einer Anlage. Der Pfad endet laut Spec mit einem Schrägstrich.
      */
     public function update(ID $assetId, StocktakingRecord $record): bool {
-        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getFiscalYearUrl()}/assets/{$assetId->toString()}/stocktaking/", $record), "Updating StocktakingRecord (Asset ID: {$assetId->toString()})");
+        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getFiscalYearUrl()}/assets/{$this->pathSegment($assetId->toString())}/stocktaking/", $record), "Updating StocktakingRecord (Asset ID: {$assetId->toString()})");
     }
 }

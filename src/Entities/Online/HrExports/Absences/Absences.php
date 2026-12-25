@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\Absences;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -23,27 +23,27 @@ use Psr\Log\LoggerInterface;
 class Absences extends NamedEntity {
     use MoneyAccessorTrait;
 
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected string $company_personnel_number;
+    protected ?string $company_personnel_number;
 
-    protected string $accounting_month;
+    protected ?string $accounting_month;
 
-    protected string $month_of_recalculation;
+    protected ?string $month_of_recalculation;
 
-    protected float $total_vacation_entitlement;
+    protected ?float $total_vacation_entitlement;
 
-    protected float $vacation_days_taken;
+    protected ?float $vacation_days_taken;
 
-    protected float $remaining_vacation_days_previous_year;
+    protected ?float $remaining_vacation_days_previous_year;
 
-    protected float $remaining_vacation_days_current_year;
+    protected ?float $remaining_vacation_days_current_year;
 
-    protected float $sick_leave_month;
+    protected ?float $sick_leave_month;
 
-    protected float $sick_leave_hours;
+    protected ?float $sick_leave_hours;
 
-    protected float $overtime;
+    protected ?float $overtime;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -35,7 +35,7 @@ class TseLogsEndpoint extends TenantScopedEndpointAbstract {
         $serial = $serialNumber instanceof ID ? $serialNumber->toString() : (string) $serialNumber;
 
         return $this->logDebugWithTimer(function () use ($serial) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($serial));
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($serial));
 
             if (empty($response) || $response === '[]') {
                 return null;

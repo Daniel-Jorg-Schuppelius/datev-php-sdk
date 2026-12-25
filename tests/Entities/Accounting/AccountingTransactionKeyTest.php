@@ -32,7 +32,7 @@ class AccountingTransactionKeyTest extends EntityTest {
         $transactionKey = new AccountingTransactionKey($data);
         $this->assertInstanceOf(AccountingTransactionKey::class, new AccountingTransactionKey);
         $this->assertInstanceOf(AccountingTransactionKey::class, $transactionKey);
-        $this->assertEquals("BU-1", $transactionKey->getID()->toString());
+        $this->assertEquals("BU-1", $transactionKey->getID()?->toString());
         $this->assertEquals(1, $transactionKey->getNumber());
         $this->assertEquals("Nicht steuerbar (USt)", $transactionKey->getCaption());
         $this->assertEquals(0.00, $transactionKey->getTaxRate());

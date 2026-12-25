@@ -12,19 +12,22 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\Suborders;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\OrderManagement\Orders\OrderID;
 use Psr\Log\LoggerInterface;
 
 class Suborder extends NamedEntity {
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?SuborderID $suborder_id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?OrderID $order_id;
     protected ?int $suborder_number;
     protected ?string $suborder_name;
     protected ?DateTime $planned_start;
     protected ?DateTime $planned_end;
     protected ?float $planned_hours_time_units;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?DateTime $date_started;
     protected ?DateTime $date_work_completed;
     protected ?DateTime $date_invoiced;
@@ -85,10 +88,12 @@ class Suborder extends NamedEntity {
         parent::__construct($data, $logger);
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getID(): ?SuborderID {
         return $this->suborder_id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getOrderID(): ?OrderID {
         return $this->order_id ?? null;
     }
@@ -301,5 +306,33 @@ class Suborder extends NamedEntity {
             'expenses_costs (sales_value)' => 'expenses_costs_sales_value',
             'expenses_costs_not_invoiced (sales_value)' => 'expenses_costs_not_invoiced_sales_value',
         ];
+    }
+
+    public function getPlannedHoursTimeUnits(): ?float {
+        return $this->planned_hours_time_units ?? null;
+    }
+
+    public function getDateWorkCompleted(): ?DateTime {
+        return $this->date_work_completed ?? null;
+    }
+
+    public function getDateInvoiced(): ?DateTime {
+        return $this->date_invoiced ?? null;
+    }
+
+    public function getTimeCosts(): ?float {
+        return $this->time_costs ?? null;
+    }
+
+    public function getMaterialCosts(): ?float {
+        return $this->material_costs ?? null;
+    }
+
+    public function getExpensesCosts(): ?float {
+        return $this->expenses_costs ?? null;
+    }
+
+    public function getExternalCosts(): ?float {
+        return $this->external_costs ?? null;
     }
 }

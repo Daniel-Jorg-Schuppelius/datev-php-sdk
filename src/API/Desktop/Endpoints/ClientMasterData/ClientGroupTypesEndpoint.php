@@ -34,7 +34,7 @@ class ClientGroupTypesEndpoint extends MasterDataEndpointAbstract implements Sea
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -70,7 +70,7 @@ class ClientGroupTypesEndpoint extends MasterDataEndpointAbstract implements Sea
 
     public function update(ID $id, ClientGroupType $clientGroupType): bool {
         return $this->logDebugWithTimer(
-            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$id->toString()}", $id, $clientGroupType),
+            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}", $id, $clientGroupType),
             "Updating ClientGroupType (ID: {$id->toString()})"
         );
     }

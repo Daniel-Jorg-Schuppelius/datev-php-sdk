@@ -12,12 +12,12 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\WorkingHours;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class WorkingHours extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected WorkingHoursID $id;
+    protected ?WorkingHoursID $id;
     protected ?float $weekly_working_hours;
     protected ?float $allocation_of_working_hours_monday;
     protected ?float $allocation_of_working_hours_tuesday;
@@ -34,8 +34,8 @@ class WorkingHours extends NamedEntity implements IdentifiableNamedEntityInterfa
         parent::__construct($data, $logger);
     }
 
-    public function getID(): WorkingHoursID {
-        return $this->id;
+    public function getID(): ?WorkingHoursID {
+        return $this->id ?? null;
     }
 
     public function getWeeklyWorkingHours(): ?float {

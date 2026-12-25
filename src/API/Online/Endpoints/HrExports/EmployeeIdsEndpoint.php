@@ -23,7 +23,7 @@ class EmployeeIdsEndpoint extends ClientScopedEndpointAbstract {
 
     public function resolve(string $companyPersonnelNumber): ?EmployeeIds {
         return $this->logDebugWithTimer(function () use ($companyPersonnelNumber) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($companyPersonnelNumber));
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($companyPersonnelNumber));
 
             if (empty($response) || $response === '[]') {
                 return null;

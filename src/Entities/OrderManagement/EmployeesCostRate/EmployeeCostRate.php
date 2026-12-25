@@ -12,11 +12,11 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\EmployeesCostRate;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class EmployeeCostRate extends NamedEntity {

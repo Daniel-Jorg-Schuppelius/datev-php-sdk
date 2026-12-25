@@ -40,9 +40,16 @@
 		},
 		{
 			"key": "verify_ssl",
-			"value": false,
+			"value": true,
 			"type": "boolean",
-			"description": "Enable or disable SSL certificate verification",
+			"description": "SSL certificate verification; disable only for tests",
+			"enabled": true
+		},
+		{
+			"key": "ca_bundle",
+			"value": "",
+			"type": "text",
+			"description": "PEM file with the (self-signed) certificate or CA of the DATEV installation",
 			"enabled": true
 		}
 	],

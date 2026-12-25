@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\CostCenters;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Accounting\CostCenterProperties\CostCenterProperties;
 use Datev\Entities\Accounting\CostRates\CostRates;
 use Datev\Entities\Common\EmailAddress;
@@ -26,7 +26,7 @@ class CostCenter extends NamedEntity implements IdentifiableNamedEntityInterface
     protected ?CostRates $cost_rates;
     protected ?DateTime $creation_date;
     protected ?DateTime $date_last_modification;
-    protected EmailAddress $email;
+    protected ?EmailAddress $email;
     protected ?string $long_name;
     protected ?string $note;
     protected ?string $short_name;
@@ -46,6 +46,66 @@ class CostCenter extends NamedEntity implements IdentifiableNamedEntityInterface
     }
 
     public function getID(): ?CostCenterID {
-        return $this->id;
+        return $this->id ?? null;
+    }
+
+    public function getProperties(): ?CostCenterProperties {
+        return $this->properties ?? null;
+    }
+
+    public function getCostRates(): ?CostRates {
+        return $this->cost_rates ?? null;
+    }
+
+    public function getCreationDate(): ?DateTime {
+        return $this->creation_date ?? null;
+    }
+
+    public function getDateLastModification(): ?DateTime {
+        return $this->date_last_modification ?? null;
+    }
+
+    public function getEmail(): ?EmailAddress {
+        return $this->email ?? null;
+    }
+
+    public function getLongName(): ?string {
+        return $this->long_name ?? null;
+    }
+
+    public function getNote(): ?string {
+        return $this->note ?? null;
+    }
+
+    public function getShortName(): ?string {
+        return $this->short_name ?? null;
+    }
+
+    public function getPostableFrom(): ?DateTime {
+        return $this->postable_from ?? null;
+    }
+
+    public function getPostableTo(): ?DateTime {
+        return $this->postable_to ?? null;
+    }
+
+    public function getReferenceValue(): ?string {
+        return $this->reference_value ?? null;
+    }
+
+    public function getResponsible(): ?string {
+        return $this->responsible ?? null;
+    }
+
+    public function getCityCode(): ?string {
+        return $this->city_code ?? null;
+    }
+
+    public function getCity(): ?string {
+        return $this->city ?? null;
+    }
+
+    public function getStreet(): ?string {
+        return $this->street ?? null;
     }
 }

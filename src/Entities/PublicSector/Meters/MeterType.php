@@ -12,11 +12,12 @@ declare(strict_types=1);
 
 namespace Datev\Entities\PublicSector\Meters;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class MeterType extends NamedEntity {
     protected ?int $id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $name;
     protected ?string $type;
     protected ?string $mechanism;
@@ -36,6 +37,7 @@ class MeterType extends NamedEntity {
         return $this->id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getName(): ?string {
         return $this->name ?? null;
     }
@@ -46,5 +48,21 @@ class MeterType extends NamedEntity {
 
     public function getMechanism(): ?string {
         return $this->mechanism ?? null;
+    }
+
+    public function getNominalFlowRate(): ?float {
+        return $this->nominal_flow_rate ?? null;
+    }
+
+    public function getCountOfPreDecimalDigits(): ?int {
+        return $this->count_of_pre_decimal_digits ?? null;
+    }
+
+    public function getCountOfPostDecimalDigits(): ?int {
+        return $this->count_of_post_decimal_digits ?? null;
+    }
+
+    public function getPeriodicityOfCalibration(): ?string {
+        return $this->periodicity_of_calibration ?? null;
     }
 }

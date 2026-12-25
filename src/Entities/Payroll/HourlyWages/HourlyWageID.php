@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\HourlyWages;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class HourlyWageID extends ID {
+class HourlyWageID extends StringID {
     /**
      * @param mixed $data
      */

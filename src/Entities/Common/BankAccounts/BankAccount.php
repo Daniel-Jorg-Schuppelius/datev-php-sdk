@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Common\BankAccounts;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Entities\Bank\{BIC, IBAN};
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\ClientMasterData\CountryCodes\Code\CountryCode;
 use Psr\Log\LoggerInterface;
 
@@ -42,47 +42,47 @@ class BankAccount extends NamedEntity implements IdentifiableNamedEntityInterfac
     }
 
     public function getID(): ?BankAccountID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getBankAccountNumber(): ?string {
-        return $this->bank_account_number;
+        return $this->bank_account_number ?? null;
     }
 
     public function getBankCode(): ?string {
-        return $this->bank_code;
+        return $this->bank_code ?? null;
     }
 
     public function getBankName(): ?string {
-        return $this->bank_name;
+        return $this->bank_name ?? null;
     }
 
     public function getBIC(): ?BIC {
-        return $this->bic;
+        return $this->bic ?? null;
     }
 
     public function getCountryCode(): ?CountryCode {
-        return $this->country_code;
+        return $this->country_code ?? null;
     }
 
     public function getDifferingAccountHolder(): ?string {
-        return $this->differing_account_holder;
+        return $this->differing_account_holder ?? null;
     }
 
     public function getIBAN(): ?IBAN {
-        return $this->iban;
+        return $this->iban ?? null;
     }
 
     public function getNote(): ?string {
-        return $this->note;
+        return $this->note ?? null;
     }
 
     public function getValidFrom(): ?DateTime {
-        return $this->valid_from;
+        return $this->valid_from ?? null;
     }
 
     public function getValidTo(): ?DateTime {
-        return $this->valid_to;
+        return $this->valid_to ?? null;
     }
 
     public function isCurrentlyValid(): ?bool {

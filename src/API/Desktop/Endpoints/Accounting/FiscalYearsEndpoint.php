@@ -45,7 +45,7 @@ class FiscalYearsEndpoint extends EndpointAbstract implements SearchableEndpoint
         }
 
         return $this->logDebugWithTimer(function () use ($fiscalYearId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$fiscalYearId}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($fiscalYearId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -65,7 +65,7 @@ class FiscalYearsEndpoint extends EndpointAbstract implements SearchableEndpoint
         }
 
         return $this->logDebugWithTimer(function () use ($queryParams, $options) {
-            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years");
+            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years");
 
             if (empty($response) || $response === '[]') {
                 return null;

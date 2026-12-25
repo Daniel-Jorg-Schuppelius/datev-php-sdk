@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Accounts;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Entities\Bank\{BIC, IBAN};
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Account extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -31,7 +31,7 @@ class Account extends NamedEntity implements IdentifiableNamedEntityInterface {
     }
 
     public function getID(): ?AccountID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getIBAN(): ?IBAN {

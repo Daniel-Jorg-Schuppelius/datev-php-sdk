@@ -51,7 +51,7 @@ class CostSequencesEndpoint extends AccountingEndpointAbstract implements Search
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Cost System ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/cost-systems/{$this->costSystemId->toString()}/cost-sequences";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/cost-systems/{$this->pathSegment($this->costSystemId->toString())}/cost-sequences";
     }
 
     public function get(?ID $id = null): ?CostSequence {
@@ -67,7 +67,7 @@ class CostSequencesEndpoint extends AccountingEndpointAbstract implements Search
         }
 
         return $this->logDebugWithTimer(function () use ($costSequenceId) {
-            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$costSequenceId}");
+            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$this->pathSegment($costSequenceId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -94,6 +94,6 @@ class CostSequencesEndpoint extends AccountingEndpointAbstract implements Search
     }
 
     public function update(ID $id, CostSequence $costSequence): bool {
-        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$id->toString()}", $costSequence, $id), "Updating CostSequence (ID: {$id->toString()})");
+        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$this->pathSegment($id->toString())}", $costSequence, $id, ['idempotent' => false, 'retry_non_idempotent' => false]), "Updating CostSequence (ID: {$id->toString()})");
     }
 }

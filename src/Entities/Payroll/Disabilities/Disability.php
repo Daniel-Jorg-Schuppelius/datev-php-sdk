@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Disabilities;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class Disability extends NamedEntity implements IdentifiableNamedEntityInterface {
     use DateOnlyFormat;
 
-    protected DisabilityID $id;
+    protected ?DisabilityID $id;
     protected ?DateTime $valid_from;
     protected ?DateTime $valid_to;
     protected ?float $degree_of_disability;
@@ -35,8 +35,8 @@ class Disability extends NamedEntity implements IdentifiableNamedEntityInterface
         parent::__construct($data, $logger);
     }
 
-    public function getID(): DisabilityID {
-        return $this->id;
+    public function getID(): ?DisabilityID {
+        return $this->id ?? null;
     }
 
     public function getValidFrom(): ?DateTime {

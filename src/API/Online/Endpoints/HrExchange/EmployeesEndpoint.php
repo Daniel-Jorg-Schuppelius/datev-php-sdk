@@ -30,7 +30,7 @@ class EmployeesEndpoint extends ClientScopedEndpointAbstract {
      * @param Employee|array<string, mixed> $employee
      */
     public function create(Employee|array $employee): ?Job {
-        $data = $employee instanceof Employee ? $employee->toArray() : $employee;
+        $data = $employee instanceof Employee ? self::payload($employee) : $employee;
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('POST', null, $data),
@@ -44,7 +44,7 @@ class EmployeesEndpoint extends ClientScopedEndpointAbstract {
      * @param Employee|array<string, mixed> $employee
      */
     public function update(Employee|array $employee): ?Job {
-        $data = $employee instanceof Employee ? $employee->toArray() : $employee;
+        $data = $employee instanceof Employee ? self::payload($employee) : $employee;
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('PUT', null, $data),
@@ -59,8 +59,8 @@ class EmployeesEndpoint extends ClientScopedEndpointAbstract {
      * @param Employee|array<string, mixed> $employee
      */
     public function updateOne(int|string $personnelNumber, Employee|array $employee): ?Job {
-        $data = $employee instanceof Employee ? $employee->toArray() : $employee;
-        $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode((string) $personnelNumber);
+        $data = $employee instanceof Employee ? self::payload($employee) : $employee;
+        $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($personnelNumber);
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('PUT', $urlPath, $data),

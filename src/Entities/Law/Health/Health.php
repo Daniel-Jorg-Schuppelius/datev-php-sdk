@@ -12,11 +12,12 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Law\Health;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Health extends NamedEntity {
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $status;
     protected ?string $version;
     protected ?string $id;
@@ -32,6 +33,7 @@ class Health extends NamedEntity {
         parent::__construct($data, $logger);
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getStatus(): ?string {
         return $this->status ?? null;
     }
@@ -40,6 +42,7 @@ class Health extends NamedEntity {
         return $this->version ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function isHealthy(): bool {
         return isset($this->status) && strtolower($this->status) === 'ok';
     }

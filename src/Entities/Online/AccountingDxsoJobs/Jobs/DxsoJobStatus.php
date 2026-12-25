@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDxsoJobs\Jobs;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Enums\Online\DxsoJobStatusCode;
 use Psr\Log\LoggerInterface;
 
@@ -20,9 +20,9 @@ use Psr\Log\LoggerInterface;
  * Verarbeitungsstatus eines DXSO-Jobs.
  */
 class DxsoJobStatus extends NamedEntity {
-    protected string $id;
+    protected ?string $id;
 
-    protected DxsoJobStatusCode $status;
+    protected ?DxsoJobStatusCode $status;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\States;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class StateID extends ID {
+class StateID extends StringID {
     /**
      * @param mixed $data
      */

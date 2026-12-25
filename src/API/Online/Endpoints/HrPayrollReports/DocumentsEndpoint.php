@@ -41,7 +41,7 @@ class DocumentsEndpoint extends ClientScopedEndpointAbstract {
                 $queryParams['employee_number'] = $employeeNumber;
             }
 
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode($period);
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($period);
             $response = $this->getBinary($urlPath, $accept, $queryParams);
 
             if ((string) $response->getBody() === '') {
@@ -57,7 +57,7 @@ class DocumentsEndpoint extends ClientScopedEndpointAbstract {
      */
     public function getStatus(string $period): bool {
         return $this->logDebugWithTimer(function () use ($period) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($period) . '/status');
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($period) . '/status');
 
             return json_decode($response) === true;
         }, "Fetching payroll documents status (Period: {$period})");
@@ -77,7 +77,7 @@ class DocumentsEndpoint extends ClientScopedEndpointAbstract {
                 $queryParams['document_types'] = implode(',', $documentTypes);
             }
 
-            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/" . rawurlencode($period) . '/employee_numbers');
+            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/" . self::pathSegment($period) . '/employee_numbers');
 
             $data = json_decode($response, true);
 

@@ -30,7 +30,7 @@ class ChargeRatesEndpoint extends EndpointAbstract implements SearchableEndpoint
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -46,7 +46,7 @@ class ChargeRatesEndpoint extends EndpointAbstract implements SearchableEndpoint
      */
     public function getForEmployee(GUID $employeeId, array $queryParams = []): ?ChargeRates {
         return $this->logDebugWithTimer(function () use ($employeeId, $queryParams) {
-            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/employees/{$employeeId->toString()}");
+            $response = parent::getContents($queryParams, [], "{$this->getEndpointUrl()}/employees/{$this->pathSegment($employeeId->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;

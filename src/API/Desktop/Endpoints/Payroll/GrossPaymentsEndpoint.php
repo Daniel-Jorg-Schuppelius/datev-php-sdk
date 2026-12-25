@@ -32,7 +32,7 @@ class GrossPaymentsEndpoint extends PayrollEndpointAbstract implements Searchabl
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -95,7 +95,7 @@ class GrossPaymentsEndpoint extends PayrollEndpointAbstract implements Searchabl
 
     public function updateForEmployee(ID $employeeId, ID $id, GrossPayment $grossPayment): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $id, $grossPayment) {
-            return parent::putContents($grossPayment->toArray(), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
+            return parent::putContents(self::payload($grossPayment), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
         }, "Updating GrossPayment (ID: {$id->toString()}) for Employee (ID: {$employeeId->toString()})");
     }
 

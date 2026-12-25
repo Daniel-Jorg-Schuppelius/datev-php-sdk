@@ -29,7 +29,7 @@ class DocumentsEndpoint extends EndpointAbstract implements SearchableEndpointIn
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -62,7 +62,7 @@ class DocumentsEndpoint extends EndpointAbstract implements SearchableEndpointIn
      */
     public function create(Document $document): ?Document {
         return $this->logDebugWithTimer(function () use ($document) {
-            $payload = $document->toArray();
+            $payload = self::payload($document);
             if (isset($payload['amount']) && is_numeric($payload['amount'])) {
                 // DocumentCreate verlangt den Betrag als Text mit Komma (^\d{1,10}(,\d{1,2})?$).
                 $payload['amount'] = NumberHelper::toGermanFormat($payload['amount']);
@@ -92,7 +92,7 @@ class DocumentsEndpoint extends EndpointAbstract implements SearchableEndpointIn
      */
     public function update(ID $id, DocumentUpdate $document): bool {
         return $this->logDebugWithTimer(
-            fn () => parent::putContents(['id' => $id->toString()] + $document->toArray(), [], "{$this->getEndpointUrl()}/{$id->toString()}", 204) === 'success',
+            fn () => parent::putContents(['id' => $id->toString()] + self::payload($document), [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}", 204) === 'success',
             "Updating Document (ID: {$id->toString()})"
         );
     }
@@ -102,14 +102,14 @@ class DocumentsEndpoint extends EndpointAbstract implements SearchableEndpointIn
      */
     public function delete(ID $id): bool {
         return $this->logDebugWithTimer(
-            fn () => parent::deleteContents([], "{$this->getEndpointUrl()}/{$id->toString()}") === 'success',
+            fn () => parent::deleteContents([], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}") === 'success',
             "Deleting Document (ID: {$id->toString()})"
         );
     }
 
     public function deletePermanently(ID $id): bool {
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::deleteContents([], "{$this->getEndpointUrl()}/{$id->toString()}/delete-permanently");
+            $response = parent::deleteContents([], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}/delete-permanently");
 
             return $response === 'success';
         }, "Deleting Document permanently (ID: {$id->toString()})");
@@ -118,9 +118,9 @@ class DocumentsEndpoint extends EndpointAbstract implements SearchableEndpointIn
     public function addDispatcherInformation(ID $documentId, DispatcherInformation $dispatcherInfo): bool {
         return $this->logDebugWithTimer(function () use ($documentId, $dispatcherInfo) {
             $response = parent::postContents(
-                $dispatcherInfo->toArray(),
+                self::payload($dispatcherInfo),
                 ['retry_non_idempotent' => false],
-                "{$this->getEndpointUrl()}/{$documentId->toString()}/dispatcher-information",
+                "{$this->getEndpointUrl()}/{$this->pathSegment($documentId->toString())}/dispatcher-information",
                 204
             );
 

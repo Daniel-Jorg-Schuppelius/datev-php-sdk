@@ -42,7 +42,7 @@ class CostSystemsEndpoint extends EndpointAbstract implements SearchableEndpoint
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Fiscal Year ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/cost-systems";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/cost-systems";
     }
 
     public function get(?ID $id = null): ?CostSystem {
@@ -58,7 +58,7 @@ class CostSystemsEndpoint extends EndpointAbstract implements SearchableEndpoint
         }
 
         return $this->logDebugWithTimer(function () use ($costSystemId) {
-            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$costSystemId}");
+            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$this->pathSegment($costSystemId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;

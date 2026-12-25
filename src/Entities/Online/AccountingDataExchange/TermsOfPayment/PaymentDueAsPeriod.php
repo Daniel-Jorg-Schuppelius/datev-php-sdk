@@ -12,18 +12,18 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\TermsOfPayment;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Fälligkeit als Zeiträume (bis zu drei Perioden).
  */
 class PaymentDueAsPeriod extends NamedEntity {
-    protected Period $period1;
+    protected ?Period $period1;
 
-    protected Period $period2;
+    protected ?Period $period2;
 
-    protected Period $period3;
+    protected ?Period $period3;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\Documents\Files;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class DocumentFile extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -27,6 +27,6 @@ class DocumentFile extends NamedEntity implements IdentifiableNamedEntityInterfa
     }
 
     public function getID(): ?DocumentFileID {
-        return $this->id;
+        return $this->id ?? null;
     }
 }

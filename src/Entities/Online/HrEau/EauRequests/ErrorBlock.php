@@ -12,20 +12,20 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrEau\EauRequests;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Fehlerblock einer eAU-Rückmeldung.
  */
 class ErrorBlock extends NamedEntity {
-    protected string $origin;
+    protected ?string $origin;
 
-    protected string $error_number;
+    protected ?string $error_number;
 
-    protected string $error_text;
+    protected ?string $error_text;
 
-    protected string $error_value;
+    protected ?string $error_value;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\States;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\DocumentManagement\Documents\Classes\DocumentClasses;
 use Psr\Log\LoggerInterface;
 
@@ -37,7 +37,7 @@ class State extends NamedEntity implements IdentifiableNamedEntityInterface {
         return $this->name ?? null;
     }
 
-    public function getValidDocumentClasses(): DocumentClasses {
-        return $this->valid_document_classes;
+    public function getValidDocumentClasses(): ?DocumentClasses {
+        return $this->valid_document_classes ?? null;
     }
 }

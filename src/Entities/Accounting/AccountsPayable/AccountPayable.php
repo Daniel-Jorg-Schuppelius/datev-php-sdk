@@ -26,4 +26,8 @@ class AccountPayable extends BaseAccountOpenItem {
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
     }
+
+    public function getBalancingType(): ?BalanceType {
+        return $this->balancing_type ?? null;
+    }
 }

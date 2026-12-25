@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\GeneralLedgerAccounts;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class GeneralLedgerAccountID extends ID {
+class GeneralLedgerAccountID extends StringID {
     /**
      * @param mixed $data
      */

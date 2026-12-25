@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\PublicSector\Common;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class PaymentMethod extends NamedEntity {
@@ -25,6 +25,7 @@ class PaymentMethod extends NamedEntity {
     protected ?string $iban;
     protected ?string $bic;
     protected ?string $bank_name;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $account_holder;
     protected ?string $sepa_mandate_reference;
     protected ?string $differing_account_holder;
@@ -40,6 +41,7 @@ class PaymentMethod extends NamedEntity {
         return $this->id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getAccountHolder(): ?string {
         return $this->account_holder ?? null;
     }
@@ -58,5 +60,29 @@ class PaymentMethod extends NamedEntity {
 
     public function getSepaMandateReference(): ?string {
         return $this->sepa_mandate_reference ?? null;
+    }
+
+    public function getValidFrom(): ?string {
+        return $this->valid_from ?? null;
+    }
+
+    public function getValidTo(): ?string {
+        return $this->valid_to ?? null;
+    }
+
+    public function getCommissioner(): ?string {
+        return $this->commissioner ?? null;
+    }
+
+    public function getBankAccountNumber(): ?string {
+        return $this->bank_account_number ?? null;
+    }
+
+    public function getBankCode(): ?string {
+        return $this->bank_code ?? null;
+    }
+
+    public function getDifferingAccountHolder(): ?string {
+        return $this->differing_account_holder ?? null;
     }
 }

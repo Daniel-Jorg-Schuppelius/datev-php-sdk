@@ -28,7 +28,7 @@ class EmploymentPeriodsEndpoint extends EmployeeScopedEndpointAbstract {
      * @param EmploymentPeriod|array<string, mixed> $period
      */
     public function create(EmploymentPeriod|array $period): ?Job {
-        $data = $period instanceof EmploymentPeriod ? $period->toArray() : $period;
+        $data = $period instanceof EmploymentPeriod ? self::payload($period) : $period;
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('POST', null, $data),
@@ -40,8 +40,8 @@ class EmploymentPeriodsEndpoint extends EmployeeScopedEndpointAbstract {
      * @param EmploymentPeriod|array<string, mixed> $period
      */
     public function update(string $dateOfCommencementOfEmployment, EmploymentPeriod|array $period): ?Job {
-        $data = $period instanceof EmploymentPeriod ? $period->toArray() : $period;
-        $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode($dateOfCommencementOfEmployment);
+        $data = $period instanceof EmploymentPeriod ? self::payload($period) : $period;
+        $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($dateOfCommencementOfEmployment);
 
         return $this->logDebugWithTimer(
             fn () => $this->writeJob('PUT', $urlPath, $data),
@@ -51,7 +51,7 @@ class EmploymentPeriodsEndpoint extends EmployeeScopedEndpointAbstract {
 
     public function delete(string $dateOfCommencementOfEmployment): ?Job {
         return $this->logDebugWithTimer(
-            fn () => $this->writeJob('DELETE', "{$this->getEndpointUrl()}/" . rawurlencode($dateOfCommencementOfEmployment)),
+            fn () => $this->writeJob('DELETE', "{$this->getEndpointUrl()}/" . self::pathSegment($dateOfCommencementOfEmployment)),
             "Deleting EmploymentPeriod ({$dateOfCommencementOfEmployment})"
         );
     }

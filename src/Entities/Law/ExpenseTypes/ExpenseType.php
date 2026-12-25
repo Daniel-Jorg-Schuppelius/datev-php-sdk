@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Law\ExpenseTypes;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Law\BillingCategories\BillingCategory;
 use Datev\Entities\Law\ExpenseCategories\ExpenseCategory;
 use Psr\Log\LoggerInterface;
@@ -22,9 +22,12 @@ class ExpenseType extends NamedEntity implements IdentifiableNamedEntityInterfac
     protected ?ExpenseTypeID $id;
     protected ?string $short_name;
     protected ?string $name;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?int $number;
     protected ?string $visibility;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?bool $hourly_billing;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?bool $default_display;
     protected ?string $unit_name;
     protected ?float $unit_rate;
@@ -51,6 +54,7 @@ class ExpenseType extends NamedEntity implements IdentifiableNamedEntityInterfac
         return $this->name ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getNumber(): ?int {
         return $this->number ?? null;
     }
@@ -59,10 +63,12 @@ class ExpenseType extends NamedEntity implements IdentifiableNamedEntityInterfac
         return $this->visibility ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function isHourlyBilling(): ?bool {
         return $this->hourly_billing ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function isDefaultDisplay(): ?bool {
         return $this->default_display ?? null;
     }

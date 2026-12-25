@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\SumsAndBalances;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -23,11 +23,11 @@ use Psr\Log\LoggerInterface;
 class SumsAndBalancesMonthValue extends NamedEntity {
     use MoneyAccessorTrait;
 
-    protected float $monthlyBalance;
+    protected ?float $monthlyBalance;
 
-    protected string $monthlyBalanceDebitCreditIdentifier;
+    protected ?string $monthlyBalanceDebitCreditIdentifier;
 
-    protected int $fiscalYearMonth;
+    protected ?int $fiscalYearMonth;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\Details;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\CodesOfClassificationOfEconomicActivities2003\{CodeOfClassificationOfEconomicActivities2003, CodesOfClassificationOfEconomicActivities2003};
 use Datev\Entities\ClientMasterData\CodesOfClassificationOfEconomicActivities2008\{CodeOfClassificationOfEconomicActivities2008, CodesOfClassificationOfEconomicActivities2008};
@@ -365,7 +365,7 @@ class Detail extends NamedEntity {
     }
 
     public function getLocationsOfHeadOffices(): ?LocationsOfHeadOffice {
-        return $this->locations_of_head_offices ?? null;
+        return $this->locations_of_head_office ?? null;
     }
 
     public function getCurrentLocationOfHeadOffice(): ?LocationOfHeadOffice {
@@ -446,5 +446,17 @@ class Detail extends NamedEntity {
 
     public function getWindingUpProceedings(): ?WindingUpStatus {
         return $this->winding_up_proceedings ?? null;
+    }
+
+    public function getPensionInsuranceInstitute(): ?string {
+        return $this->pension_insurance_institute ?? null;
+    }
+
+    public function getFederalStatesMadOfLegalPerson(): ?FederalStatesMAD {
+        return $this->federal_states_mad_of_legal_person ?? null;
+    }
+
+    public function getCurrentFederalStateMadOfLegalPerson(): ?FederalStateMADOfLegalPerson {
+        return $this->current_federal_state_mad_of_legal_person ?? null;
     }
 }

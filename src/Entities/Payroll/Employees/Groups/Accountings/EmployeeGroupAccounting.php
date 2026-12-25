@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\Employees\Groups\Accountings;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class EmployeeGroupAccounting extends NamedEntity {
@@ -35,7 +35,7 @@ class EmployeeGroupAccounting extends NamedEntity {
         return $this->name ?? null;
     }
 
-    public function getContactPerson(): ?int {
-        return $this->clearing_account_id ?? null;
+    public function getContactPerson(): ?string {
+        return $this->contact_person ?? null;
     }
 }

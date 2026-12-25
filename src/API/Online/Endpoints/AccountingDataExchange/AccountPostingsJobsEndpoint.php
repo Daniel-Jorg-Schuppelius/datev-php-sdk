@@ -30,7 +30,7 @@ class AccountPostingsJobsEndpoint extends ClientScopedEndpointAbstract {
      */
     public function getPage(string $jobId, ?int $page = null): PageResult {
         return $this->logDebugWithTimer(function () use ($jobId, $page) {
-            $urlPath = "{$this->getEndpointUrl()}/" . rawurlencode($jobId);
+            $urlPath = "{$this->getEndpointUrl()}/" . self::pathSegment($jobId);
             if ($page !== null) {
                 $urlPath .= "?page={$page}";
             }

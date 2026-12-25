@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "19245f4b859bc95abc21f8b6b1e4be7e",
+    "content-hash": "c0693c59da4a540745ccf73ed5aca44b",
     "packages": [
         {
             "name": "brick/math",
@@ -222,20 +222,20 @@
         },
         {
             "name": "dschuppelius/php-error-toolkit",
-            "version": "v2.8.7.2",
+            "version": "v2.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DSchuppelius/php-error-toolkit.git",
-                "reference": "093432fdcdd99dfa2a0a579fdb624fe66b6d39a0"
+                "reference": "861f321467ff8f95ed8223936af48db4f0618332"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DSchuppelius/php-error-toolkit/zipball/093432fdcdd99dfa2a0a579fdb624fe66b6d39a0",
-                "reference": "093432fdcdd99dfa2a0a579fdb624fe66b6d39a0",
+                "url": "https://api.github.com/repos/DSchuppelius/php-error-toolkit/zipball/861f321467ff8f95ed8223936af48db4f0618332",
+                "reference": "861f321467ff8f95ed8223936af48db4f0618332",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.1 <8.6",
+                "php": ">=8.2 <8.7",
                 "psr/log": "^3.0"
             },
             "require-dev": {
@@ -280,7 +280,7 @@
                 "issues": "https://github.com/DSchuppelius/php-error-toolkit/issues",
                 "source": "https://github.com/DSchuppelius/php-error-toolkit"
             },
-            "time": "2026-12-17T09:36:08+00:00"
+            "time": "2026-12-25T10:12:59+00:00"
         },
         {
             "name": "guzzlehttp/guzzle",
@@ -3296,13 +3296,14 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "phpunit/phpunit": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.2 <8.6"
+        "php": ">=8.2 <8.7",
+        "ext-ctype": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*"
     },
     "platform-dev": {},
     "platform-overrides": {

@@ -60,7 +60,7 @@ class TransactionMeterReadingsEndpoint extends EndpointAbstract implements Searc
         }
 
         return $this->logDebugWithTimer(function () use ($transactionId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/fees/{$this->feeId}/meters/{$this->meterId}/transaction-meter-readings/{$transactionId}/");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/fees/{$this->pathSegment($this->feeId)}/meters/{$this->pathSegment($this->meterId)}/transaction-meter-readings/{$this->pathSegment($transactionId)}/");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -80,7 +80,7 @@ class TransactionMeterReadingsEndpoint extends EndpointAbstract implements Searc
         }
 
         return $this->logDebugWithTimer(function () use ($queryParams, $options) {
-            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/fees/{$this->feeId}/meters/{$this->meterId}/transaction-meter-readings/");
+            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/fees/{$this->pathSegment($this->feeId)}/meters/{$this->pathSegment($this->meterId)}/transaction-meter-readings/");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -96,9 +96,9 @@ class TransactionMeterReadingsEndpoint extends EndpointAbstract implements Searc
         }
 
         return $this->logDebugWithTimer(function () use ($transaction) {
-            $response = parent::postContents($transaction->toArray(), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/fees/{$this->feeId}/meters/{$this->meterId}/transaction-meter-readings/");
+            parent::postContents(self::payload($transaction), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/fees/{$this->pathSegment($this->feeId)}/meters/{$this->pathSegment($this->meterId)}/transaction-meter-readings/", 204);
 
-            return $response !== '';
+            return true;
         }, "Creating TransactionMeterReading");
     }
 }

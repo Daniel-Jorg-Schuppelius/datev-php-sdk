@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\SmartTransfer\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Online\SmartTransfer\Notifications\Notifications;
 use Datev\Enums\Online\{SmartTransferDocumentStatus, SmartTransferDocumentType};
 use Psr\Log\LoggerInterface;

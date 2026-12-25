@@ -12,10 +12,11 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Law\ExpenseCategories;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class ExpenseCategory extends NamedEntity {
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?int $number;
     protected ?string $name;
     protected ?int $id;
@@ -27,6 +28,7 @@ class ExpenseCategory extends NamedEntity {
         parent::__construct($data, $logger);
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getNumber(): ?int {
         return $this->number ?? null;
     }

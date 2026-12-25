@@ -14,52 +14,22 @@ namespace Datev\Entities\ClientMasterData\LegalForms;
 
 use APIToolkit\Entities\ID;
 use DateTime;
+use Datev\Contracts\Interfaces\PayloadInterface;
+use Datev\Contracts\Traits\HasValidFrom;
 use Psr\Log\LoggerInterface;
 
-class LegalFormID extends ID {
-    protected ?DateTime $valid_from;
+class LegalFormID extends ID implements PayloadInterface {
+    use HasValidFrom;
 
     /**
      * @param mixed $data
      */
     public function __construct($data = null, ?LoggerInterface $logger = null) {
-        if (is_array($data)) {
-            $this->valid_from = array_key_exists('valid_from', $data) ? new DateTime($data['valid_from']) : null;
-
-            if (array_key_exists('value', $data)) {
-                parent::__construct($data['value'], $logger);
-            } else {
-                parent::__construct(null, $logger);
-            }
-        } else {
-            parent::__construct($data, $logger);
-        }
+        parent::__construct($this->takeValidFrom($data), $logger);
         $this->entityName = 'id';
-    }
-
-    public function getValidFrom(): ?DateTime {
-        return $this->valid_from ?? null;
     }
 
     public function isValid(): bool {
         return !is_null($this->value) && ($this->valid_from === null || $this->valid_from <= new DateTime);
-    }
-
-    /**
-     * @return array<array-key, mixed>
-     */
-    public function toArray(bool $fullEntity = false, string $dateFormat = 'Y-m-d'): array {
-        $result = [];
-
-        if ($fullEntity) {
-            $tempEntityName = $this->entityName;
-            $this->entityName = 'value';
-            $result = parent::toArray();
-            $result['valid_from'] = ($this->valid_from ?? null)?->format($dateFormat);
-            $this->entityName = $tempEntityName;
-        } else {
-            $result = parent::toArray();
-        }
-        return $result;
     }
 }

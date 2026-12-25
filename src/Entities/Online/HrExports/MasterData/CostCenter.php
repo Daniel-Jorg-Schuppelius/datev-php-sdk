@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\MasterData;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Kostenstelle des Arbeitnehmers.
  */
 class CostCenter extends NamedEntity {
-    protected string $cost_center_id;
+    protected ?string $cost_center_id;
 
-    protected string $cost_center_name;
+    protected ?string $cost_center_name;
 
     /**
      * @param array<string, mixed>|object|null $data

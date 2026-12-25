@@ -50,7 +50,7 @@ class TransactionCommunicationsEndpoint extends EndpointAbstract implements Sear
         }
 
         return $this->logDebugWithTimer(function () use ($transactionId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/transaction-communications/{$transactionId}/");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/transaction-communications/{$this->pathSegment($transactionId)}/");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -70,7 +70,7 @@ class TransactionCommunicationsEndpoint extends EndpointAbstract implements Sear
         }
 
         return $this->logDebugWithTimer(function () use ($queryParams, $options) {
-            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/transaction-communications/");
+            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/transaction-communications/");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -86,9 +86,9 @@ class TransactionCommunicationsEndpoint extends EndpointAbstract implements Sear
         }
 
         return $this->logDebugWithTimer(function () use ($transaction) {
-            $response = parent::postContents($transaction->toArray(), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/transaction-communications/");
+            parent::postContents(self::payload($transaction), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/transaction-communications/", 204);
 
-            return $response !== '';
+            return true;
         }, "Creating TransactionCommunication");
     }
 }

@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\Orders;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Order extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected OrderID $id;
+    protected ?OrderID $id;
     protected ?string $name;
     protected ?int $assessment_year;
     protected ?int $creation_year;
-    protected int $number;
+    protected ?int $number;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -30,8 +30,8 @@ class Order extends NamedEntity implements IdentifiableNamedEntityInterface {
         parent::__construct($data, $logger);
     }
 
-    public function getID(): OrderID {
-        return $this->id;
+    public function getID(): ?OrderID {
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {
@@ -46,7 +46,7 @@ class Order extends NamedEntity implements IdentifiableNamedEntityInterface {
         return $this->creation_year ?? null;
     }
 
-    public function getNumber(): int {
-        return $this->number;
+    public function getNumber(): ?int {
+        return $this->number ?? null;
     }
 }

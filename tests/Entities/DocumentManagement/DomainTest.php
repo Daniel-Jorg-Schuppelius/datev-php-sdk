@@ -44,6 +44,6 @@ class DomainTest extends EntityTest {
         $this->assertInstanceOf(Domain::class, new Domain);
         $this->assertInstanceOf(Domain::class, $domain);
         $this->assertEquals($data, $domain->toArray());
-        $this->assertEquals('1', $domain->getID()->getValue());
+        $this->assertEquals('1', $domain->getID()?->getValue());
     }
 }

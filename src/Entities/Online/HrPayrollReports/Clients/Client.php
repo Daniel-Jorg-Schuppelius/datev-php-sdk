@@ -12,18 +12,18 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrPayrollReports\Clients;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Mandant des hr:payrollreports-Dienstes (client_id = Verbundnummer).
  */
 class Client extends NamedEntity {
-    protected string $client_id;
+    protected ?string $client_id;
 
-    protected int $consultant_number;
+    protected ?int $consultant_number;
 
-    protected int $client_number;
+    protected ?int $client_number;
 
     /**
      * @param array<string, mixed>|object|null $data

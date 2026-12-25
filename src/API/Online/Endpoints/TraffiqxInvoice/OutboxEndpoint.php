@@ -55,7 +55,7 @@ class OutboxEndpoint extends TraffiqxScopedEndpointAbstract {
      */
     private function send(string $resource, array $multipart, ?DeliveryParameter $deliveryParams): ?UploadResult {
         if ($deliveryParams !== null) {
-            $multipart[] = ['name' => 'delivery_params', 'contents' => $deliveryParams->toJson(), 'headers' => ['Content-Type' => 'application/json']];
+            $multipart[] = ['name' => 'delivery_params', 'contents' => json_encode(self::payload($deliveryParams), JSON_THROW_ON_ERROR), 'headers' => ['Content-Type' => 'application/json']];
         }
 
         $response = $this->postMultipartRequest($multipart, "{$this->getEndpointUrl()}/{$resource}", 201, $this->withAppHeader(), ['retry_non_idempotent' => false]);

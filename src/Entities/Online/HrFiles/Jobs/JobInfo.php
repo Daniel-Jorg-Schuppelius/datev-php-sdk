@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrFiles\Jobs;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Enums\Online\HrFileJobState;
 use Psr\Log\LoggerInterface;
 
@@ -22,7 +22,7 @@ use Psr\Log\LoggerInterface;
 class JobInfo extends NamedEntity {
     protected string $job_id;
 
-    protected string $timestamp;
+    protected ?string $timestamp;
 
     protected HrFileJobState $state;
 

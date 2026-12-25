@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\EmploymentPeriods;
 
-use APIToolkit\Entities\ID;
+use Datev\Entities\Common\StringID;
 use Psr\Log\LoggerInterface;
 
-class EmploymentPeriodID extends ID {
+class EmploymentPeriodID extends StringID {
     /**
      * @param mixed $data
      */

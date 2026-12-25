@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExchange\Jobs;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Online\HrExchange\Errors\ExchangeErrors;
 use Psr\Log\LoggerInterface;
 
@@ -20,19 +20,19 @@ use Psr\Log\LoggerInterface;
  * Asynchroner hr:exchange-Job (alle Schreiboperationen und Lese-Jobs sind 202-async). Der state ist in der Spezifikation nicht formal enumeriert (z. B. "accepted").
  */
 class Job extends NamedEntity {
-    protected string $id;
+    protected ?string $id;
 
     protected string $state;
 
-    protected string $time_stamp;
+    protected ?string $time_stamp;
 
-    protected string $time_stamp_updated;
+    protected ?string $time_stamp_updated;
 
-    protected ExchangeErrors $errors;
+    protected ?ExchangeErrors $errors;
 
-    protected string $notify_url;
+    protected ?string $notify_url;
 
-    protected string $notify_authorization_header;
+    protected ?string $notify_authorization_header;
 
     /**
      * @param array<string, mixed>|object|null $data

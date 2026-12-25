@@ -32,7 +32,7 @@ class AccountingSumsAndBalanceTest extends EntityTest {
         $sumsAndBalance = new AccountingSumsAndBalance($data);
         $this->assertInstanceOf(AccountingSumsAndBalance::class, new AccountingSumsAndBalance);
         $this->assertInstanceOf(AccountingSumsAndBalance::class, $sumsAndBalance);
-        $this->assertEquals("1200-2024", $sumsAndBalance->getID()->toString());
+        $this->assertEquals("1200-2024", $sumsAndBalance->getID()?->toString());
         $this->assertEquals(1200, $sumsAndBalance->getAccountNumber());
         $this->assertEquals(15000.00, $sumsAndBalance->getAnnualValueDebit());
         $this->assertEquals(12000.00, $sumsAndBalance->getAnnualValueCredit());

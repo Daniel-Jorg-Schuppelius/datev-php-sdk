@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\Notes;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Note extends NamedEntity {

@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrEau\EauRequests;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -23,13 +23,13 @@ class EauRequest extends NamedEntity {
 
     protected string $start_work_incapacity;
 
-    protected string $collaboration_identifier;
+    protected ?string $collaboration_identifier;
 
-    protected Notification $notification;
+    protected ?Notification $notification;
 
-    protected ContactPerson $contact_person;
+    protected ?ContactPerson $contact_person;
 
-    protected bool $follow_up_certification;
+    protected ?bool $follow_up_certification;
 
     /**
      * @param array<string, mixed>|object|null $data

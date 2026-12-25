@@ -51,7 +51,7 @@ class CostCenterPropertiesEndpoint extends AccountingEndpointAbstract implements
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Cost System ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/cost-systems/{$this->costSystemId->toString()}/cost-center-properties";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/cost-systems/{$this->pathSegment($this->costSystemId->toString())}/cost-center-properties";
     }
 
     public function get(?ID $id = null): ?CostCenterProperty {
@@ -67,7 +67,7 @@ class CostCenterPropertiesEndpoint extends AccountingEndpointAbstract implements
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$id}");
+            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$this->pathSegment($id)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -94,6 +94,6 @@ class CostCenterPropertiesEndpoint extends AccountingEndpointAbstract implements
     }
 
     public function update(ID $id, CostCenterProperty $costCenterProperty): bool {
-        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$id->toString()}", $costCenterProperty, $id), "Updating CostCenterProperty (ID: {$id->toString()})");
+        return $this->logDebugWithTimer(fn () => $this->updateObject("{$this->getBaseUrl()}/{$this->pathSegment($id->toString())}", $costCenterProperty, $id), "Updating CostCenterProperty (ID: {$id->toString()})");
     }
 }

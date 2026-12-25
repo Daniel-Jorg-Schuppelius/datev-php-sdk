@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\Common\Health;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -20,7 +20,7 @@ use Psr\Log\LoggerInterface;
  * (master-data:master-clients-health, my-tax:...-health, hr:*-health).
  */
 class Health extends NamedEntity {
-    protected string $status;
+    protected ?string $status;
     /** @var list<string>|null */
     protected ?array $groups;
 

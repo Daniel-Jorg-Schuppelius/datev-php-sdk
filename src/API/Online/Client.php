@@ -14,6 +14,7 @@ namespace Datev\API\Online;
 
 use APIToolkit\Contracts\Abstracts\API\ClientAbstract;
 use APIToolkit\Contracts\Interfaces\API\AuthenticationInterface;
+use Datev\Contracts\Traits\OmitsPayloadFromLog;
 use GuzzleHttp\Client as HttpClient;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
@@ -28,6 +29,15 @@ use Psr\Log\LoggerInterface;
  * gerootete Pfade (z. B. aus Location-Headern) passieren unverändert.
  */
 class Client extends ClientAbstract {
+    use OmitsPayloadFromLog;
+
+    /** Notify-Auth trägt die Zugangsdaten, mit denen DATEV den Callback des Aufrufers aufruft. */
+    protected const SENSITIVE_HEADERS = [
+        ...parent::SENSITIVE_HEADERS,
+        'notify-auth',
+        'x-datev-client-secret',
+    ];
+
     protected OnlineService $service;
 
     protected bool $sandbox;

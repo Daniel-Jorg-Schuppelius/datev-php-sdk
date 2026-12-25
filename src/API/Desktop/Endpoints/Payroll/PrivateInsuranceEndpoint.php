@@ -59,7 +59,7 @@ class PrivateInsuranceEndpoint extends PayrollEndpointAbstract implements Search
 
     public function update(ID $employeeId, PrivateInsurance $privateInsurance): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $privateInsurance) {
-            return parent::putContents($privateInsurance->toArray(), [], $this->employeeUrl($employeeId), 204) === 'success';
+            return parent::putContents(self::payload($privateInsurance), [], $this->employeeUrl($employeeId), 204) === 'success';
         }, "Updating PrivateInsurance for Employee (ID: {$employeeId->toString()})");
     }
 

@@ -1,6 +1,6 @@
 # DATEV PHP SDK
 
-[![PHP Version](https://img.shields.io/badge/php-8.2%20|%208.3%20|%208.4-blue)](https://php.net)
+[![PHP Version](https://img.shields.io/badge/php-8.2%20|%208.3%20|%208.4%20|%208.5%20|%208.6-blue)](https://php.net)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Packagist](https://img.shields.io/packagist/v/daniel-jorg-schuppelius/datev-php-sdk)](https://packagist.org/packages/daniel-jorg-schuppelius/datev-php-sdk)
 
@@ -31,7 +31,7 @@ Ein PHP SDK für die **DATEV Desktop API** (DATEVconnect) und die **DATEV Online
 
 ## 📋 Voraussetzungen
 
-- PHP 8.2, 8.3 oder 8.4
+- PHP 8.2 bis 8.6
 - DATEV Software mit aktivierter Desktop API (läuft standardmäßig auf Port 58452)
 - Composer
 
@@ -46,6 +46,17 @@ composer require daniel-jorg-schuppelius/datev-php-sdk
 ### Verbindung zur DATEV Desktop API
 
 Die API läuft standardmäßig auf `https://127.0.0.1:58452`.
+
+Der Client prüft das Zertifikat der DATEV-Installation. Ist es selbstsigniert, braucht er dessen PEM-Datei; der Host der Basis-URL muss im Zertifikat stehen:
+
+```php
+$client = new Client($authentication, 'https://127.0.0.1:58452', caBundle: '/etc/ssl/datev-desktop.pem');
+
+// Nur zum Testen: ohne Prüfung kann jeder im Netzweg mitlesen
+$client = new Client($authentication, 'https://127.0.0.1:58452', verifySSL: false);
+```
+
+Scheitert die Prüfung, endet der Aufruf mit einer Ausnahme, und das Log nennt diese beiden Wege.
 
 ### Authentifizierung
 
@@ -124,7 +135,23 @@ if ($result?->getFailed()?->count()) {
 }
 ```
 
-Anlegende Aufrufe werden nie automatisch wiederholt, auch wenn der Client Wiederholungen für POST erlaubt. Sammeländerungen in Lohn und Buchhaltung antworten je Satz; das SDK gibt die Antwort zurück, statt bei einzelnen Fehlern zu werfen.
+Anlegende Aufrufe werden nie automatisch wiederholt, auch wenn der Client Wiederholungen für POST erlaubt; das gilt auch für PUT und DELETE, die etwas anlegen oder nicht wiederholbar sind. Sammeländerungen in Lohn und Buchhaltung antworten je Satz; das SDK gibt die Antwort zurück, statt bei einzelnen Fehlern zu werfen. Bei Monats- und Kalendersätzen liefert `createBatchWithResult()` die `BatchResponse` auch beim Anlegen.
+
+### Entities: nachsichtig lesen, streng senden
+
+- **Lesen:** Fehlt ein Feld, ist es `null` oder passt sein Wert nicht (ein neuer Enum-Wert, Text statt Zahl), bleibt nur dieses Feld leer, und das Log nennt es. Die übrige Antwort oder Liste bleibt lesbar.
+- **Senden:** Hat eine Entity einen Wert nicht übernommen, kennt sie ein Feld nicht (Tippfehler) oder verletzt ein Wert eine dokumentierte Grenze, wirft der Endpunkt eine `InvalidArgumentException` mit allen betroffenen Feldern, und es geht keine Anfrage hinaus. Vorab prüfen: `$entity->getPayloadErrors()`. Grenzen und Pflichtfelder prüft das SDK für Buchungen, Kostenbuchungen und DMS-Beträge, sonst antwortet DATEV.
+
+```php
+$record = new Record(['account_number' => 84000000, 'debit_credit_identifier' => 'X', 'ammount' => 10]);
+$record->getPayloadErrors();
+// ['ammount' => 'unbekanntes Feld', 'debit_credit_identifier' => "kein Wert von DebitCredit: 'X'"]
+```
+
+- **Datum:** Gelesen werden `JJJJ-MM`, `JJJJ-MM-TT`, `JJJJ-MM-TTThh:mm:ss` mit oder ohne Zeitzone, `TT.MM.JJJJ` und `DateTimeInterface`. Ein leerer Text ist kein Datum, relative Angaben (`tomorrow`) sind ein Fehler. Ohne Zeitzone gilt die deutsche Ortszeit, unabhängig von der Zeitzone der Anwendung.
+- **GUIDs** stehen in Kleinbuchstaben in der Entity; wer sie mit Rohdaten vergleicht, vergleicht ohne Groß- und Kleinschreibung.
+- **Dateinamen** in `BinaryDocument` kommen vom Server. Das SDK entfernt Pfade und Steuerzeichen; Endung und Inhalt prüft die Anwendung.
+- **Log:** Das Debug-Log nennt von Anfragekörpern nur Feldnamen und Größe, keine Inhalte.
 
 ### Beispiel: Echo-Test (Verbindung prüfen)
 
@@ -417,6 +444,10 @@ Die Abdeckung je Dienst zeigt `php tools/OpenApiCoverageAnalyzer.php --type=Onli
         {
             "key": "password",
             "value": "IhrPasswort"
+        },
+        {
+            "key": "ca_bundle",
+            "value": "/etc/ssl/datev-desktop.pem"
         }
     ]
 }
@@ -433,13 +464,15 @@ vendor/bin/phpunit
 DATEV_SKIP_API_TESTS=0 DATEV_FORCE_MOCK=1 vendor/bin/phpunit
 ```
 
-Drei Offline-Prüfungen laufen immer mit und vergleichen das SDK mit den OpenAPI-Dateien unter `docs/OpenAPI/Desktop` und `docs/OpenAPI/Online`:
+Diese Offline-Prüfungen laufen immer mit und vergleichen das SDK mit den OpenAPI-Dateien unter `docs/OpenAPI/Desktop` und `docs/OpenAPI/Online`:
 
 - `tests/API/OpenApiPathTest.php` ruft jede öffentliche Methode der Endpunkte auf und prüft beide Richtungen:
     - Jeder gebaute Pfad steht in der Spec, bei Desktop mit dem deklarierten `endpointSuffix`. Methoden ohne Gegenstück in der Spec sind `@deprecated` und stehen mit Grund in einer Ausnahmeliste.
     - Jede Operation der Spec wird erreicht. Was nach einem Spec-Update noch fehlt, steht in `tests/API/baselines/missing-operations.php`; die Liste darf nur schrumpfen und ist derzeit leer.
     - Jeder POST sagt ausdrücklich, ob das Toolkit ihn wiederholen darf.
 - `tests/API/OpenApiResponseTest.php` liest für jede GET-Operation ein aus dem Antwortschema erzeugtes Beispiel mit der zurückgegebenen Entität ein und verlangt jedes Feld zurück, auch in verschachtelten Objekten und Listen. Außerdem müssen die Feldtypen zur Spec passen und Enums alle Spec-Werte kennen.
+- `tests/API/OpenApiWriteResponseTest.php` antwortet jedem Schreibweg mit jedem Erfolgscode seiner Spec und verlangt, dass er nicht wirft.
+- `tests/Entities/OpenApiEntityContractTest.php` hydriert jede Entity leer, mit `null` und mit unbrauchbaren Werten und ruft alle Getter auf. Dazu kommen Regeln gegen die Spec: Pflichtfelder, Datumsformate, IDs, Grenzen, ein Getter je Feld, `@deprecated` an Feldern ohne Gegenstück.
 - `tests/Entities/OpenApiSchemaCoverageTest.php` prüft Schemas, die über keine GET-Operation erreichbar sind (Anfrage-Bodies, eingebettete Objekte), Feld für Feld.
 
 JSON-Schlüssel, die kein PHP-Bezeichner sind (`$ref`, die SCIM-Erweiterungen `urn:ietf:params:scim:…`, im Auftragswesen `time_costs (sales_value)` und Geschwister), nennt die Entität in `apiKeyAliases()` (Haken der Toolkit-Basis `NamedEntity`) mit einem Property-Namen. Gelesen und geschrieben wird unter dem API-Schlüssel.

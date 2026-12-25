@@ -26,4 +26,16 @@ class Address extends CommonAddress {
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
     }
+
+    public function getHouseNumber(): ?string {
+        return $this->house_number ?? null;
+    }
+
+    public function getCountry(): ?string {
+        return $this->country ?? null;
+    }
+
+    public function getAddressAffix(): ?string {
+        return $this->address_affix ?? null;
+    }
 }

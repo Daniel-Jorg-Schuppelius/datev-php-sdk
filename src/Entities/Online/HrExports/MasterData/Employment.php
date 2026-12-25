@@ -12,38 +12,38 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\MasterData;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Beschäftigungsdaten des Arbeitnehmers.
  */
 class Employment extends NamedEntity {
-    protected string $date_of_joining;
+    protected ?string $date_of_joining;
 
-    protected string $date_of_leaving;
+    protected ?string $date_of_leaving;
 
-    protected string $initial_date_of_joining;
+    protected ?string $initial_date_of_joining;
 
-    protected string $job_title;
+    protected ?string $job_title;
 
-    protected string $job_title_of_occupational_classification_code;
+    protected ?string $job_title_of_occupational_classification_code;
 
-    protected string $occupational_classification_code;
+    protected ?string $occupational_classification_code;
 
-    protected string $occupational_classification_code_employee_leasing;
+    protected ?string $occupational_classification_code_employee_leasing;
 
-    protected string $sequential_number_of_occupational_classification_code;
+    protected ?string $sequential_number_of_occupational_classification_code;
 
-    protected string $type_of_contract;
+    protected ?string $type_of_contract;
 
-    protected float $weekly_working_hours;
+    protected ?float $weekly_working_hours;
 
-    protected CostCenter $cost_center;
+    protected ?CostCenter $cost_center;
 
-    protected string $highest_level_of_education;
+    protected ?string $highest_level_of_education;
 
-    protected string $highest_level_of_professional_training;
+    protected ?string $highest_level_of_professional_training;
 
     /**
      * @param array<string, mixed>|object|null $data

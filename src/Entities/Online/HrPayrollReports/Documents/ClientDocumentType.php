@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrPayrollReports\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Mandanten-Auswertungen eines Dokumenttyps.
  */
 class ClientDocumentType extends NamedEntity {
-    protected string $document_type;
+    protected ?string $document_type;
 
-    protected MetadataEntries $document;
+    protected ?MetadataEntries $document;
 
     /**
      * @param array<string, mixed>|object|null $data

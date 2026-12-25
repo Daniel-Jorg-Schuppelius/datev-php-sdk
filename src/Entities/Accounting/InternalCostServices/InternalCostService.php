@@ -12,14 +12,27 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\InternalCostServices;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class InternalCostService extends NamedEntity {
     use MoneyAccessorTrait;
+
+    /** Grenzen der Accounting-Spec (OpenApiEntityContractTest vergleicht sie). */
+    protected const LIMITS = [
+        'amount' => ['min' => -9999999999.99, 'max' => 9999999999.99, 'scale' => 2],
+        'cost_center_from' => ['required' => true, 'maxLength' => 36],
+        'cost_center_to' => ['required' => true, 'maxLength' => 36],
+        'document_field1' => ['maxLength' => 36],
+        'document_field2' => ['maxLength' => 12],
+        'IBLZ_number' => ['min' => 1, 'max' => 9999],
+        'kost_quantity' => ['min' => -999999999999.9999, 'max' => 999999999999.9999],
+        'month' => ['required' => true],
+        'text' => ['maxLength' => 60],
+    ];
 
     protected ?float $amount;
     protected ?string $cost_center_from;

@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\TaxPayments;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -23,53 +23,53 @@ use Psr\Log\LoggerInterface;
 class TaxPayments extends NamedEntity {
     use MoneyAccessorTrait;
 
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected string $company_personnel_number;
+    protected ?string $company_personnel_number;
 
-    protected string $accounting_month;
+    protected ?string $accounting_month;
 
-    protected string $month_of_recalculation;
+    protected ?string $month_of_recalculation;
 
-    protected float $current_gross_tax;
+    protected ?float $current_gross_tax;
 
-    protected float $flat_rate_church_tax;
+    protected ?float $flat_rate_church_tax;
 
-    protected float $flat_rate_solidarity_tax;
+    protected ?float $flat_rate_solidarity_tax;
 
-    protected float $flat_rate_wage_tax;
+    protected ?float $flat_rate_wage_tax;
 
-    protected float $flat_rate_taxed_payments;
+    protected ?float $flat_rate_taxed_payments;
 
-    protected float $solidarity_tax;
+    protected ?float $solidarity_tax;
 
-    protected float $wage_tax;
+    protected ?float $wage_tax;
 
-    protected float $other_payments_taxed_at_flat_rate;
+    protected ?float $other_payments_taxed_at_flat_rate;
 
-    protected float $payment_taxed_at_a_flat_rate_when_low_paid_employed;
+    protected ?float $payment_taxed_at_a_flat_rate_when_low_paid_employed;
 
-    protected float $payment_taxed_at_a_flat_rate_when_short_term_employed;
+    protected ?float $payment_taxed_at_a_flat_rate_when_short_term_employed;
 
-    protected float $wage_tax_non_recurring_payment;
+    protected ?float $wage_tax_non_recurring_payment;
 
-    protected float $wage_tax_monthly;
+    protected ?float $wage_tax_monthly;
 
-    protected float $church_tax_non_recurring_payment;
+    protected ?float $church_tax_non_recurring_payment;
 
-    protected float $church_tax;
+    protected ?float $church_tax;
 
-    protected float $church_tax_monthly;
+    protected ?float $church_tax_monthly;
 
-    protected float $tax_relevant_days;
+    protected ?float $tax_relevant_days;
 
-    protected float $gross_tax_non_recurring_payment;
+    protected ?float $gross_tax_non_recurring_payment;
 
-    protected float $tax_deductions;
+    protected ?float $tax_deductions;
 
-    protected float $solidarity_tax_monthly;
+    protected ?float $solidarity_tax_monthly;
 
-    protected float $solidarity_tax_non_recurring_payment;
+    protected ?float $solidarity_tax_non_recurring_payment;
 
     /**
      * @param array<string, mixed>|object|null $data

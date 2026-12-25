@@ -47,6 +47,6 @@ abstract class EmployeeScopedEndpointAbstract extends ClientScopedEndpointAbstra
             self::logErrorAndThrow(InvalidArgumentException::class, 'Personnel number is required (Class: ' . static::class . ')');
         }
 
-        return str_replace('{personnel-number}', rawurlencode($personnelNumber), parent::getEndpointUrl());
+        return str_replace('{personnel-number}', self::pathSegment($personnelNumber), parent::getEndpointUrl());
     }
 }

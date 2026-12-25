@@ -28,7 +28,7 @@ class GroupsEndpoint extends EndpointAbstract implements SearchableEndpointInter
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -60,7 +60,7 @@ class GroupsEndpoint extends EndpointAbstract implements SearchableEndpointInter
      */
     public function create(Group $group): ?Group {
         return $this->logDebugWithTimer(function () use ($group) {
-            $payload = $group->toArray();
+            $payload = self::payload($group);
             unset($payload['id']);
             ['body' => $body, 'id' => $id] = $this->createResource($this->getEndpointUrl(), $payload, [200, 201, 204]);
 
@@ -77,7 +77,7 @@ class GroupsEndpoint extends EndpointAbstract implements SearchableEndpointInter
      */
     public function update(ID $id, Group $group): bool {
         return $this->logDebugWithTimer(function () use ($id, $group) {
-            parent::putContents(['id' => $id->toString()] + $group->toArray(), [], "{$this->getEndpointUrl()}/{$id->toString()}", [200, 204]);
+            parent::putContents(['id' => $id->toString()] + self::payload($group), [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}", [200, 204]);
 
             return true;
         }, "Updating Group (ID: {$id->toString()})");
@@ -85,7 +85,7 @@ class GroupsEndpoint extends EndpointAbstract implements SearchableEndpointInter
 
     public function delete(ID $id): bool {
         return $this->logDebugWithTimer(
-            fn () => parent::deleteContents([], "{$this->getEndpointUrl()}/{$id->toString()}") === 'success',
+            fn () => parent::deleteContents([], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}") === 'success',
             "Deleting Group (ID: {$id->toString()})"
         );
     }

@@ -38,7 +38,7 @@ class StocktakingRecordTest extends EntityTest {
         $stocktakingRecord = new StocktakingRecord($data);
         $this->assertInstanceOf(StocktakingRecord::class, new StocktakingRecord);
         $this->assertInstanceOf(StocktakingRecord::class, $stocktakingRecord);
-        $this->assertEquals("INV-2024-001", $stocktakingRecord->getID()->getValue());
+        $this->assertEquals("INV-2024-001", $stocktakingRecord->getID()?->getValue());
         $this->assertEquals(1001, $stocktakingRecord->getAssetNumber());
         $this->assertEquals("PC-2024-001", $stocktakingRecord->getInventoryNumber());
         $this->assertEquals("Laptop Dell XPS 15", $stocktakingRecord->getInventoryName());

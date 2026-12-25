@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\AccountingSequences;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Enums\Online\DataExchangeRecordType;
 use Psr\Log\LoggerInterface;
 
@@ -20,27 +20,27 @@ use Psr\Log\LoggerInterface;
  * Buchungsstapel/-lauf eines Wirtschaftsjahres.
  */
 class AccountingSequence extends NamedEntity {
-    protected int $accountingSequenceId;
+    protected ?int $accountingSequenceId;
 
-    protected string $accountingSequenceNumber;
+    protected ?string $accountingSequenceNumber;
 
-    protected string $dateFrom;
+    protected ?string $dateFrom;
 
-    protected string $dateTo;
+    protected ?string $dateTo;
 
-    protected string $description;
+    protected ?string $description;
 
-    protected string $initials;
+    protected ?string $initials;
 
-    protected string $inspectionStatus;
+    protected ?string $inspectionStatus;
 
-    protected string $markOfOrigin;
+    protected ?string $markOfOrigin;
 
-    protected bool $isCommitted;
+    protected ?bool $isCommitted;
 
-    protected DataExchangeRecordType $recordType;
+    protected ?DataExchangeRecordType $recordType;
 
-    protected string $accountingReason;
+    protected ?string $accountingReason;
 
     /**
      * @param array<string, mixed>|object|null $data

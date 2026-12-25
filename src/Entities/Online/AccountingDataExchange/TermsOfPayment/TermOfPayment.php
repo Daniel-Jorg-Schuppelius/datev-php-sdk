@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\TermsOfPayment;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -21,17 +21,17 @@ use Psr\Log\LoggerInterface;
 class TermOfPayment extends NamedEntity {
     protected int $id;
 
-    protected string $caption;
+    protected ?string $caption;
 
-    protected string $dueType;
+    protected ?string $dueType;
 
-    protected float $cashDiscount1Percentage;
+    protected ?float $cashDiscount1Percentage;
 
-    protected float $cashDiscount2Percentage;
+    protected ?float $cashDiscount2Percentage;
 
-    protected PaymentDueInDays $paymentDueInDays;
+    protected ?PaymentDueInDays $paymentDueInDays;
 
-    protected PaymentDueAsPeriod $paymentDueAsPeriod;
+    protected ?PaymentDueAsPeriod $paymentDueAsPeriod;
 
     /**
      * @param array<string, mixed>|object|null $data

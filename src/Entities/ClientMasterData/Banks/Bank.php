@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\Banks;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Entities\Bank\BIC;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\CountryCodes\Code\CountryCode;
 use Psr\Log\LoggerInterface;
@@ -29,6 +29,7 @@ class Bank extends NamedEntity implements IdentifiableNamedEntityInterface {
     protected ?string $city;
     protected ?CountryCode $country_code;
     protected ?string $name;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $surrogate_name;
     protected ?bool $standard;
     protected ?DateTime $timestamp;
@@ -41,7 +42,7 @@ class Bank extends NamedEntity implements IdentifiableNamedEntityInterface {
     }
 
     public function getID(): ?BankID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getBankCode(): ?string {
@@ -64,6 +65,7 @@ class Bank extends NamedEntity implements IdentifiableNamedEntityInterface {
         return $this->name ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getSurrogateName(): ?string {
         return $this->surrogate_name ?? null;
     }

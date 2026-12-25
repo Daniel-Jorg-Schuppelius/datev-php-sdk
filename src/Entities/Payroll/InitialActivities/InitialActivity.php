@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\InitialActivities;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
 class InitialActivity extends NamedEntity implements IdentifiableNamedEntityInterface {
     use DateOnlyFormat;
 
-    protected InitialActivityID $id;
+    protected ?InitialActivityID $id;
     protected ?DateTime $reference_date;
     protected ?string $activity_type;
     protected ?string $employee_type;
@@ -43,8 +43,8 @@ class InitialActivity extends NamedEntity implements IdentifiableNamedEntityInte
         parent::__construct($data, $logger);
     }
 
-    public function getID(): InitialActivityID {
-        return $this->id;
+    public function getID(): ?InitialActivityID {
+        return $this->id ?? null;
     }
 
     public function getReferenceDate(): ?DateTime {
@@ -93,5 +93,9 @@ class InitialActivity extends NamedEntity implements IdentifiableNamedEntityInte
 
     public function getAllocationOfWorkingHoursSunday(): ?float {
         return $this->allocation_of_working_hours_sunday ?? null;
+    }
+
+    public function getEmployeeGroupFinancialAccounting(): ?int {
+        return $this->employee_group_financial_accounting ?? null;
     }
 }

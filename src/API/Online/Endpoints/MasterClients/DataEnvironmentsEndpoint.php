@@ -37,7 +37,7 @@ class DataEnvironmentsEndpoint extends EndpointAbstract {
         }
 
         return $this->logDebugWithTimer(function () use ($value, $expand) {
-            $urlPath = self::withQuery("{$this->getEndpointUrl()}/" . rawurlencode($value), ['expand' => $expand]);
+            $urlPath = self::withQuery("{$this->getEndpointUrl()}/" . self::pathSegment($value), ['expand' => $expand]);
             $response = parent::getContents([], [], $urlPath);
 
             if (empty($response) || $response === '[]') {

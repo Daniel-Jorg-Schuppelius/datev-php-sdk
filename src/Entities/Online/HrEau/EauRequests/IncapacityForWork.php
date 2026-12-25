@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrEau\EauRequests;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -21,29 +21,29 @@ use Psr\Log\LoggerInterface;
 class IncapacityForWork extends NamedEntity {
     protected string $start_work_incapacity_employer;
 
-    protected string $start_work_incapacity_au;
+    protected ?string $start_work_incapacity_au;
 
-    protected string $end_work_incapacity_au;
+    protected ?string $end_work_incapacity_au;
 
-    protected string $actual_end_work_incapacity_au;
+    protected ?string $actual_end_work_incapacity_au;
 
-    protected string $date_of_diagnosis;
+    protected ?string $date_of_diagnosis;
 
-    protected int $flag_current_work_incapacity;
+    protected ?int $flag_current_work_incapacity;
 
-    protected bool $accident_at_work;
+    protected ?bool $accident_at_work;
 
-    protected bool $assignment_accident_insurance_doctor;
+    protected ?bool $assignment_accident_insurance_doctor;
 
-    protected bool $other_accident;
+    protected ?bool $other_accident;
 
-    protected string $start_hospitalisation;
+    protected ?string $start_hospitalisation;
 
-    protected string $end_hospitalisation;
+    protected ?string $end_hospitalisation;
 
-    protected bool $initial_certificate;
+    protected ?bool $initial_certificate;
 
-    protected string $automatic_feedback_until;
+    protected ?string $automatic_feedback_until;
 
     /**
      * @param array<string, mixed>|object|null $data

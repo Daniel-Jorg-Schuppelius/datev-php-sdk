@@ -60,7 +60,7 @@ class CostAccountingRecordsEndpoint extends AccountingEndpointAbstract implement
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Cost Sequence ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/cost-systems/{$this->costSystemId->toString()}/cost-sequences/{$this->costSequenceId->toString()}/cost-accounting-records";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/cost-systems/{$this->pathSegment($this->costSystemId->toString())}/cost-sequences/{$this->pathSegment($this->costSequenceId->toString())}/cost-accounting-records";
     }
 
     /**
@@ -82,7 +82,7 @@ class CostAccountingRecordsEndpoint extends AccountingEndpointAbstract implement
         }
 
         return $this->logDebugWithTimer(function () use ($recordId) {
-            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$recordId}");
+            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$this->pathSegment($recordId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -114,7 +114,7 @@ class CostAccountingRecordsEndpoint extends AccountingEndpointAbstract implement
      */
     public function create(CostAccountingRecord $record): bool {
         return $this->logDebugWithTimer(function () use ($record) {
-            parent::postContents($record->toArray(), ['retry_non_idempotent' => false], $this->getBaseUrl(), [200, 204]);
+            parent::postContents(self::payload($record), ['retry_non_idempotent' => false], $this->getBaseUrl(), [200, 204]);
 
             return true;
         }, 'Creating CostAccountingRecord');

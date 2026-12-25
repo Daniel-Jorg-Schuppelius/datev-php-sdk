@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrPayrollReports\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Metadaten-Eintrag eines Auswertungsdokuments (Periode + Zeitstempel).
  */
 class MetadataEntry extends NamedEntity {
-    protected string $period;
+    protected ?string $period;
 
-    protected string $timestamp;
+    protected ?string $timestamp;
 
     /**
      * @param array<string, mixed>|object|null $data

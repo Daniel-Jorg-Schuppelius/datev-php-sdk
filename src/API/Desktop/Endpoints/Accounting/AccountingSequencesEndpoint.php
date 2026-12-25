@@ -41,7 +41,7 @@ class AccountingSequencesEndpoint extends EndpointAbstract {
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Fiscal Year ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/accounting-sequences";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/accounting-sequences";
     }
 
     public function get(?ID $id = null): ?Sequence {
@@ -50,11 +50,14 @@ class AccountingSequencesEndpoint extends EndpointAbstract {
         return null;
     }
 
+    /**
+     * DATEV antwortet mit 200, wenn es Hinweise gibt, sonst mit 204; beide Male ist der Stapel angelegt.
+     */
     public function create(Sequence $sequence): bool {
         return $this->logDebugWithTimer(function () use ($sequence) {
-            $response = parent::postContents($sequence->toArray(), ['retry_non_idempotent' => false], $this->getBaseUrl());
+            parent::postContents(self::payload($sequence), ['retry_non_idempotent' => false], $this->getBaseUrl(), [200, 204]);
 
-            return $response !== '';
+            return true;
         }, 'Creating Sequence');
     }
 }

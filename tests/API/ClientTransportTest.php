@@ -13,14 +13,22 @@ declare(strict_types=1);
 namespace Tests\API;
 
 use APIToolkit\API\Authentication\{BasicAuthentication, BearerAuthentication};
+use APIToolkit\Entities\ID;
+use APIToolkit\Exceptions\{ConflictException, ServiceUnavailableException};
 use Datev\API\Desktop\Client as DesktopClient;
+use Datev\API\Desktop\Endpoints\Accounting\{DebitorsEndpoint, PostingProposalsIncomingInvoicesBatchEndpoint};
 use Datev\API\Desktop\Endpoints\Diagnostics\EchoEndpoint;
 use Datev\API\Online\{Client as OnlineClient, OnlineService};
+use Datev\API\Online\Endpoints\AccountingDocuments\DocumentsEndpoint;
+use Datev\API\Online\Endpoints\HrExchange\AbsencesEndpoint;
+use Datev\Entities\Accounting\Debitors\Debitors;
 use GuzzleHttp\{Client as HttpClient, HandlerStack};
+use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Handler\MockHandler;
-use GuzzleHttp\Psr7\Response;
+use GuzzleHttp\Psr7\{Request, Response};
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use Tests\Support\RecordingLogger;
 
 /**
  * Deckt die Transportschicht ab, die die MockClient-basierten Endpoint-Tests
@@ -86,6 +94,125 @@ class ClientTransportTest extends TestCase {
             'https://accounting.api.datev.de/platform-sandbox/v2/jobs/4711',
             (string) $this->lastRequest()->getUri()
         );
+    }
+
+    public function test_desktop_client_verifies_certificates_unless_told_otherwise(): void {
+        $verify = [];
+        $respond = function (RequestInterface $request, array $options) use (&$verify): Response {
+            $verify[] = $options['verify'];
+
+            return new Response(200, [], '{"message":"echo"}');
+        };
+        $http = new HttpClient(['handler' => HandlerStack::create(new MockHandler([$respond, $respond, $respond]))]);
+        $bundle = (string) tempnam(sys_get_temp_dir(), 'datev-ca');
+
+        try {
+            foreach ([
+                new DesktopClient(httpClient: $http),
+                new DesktopClient(httpClient: $http, caBundle: $bundle),
+                new DesktopClient(verifySSL: false, httpClient: $http),
+            ] as $client) {
+                $client->setRequestInterval(0.0);
+                (new EchoEndpoint($client))->get();
+            }
+        } finally {
+            unlink($bundle);
+        }
+
+        $this->assertSame([true, $bundle, false], $verify);
+    }
+
+    public function test_certificate_failure_names_the_way_out(): void {
+        $request = new Request('GET', 'https://127.0.0.1:58452/datev/api/diagnostics/v1/echo');
+        $failure = new RequestException('cURL error 60: SSL certificate problem: self-signed certificate', $request);
+        $this->handler->append($failure);
+        $logger = new RecordingLogger;
+        $client = new DesktopClient(null, 'https://127.0.0.1:58452', $logger, false, true, $this->httpClient());
+        $client->setRequestInterval(0.0);
+
+        try {
+            $client->get('datev/api/diagnostics/v1/echo');
+            $this->fail('Der Zertifikatsfehler muss beim Aufrufer ankommen.');
+        } catch (RequestException $e) {
+            $this->assertSame($failure, $e);
+        }
+
+        $this->assertStringContainsString('setCaBundle()', $logger->text());
+        $this->assertStringContainsString('verifySSL: false', $logger->text());
+    }
+
+    /**
+     * DATEV beantwortet Listen auch mit 409 samt Ergebnis je Satz; der Client meldet 409 als Ausnahme.
+     */
+    public function test_batch_conflict_returns_the_result_per_record(): void {
+        $body = ['id' => 'b1', 'succeeded' => [['id' => '10000']], 'failed' => [['id' => '10001']]];
+        $this->handler->append(
+            new Response(409, ['Content-Type' => 'application/json;charset=utf-8'], (string) json_encode($body)),
+            new Response(409, ['Content-Type' => 'application/json;charset=utf-8'], (string) json_encode($body)),
+        );
+
+        $debitors = new DebitorsEndpoint($this->desktopClient());
+        $debitors->setClientId(new ID(1));
+        $debitors->setFiscalYearId(new ID(20240101));
+        $result = $debitors->updateBatch(new Debitors([['id' => '10000'], ['id' => '10001']]));
+        $this->assertSame(1, $result?->getSucceeded()?->count());
+        $this->assertSame(1, $result->getFailed()?->count());
+
+        $invoices = new PostingProposalsIncomingInvoicesBatchEndpoint($this->desktopClient());
+        $invoices->setClientId(new ID(1));
+        $invoices->setFiscalYearId(new ID(20240101));
+        $this->assertSame($body, $invoices->create([['x' => 1]]));
+    }
+
+    public function test_conflict_without_batch_result_stays_an_exception(): void {
+        $this->handler->append(new Response(409, [], '{"error":"conflict"}'));
+        $debitors = new DebitorsEndpoint($this->desktopClient());
+        $debitors->setClientId(new ID(1));
+        $debitors->setFiscalYearId(new ID(20240101));
+
+        $this->expectException(ConflictException::class);
+        $debitors->updateBatch(new Debitors([['id' => '10000']]));
+    }
+
+    /**
+     * Der Beleg kann trotz 503 angekommen sein; ein zweiter PUT endete als Konflikt.
+     */
+    public function test_upload_with_id_is_sent_once(): void {
+        $this->handler->append(new Response(503), new Response(201, [], '{}'));
+
+        try {
+            (new DocumentsEndpoint($this->onlineClient(), '455148-1'))->uploadWithId('11111111-2222-4333-8444-555555555555', 'pdf', 'rechnung.pdf');
+            $this->fail('Der Fehler muss beim Aufrufer ankommen.');
+        } catch (ServiceUnavailableException) {
+            $this->assertCount(1, $this->handler);
+        }
+    }
+
+    public function test_hr_exchange_job_is_started_once(): void {
+        $this->handler->append(new Response(503), new Response(202, [], '{}'));
+        $client = $this->onlineClient(OnlineService::HrExchange);
+        $client->setRetryNonIdempotent(true);
+
+        try {
+            (new AbsencesEndpoint($client, '455148-1', '00001'))->deleteLug('4711');
+            $this->fail('Der Fehler muss beim Aufrufer ankommen.');
+        } catch (ServiceUnavailableException) {
+            $this->assertCount(1, $this->handler);
+        }
+    }
+
+    private function desktopClient(): DesktopClient {
+        $client = new DesktopClient(httpClient: $this->httpClient());
+        $client->setRequestInterval(0.0);
+
+        return $client;
+    }
+
+    private function onlineClient(OnlineService $service = OnlineService::AccountingDocuments): OnlineClient {
+        $client = new OnlineClient($service, httpClient: $this->httpClient());
+        $client->setRequestInterval(0.0);
+
+        return $client;
     }
 
     private function httpClient(): HttpClient {

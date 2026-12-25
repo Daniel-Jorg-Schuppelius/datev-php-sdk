@@ -12,18 +12,22 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\GeneralLedgerAccounts;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class GeneralLedgerAccount extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected GeneralLedgerAccountID $id;
+    protected ?GeneralLedgerAccountID $id;
     protected ?int $account_number;
     protected ?string $caption;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?int $accounting_transaction_key;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $account_function;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?bool $is_locked;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?DateTime $date_last_modification;
     protected ?int $additional_function;
     protected ?string $function_description;
@@ -39,8 +43,8 @@ class GeneralLedgerAccount extends NamedEntity implements IdentifiableNamedEntit
         parent::__construct($data, $logger);
     }
 
-    public function getID(): GeneralLedgerAccountID {
-        return $this->id;
+    public function getID(): ?GeneralLedgerAccountID {
+        return $this->id ?? null;
     }
 
     public function getAccountNumber(): ?int {
@@ -51,18 +55,22 @@ class GeneralLedgerAccount extends NamedEntity implements IdentifiableNamedEntit
         return $this->caption ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getAccountingTransactionKey(): ?int {
         return $this->accounting_transaction_key ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getAccountFunction(): ?string {
         return $this->account_function ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function isLocked(): ?bool {
         return $this->is_locked ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getDateLastModification(): ?DateTime {
         return $this->date_last_modification ?? null;
     }

@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Payroll\EmploymentPeriods;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Psr\Log\LoggerInterface;
 
@@ -35,7 +35,7 @@ class EmploymentPeriod extends NamedEntity implements IdentifiableNamedEntityInt
     }
 
     public function getID(): ?EmploymentPeriodID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getPersonnelNumber(): ?string {

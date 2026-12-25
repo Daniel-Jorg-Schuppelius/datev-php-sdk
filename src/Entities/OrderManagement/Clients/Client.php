@@ -19,8 +19,11 @@ use Psr\Log\LoggerInterface;
 class Client extends CommonClient {
     protected ?string $client_number;
     protected ?string $client_name;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?GUID $organization_id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?GUID $establishment_id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?bool $isactive;
     protected ?string $client_id;
 
@@ -39,14 +42,17 @@ class Client extends CommonClient {
         return $this->client_name ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getOrganizationID(): ?GUID {
         return $this->organization_id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getEstablishmentID(): ?GUID {
         return $this->establishment_id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function isActive(): ?bool {
         return $this->isactive ?? null;
     }

@@ -12,15 +12,18 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\CostCenters;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Entities\OrderManagement\IntegerID;
 use Psr\Log\LoggerInterface;
 
 class CostCenter extends NamedEntity {
-    protected ?GUID $id;
+    protected ?IntegerID $id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $cost_center_number;
     protected ?string $costcenter_name;
     protected ?GUID $organization_id;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?bool $isactive;
     protected ?string $costcenter_id;
     protected ?string $costcenter_name_short;
@@ -39,6 +42,7 @@ class CostCenter extends NamedEntity {
         return $this->id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getCostCenterNumber(): ?string {
         return $this->cost_center_number ?? null;
     }
@@ -51,6 +55,7 @@ class CostCenter extends NamedEntity {
         return $this->organization_id ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function isActive(): ?bool {
         return $this->isactive ?? null;
     }

@@ -50,7 +50,7 @@ class WorkflowEndpoint extends SmartTransferEndpointAbstract {
         $segment = $this->idSegment($documentId);
 
         return $this->logDebugWithTimer(function () use ($segment, $transition) {
-            $body = $this->apiRequest('POST', "{$this->getEndpointUrl()}/{$segment}/Inbound/State/Transition", ['json' => $transition->toArray(), 'retry_non_idempotent' => false]);
+            $body = $this->apiRequest('POST', "{$this->getEndpointUrl()}/{$segment}/Inbound/State/Transition", ['json' => self::payload($transition), 'retry_non_idempotent' => false]);
 
             return $body === null ? null : WorkflowState::fromJson($body, self::$logger);
         }, "Applying SmartTransfer workflow transition ({$segment})");

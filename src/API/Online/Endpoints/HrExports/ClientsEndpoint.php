@@ -47,7 +47,7 @@ class ClientsEndpoint extends EndpointAbstract implements SearchableEndpointInte
     public function checkAccess(ConsultantClientNumber|string $clientId): bool {
         return $this->logDebugWithTimer(function () use ($clientId) {
             try {
-                parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode((string) $clientId));
+                parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($clientId));
 
                 return true;
             } catch (ApiException $exception) {

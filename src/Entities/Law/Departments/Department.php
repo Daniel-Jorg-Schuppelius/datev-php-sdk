@@ -12,14 +12,15 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Law\Departments;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\GUID;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Law\Causes\Causes;
 use Psr\Log\LoggerInterface;
 
 class Department extends NamedEntity {
     protected ?GUID $id;
     protected ?int $number;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $short_name;
     protected ?string $name;
     protected ?Causes $causes;
@@ -39,6 +40,7 @@ class Department extends NamedEntity {
         return $this->number ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getShortName(): ?string {
         return $this->short_name ?? null;
     }

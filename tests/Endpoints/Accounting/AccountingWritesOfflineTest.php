@@ -94,7 +94,7 @@ class AccountingWritesOfflineTest extends TestCase {
                 fn (MockClient $m) => self::scoped(new CostSequencesEndpoint($m))->update(new ID('10'), new CostSequence(['month' => 5, 'description' => 'Umlage Mai'])),
                 ['id' => '10', 'month' => 5], [], true],
             'cost accounting record create' => ['POST', self::COST_SYSTEM . '/cost-sequences/10/cost-accounting-records',
-                fn (MockClient $m) => self::scoped(new CostAccountingRecordsEndpoint($m))->create(new CostAccountingRecord(['amount' => 1300.5, 'cost_center' => 'K100', 'text' => 'Umlage Fuhrpark'])),
+                fn (MockClient $m) => self::scoped(new CostAccountingRecordsEndpoint($m))->create(new CostAccountingRecord(['account_number' => 40000000, 'date' => '2026-05-31', 'amount' => 1300.5, 'cost_center' => 'K100', 'text' => 'Umlage Fuhrpark'])),
                 ['amount' => 1300.5, 'cost_center' => 'K100'], [], true],
         ];
     }

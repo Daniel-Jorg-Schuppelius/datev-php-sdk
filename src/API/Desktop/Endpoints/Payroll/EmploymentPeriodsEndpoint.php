@@ -70,7 +70,7 @@ class EmploymentPeriodsEndpoint extends PayrollEndpointAbstract implements Searc
 
     public function updateForEmployee(ID $employeeId, ID $id, EmploymentPeriod $employmentPeriod): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $id, $employmentPeriod) {
-            return parent::putContents($employmentPeriod->toArray(), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
+            return parent::putContents(self::payload($employmentPeriod), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
         }, "Updating EmploymentPeriod (ID: {$id->toString()}) for Employee (ID: {$employeeId->toString()})");
     }
 

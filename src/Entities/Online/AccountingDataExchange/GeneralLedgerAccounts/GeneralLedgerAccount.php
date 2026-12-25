@@ -12,24 +12,24 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\GeneralLedgerAccounts;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Sachkonto eines Wirtschaftsjahres.
  */
 class GeneralLedgerAccount extends NamedEntity {
-    protected int $accountNumber;
+    protected ?int $accountNumber;
 
-    protected string $additionalFunction;
+    protected ?string $additionalFunction;
 
-    protected string $caption;
+    protected ?string $caption;
 
-    protected int $functionExtension;
+    protected ?int $functionExtension;
 
-    protected int $mainFunction;
+    protected ?int $mainFunction;
 
-    protected int $mainFunctionNumber;
+    protected ?int $mainFunctionNumber;
 
     /**
      * @param array<string, mixed>|object|null $data

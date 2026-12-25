@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingExtfFiles\Jobs;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Enums\Online\ExtfJobResult;
 use Psr\Log\LoggerInterface;
 
@@ -20,35 +20,35 @@ use Psr\Log\LoggerInterface;
  * EXTF-Import-Job (accounting:extf-files v3).
  */
 class ExtfJob extends NamedEntity {
-    protected string $id;
+    protected ?string $id;
 
-    protected string $filename;
+    protected ?string $filename;
 
-    protected string $fiscal_year_begin;
+    protected ?string $fiscal_year_begin;
 
-    protected string $client_application_display_name;
+    protected ?string $client_application_display_name;
 
-    protected string $client_application_vendor;
+    protected ?string $client_application_vendor;
 
-    protected string $client_application_version;
+    protected ?string $client_application_version;
 
-    protected int $data_category_id;
+    protected ?int $data_category_id;
 
-    protected string $date_from;
+    protected ?string $date_from;
 
-    protected string $date_to;
+    protected ?string $date_to;
 
-    protected string $label;
+    protected ?string $label;
 
-    protected int $number_of_accounting_records;
+    protected ?int $number_of_accounting_records;
 
-    protected string $reference_id;
+    protected ?string $reference_id;
 
-    protected ExtfJobResult $result;
+    protected ?ExtfJobResult $result;
 
-    protected string $timestamp;
+    protected ?string $timestamp;
 
-    protected ValidationDetails $validation_details;
+    protected ?ValidationDetails $validation_details;
 
     /**
      * @param array<string, mixed>|object|null $data

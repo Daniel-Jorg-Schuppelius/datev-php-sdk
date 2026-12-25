@@ -57,7 +57,7 @@ class MeterReadingsEndpoint extends EndpointAbstract implements SearchableEndpoi
         }
 
         return $this->logDebugWithTimer(function () use ($meterReadingId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/fees/{$this->feeId}/meters/{$this->meterId}/meterreadings/{$meterReadingId}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/fees/{$this->pathSegment($this->feeId)}/meters/{$this->pathSegment($this->meterId)}/meterreadings/{$this->pathSegment($meterReadingId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -77,7 +77,7 @@ class MeterReadingsEndpoint extends EndpointAbstract implements SearchableEndpoi
         }
 
         return $this->logDebugWithTimer(function () use ($queryParams, $options) {
-            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/fees/{$this->feeId}/meters/{$this->meterId}/meterreadings/");
+            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/fees/{$this->pathSegment($this->feeId)}/meters/{$this->pathSegment($this->meterId)}/meterreadings/");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -96,9 +96,9 @@ class MeterReadingsEndpoint extends EndpointAbstract implements SearchableEndpoi
         }
 
         return $this->logDebugWithTimer(function () use ($meterReading) {
-            $response = parent::postContents($meterReading->toArray(), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/fees/{$this->feeId}/meters/{$this->meterId}/meterreadings/");
+            parent::postContents(self::payload($meterReading), ['retry_non_idempotent' => false], "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/fees/{$this->pathSegment($this->feeId)}/meters/{$this->pathSegment($this->meterId)}/meterreadings/");
 
-            return $response !== '';
+            return true;
         }, "Creating MeterReading");
     }
 }

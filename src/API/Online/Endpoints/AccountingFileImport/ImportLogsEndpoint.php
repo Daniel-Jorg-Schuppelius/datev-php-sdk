@@ -36,7 +36,7 @@ class ImportLogsEndpoint extends ClientScopedEndpointAbstract {
         }
 
         return $this->logDebugWithTimer(
-            fn () => $this->fetch("{$this->getEndpointUrl()}/" . rawurlencode($id)),
+            fn () => $this->fetch("{$this->getEndpointUrl()}/" . self::pathSegment($id)),
             "Fetching ImportLog (ID: {$id})"
         );
     }

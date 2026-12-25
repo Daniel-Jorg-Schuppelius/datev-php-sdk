@@ -35,7 +35,7 @@ class InvoicesEndpoint extends EndpointAbstract implements SearchableEndpointInt
         }
 
         return $this->logDebugWithTimer(function () use ($invoiceId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$invoiceId}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($invoiceId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;

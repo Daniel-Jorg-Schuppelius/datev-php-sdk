@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDataExchange\OpenItems;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Online\AccountingDataExchange\AccountPostings\DocumentLink;
 use Psr\Log\LoggerInterface;
 

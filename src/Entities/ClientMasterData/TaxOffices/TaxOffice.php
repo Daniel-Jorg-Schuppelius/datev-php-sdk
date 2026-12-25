@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\TaxOffices;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\CountryCodes\Code\CountryCode;
 use Psr\Log\LoggerInterface;
@@ -45,7 +45,7 @@ class TaxOffice extends NamedEntity implements IdentifiableNamedEntityInterface 
     }
 
     public function getID(): ?TaxOfficeID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getCountryCode(): ?CountryCode {

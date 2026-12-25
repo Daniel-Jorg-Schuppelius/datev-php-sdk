@@ -12,14 +12,14 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrEau\Clients;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Mandantenkennung des hr:eau-Dienstes (GET /clients/{verbundnummer}).
  */
 class ClientId extends NamedEntity {
-    protected string $clientID;
+    protected ?string $clientID;
 
     /**
      * @param array<string, mixed>|object|null $data

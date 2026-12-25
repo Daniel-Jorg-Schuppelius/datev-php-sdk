@@ -12,26 +12,26 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\SalaryPayments;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Lohnarten und Nettobezüge eines Arbeitnehmers je Abrechnungsmonat.
  */
 class SalaryPayments extends NamedEntity {
-    protected int $personnel_number;
+    protected ?int $personnel_number;
 
-    protected string $company_personnel_number;
+    protected ?string $company_personnel_number;
 
-    protected string $accounting_month;
+    protected ?string $accounting_month;
 
-    protected string $month_of_recalculation;
+    protected ?string $month_of_recalculation;
 
-    protected GrossPaymentsLodasList $gross_payments_lodas;
+    protected ?GrossPaymentsLodasList $gross_payments_lodas;
 
-    protected GrossPaymentsLugList $gross_payments_lug;
+    protected ?GrossPaymentsLugList $gross_payments_lug;
 
-    protected NetPaymentsList $net_payments;
+    protected ?NetPaymentsList $net_payments;
 
     /**
      * @param array<string, mixed>|object|null $data

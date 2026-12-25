@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Tests\Endpoints\Payroll;
 
 use Datev\API\Desktop\Endpoints\Payroll\DisabilityEndpoint;
+use Datev\Entities\Common\Clients\ClientID;
 use Datev\Entities\Payroll\Disabilities\{Disabilities, Disability};
 use Tests\Contracts\EndpointTest;
 
@@ -21,7 +22,7 @@ class DisabilityTest extends EndpointTest {
     protected string $mockDomain = 'payroll';
 
     protected function createEndpoint(): DisabilityEndpoint {
-        return new DisabilityEndpoint($this->client, self::getLogger());
+        return new DisabilityEndpoint($this->client, self::getLogger(), new ClientID('11111111-2222-4333-8444-555555555555'));
     }
 
     public function test_json_serialize(): void {

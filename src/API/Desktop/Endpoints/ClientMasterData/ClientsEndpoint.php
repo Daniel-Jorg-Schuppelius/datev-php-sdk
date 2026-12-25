@@ -31,7 +31,7 @@ class ClientsEndpoint extends MasterDataEndpointAbstract implements SearchableEn
 
         return $this->logDebugWithTimer(function () use ($id) {
             try {
-                $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}");
+                $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}");
             } catch (ApiException $exception) {
                 if ($exception->getCode() === 404) {
                     return null;
@@ -76,7 +76,7 @@ class ClientsEndpoint extends MasterDataEndpointAbstract implements SearchableEn
 
     public function update(ID $id, Client $client): bool {
         return $this->logDebugWithTimer(
-            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$id->toString()}", $id, $client),
+            fn () => $this->updateObject("{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}", $id, $client),
             "Updating Client (ID: {$id->toString()})"
         );
     }

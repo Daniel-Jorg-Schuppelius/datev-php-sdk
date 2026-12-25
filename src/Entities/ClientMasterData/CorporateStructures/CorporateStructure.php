@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\ClientMasterData\CorporateStructures;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\ClientMasterData\Establishments\Establishments;
 use Datev\Entities\ClientMasterData\FunctionalAreas\FunctionalAreas;
@@ -40,7 +40,7 @@ class CorporateStructure extends NamedEntity implements IdentifiableNamedEntityI
     }
 
     public function getID(): ?CorporateStructureID {
-        return $this->id;
+        return $this->id ?? null;
     }
 
     public function getName(): ?string {

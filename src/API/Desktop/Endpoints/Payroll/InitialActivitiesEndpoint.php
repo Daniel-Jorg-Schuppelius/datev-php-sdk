@@ -26,12 +26,18 @@ class InitialActivitiesEndpoint extends PayrollEndpointAbstract implements Searc
 
     protected EmployeeID $employeeID;
 
-    public function __construct(ApiClientInterface $client, ?LoggerInterface $logger = null, ClientID $clientID = new ClientID, EmployeeID $employeeID = new EmployeeID) {
+    public function __construct(ApiClientInterface $client, ?LoggerInterface $logger = null, ?ClientID $clientID = null, ?EmployeeID $employeeID = null) {
         parent::__construct($client, $logger, $clientID);
-        $this->employeeID = $employeeID;
+        if ($employeeID !== null) {
+            $this->employeeID = $employeeID;
+        }
     }
 
     public function getEmployeeID(): EmployeeID {
+        if (!isset($this->employeeID)) {
+            $this->logErrorAndThrow(InvalidArgumentException::class, 'Employee ID is required');
+        }
+
         return $this->employeeID;
     }
 
@@ -44,12 +50,12 @@ class InitialActivitiesEndpoint extends PayrollEndpointAbstract implements Searc
      * @param array<string, mixed> $queryParams
      */
     public function search(array $queryParams = [], array $options = []): ?InitialActivities {
-        if (!$this->employeeID->isValid()) {
+        if (!$this->getEmployeeID()->isValid()) {
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Employee ID is required');
         }
 
         return $this->logDebugWithTimer(function () use ($queryParams, $options) {
-            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/employees/{$this->employeeID->toString()}/{$this->endpointSuffix}");
+            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/employees/{$this->pathSegment($this->employeeID->toString())}/{$this->endpointSuffix}");
 
             if (empty($response) || $response === '[]') {
                 return null;

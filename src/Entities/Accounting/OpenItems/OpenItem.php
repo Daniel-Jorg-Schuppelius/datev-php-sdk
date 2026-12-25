@@ -12,13 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\OpenItems;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Traits\DateOnlyFormat;
 use Datev\Entities\Common\VariousAddressID;
 use Datev\Enums\PaymentMethod;
 use Psr\Log\LoggerInterface;
 
 class OpenItem extends NamedEntity {
+    use DateOnlyFormat;
+
     protected ?int $assessment_year;
     protected ?DateTime $assigned_due_date;
     protected ?int $business_partner_bank_position;
@@ -36,5 +39,49 @@ class OpenItem extends NamedEntity {
      */
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         parent::__construct($data, $logger);
+    }
+
+    public function getAssessmentYear(): ?int {
+        return $this->assessment_year ?? null;
+    }
+
+    public function getAssignedDueDate(): ?DateTime {
+        return $this->assigned_due_date ?? null;
+    }
+
+    public function getBusinessPartnerBankPosition(): ?int {
+        return $this->business_partner_bank_position ?? null;
+    }
+
+    public function getCircumstanceType(): ?int {
+        return $this->circumstance_type ?? null;
+    }
+
+    public function getDueDate(): ?DateTime {
+        return $this->due_date ?? null;
+    }
+
+    public function hasDunningBlock(): ?bool {
+        return $this->has_dunning_block ?? null;
+    }
+
+    public function hasInterestBlock(): ?bool {
+        return $this->has_interest_block ?? null;
+    }
+
+    public function getPaymentMethod(): ?PaymentMethod {
+        return $this->payment_method ?? null;
+    }
+
+    public function getReceivableTypeID(): ?string {
+        return $this->receivable_type_id ?? null;
+    }
+
+    public function getSepaMandateReference(): ?string {
+        return $this->sepa_mandate_reference ?? null;
+    }
+
+    public function getVariousAddressID(): ?VariousAddressID {
+        return $this->various_address_id ?? null;
     }
 }

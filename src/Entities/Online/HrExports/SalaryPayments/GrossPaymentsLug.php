@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrExports\SalaryPayments;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -23,17 +23,17 @@ use Psr\Log\LoggerInterface;
 class GrossPaymentsLug extends NamedEntity {
     use MoneyAccessorTrait;
 
-    protected string $wage_type_name;
+    protected ?string $wage_type_name;
 
-    protected string $wage_type_number;
+    protected ?string $wage_type_number;
 
-    protected float $wage_type_amount;
+    protected ?float $wage_type_amount;
 
-    protected string $tax_treatment_of_wage_type;
+    protected ?string $tax_treatment_of_wage_type;
 
-    protected string $social_security_treatment_of_wage_type;
+    protected ?string $social_security_treatment_of_wage_type;
 
-    protected bool $component_gross_payment;
+    protected ?bool $component_gross_payment;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -12,13 +12,13 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\StructureItems;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class BaseStructureItem extends NamedEntity implements IdentifiableNamedEntityInterface {
-    protected StructureItemID $id;
+    protected ?StructureItemID $id;
     protected ?DateTime $creation_date;
     protected ?DateTime $last_modification_date;
     protected ?StructureItemDocumentFileID $document_file_id;
@@ -31,8 +31,8 @@ class BaseStructureItem extends NamedEntity implements IdentifiableNamedEntityIn
         parent::__construct($data, $logger);
     }
 
-    public function getID(): StructureItemID {
-        return $this->id;
+    public function getID(): ?StructureItemID {
+        return $this->id ?? null;
     }
 
     public function getCreationDate(): ?DateTime {

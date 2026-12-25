@@ -30,7 +30,7 @@ class EmployeesEndpoint extends EndpointAbstract implements SearchableEndpointIn
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -58,7 +58,7 @@ class EmployeesEndpoint extends EndpointAbstract implements SearchableEndpointIn
 
     public function getContingencyFees(ID $id): ?ContingencyFees {
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}/contingency-fees");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}/contingency-fees");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -70,7 +70,7 @@ class EmployeesEndpoint extends EndpointAbstract implements SearchableEndpointIn
 
     public function getCustomFields(ID $id): ?CustomFields {
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}/custom-fields");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($id->toString())}/custom-fields");
 
             if (empty($response) || $response === '[]') {
                 return null;

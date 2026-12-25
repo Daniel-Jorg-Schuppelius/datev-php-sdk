@@ -30,7 +30,7 @@ class EauRequestsEndpoint extends EmployeeScopedEndpointAbstract {
      * @param EauRequest|array<string, mixed> $request
      */
     public function create(EauRequest|array $request): ?JobLocation {
-        $data = $request instanceof EauRequest ? $request->toArray() : $request;
+        $data = $request instanceof EauRequest ? self::payload($request) : $request;
 
         return $this->logDebugWithTimer(function () use ($data) {
             $response = $this->requestResponse('POST', null, ['json' => $data, 'retry_non_idempotent' => false], 201);
@@ -44,7 +44,7 @@ class EauRequestsEndpoint extends EmployeeScopedEndpointAbstract {
      */
     public function getFeedbacks(string $eauRequestId): ?Feedback {
         return $this->logDebugWithTimer(function () use ($eauRequestId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . rawurlencode($eauRequestId) . '/feedbacks');
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($eauRequestId) . '/feedbacks');
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -59,7 +59,7 @@ class EauRequestsEndpoint extends EmployeeScopedEndpointAbstract {
      */
     public function cancel(string $eauRequestId): void {
         $this->logDebugWithTimer(function () use ($eauRequestId) {
-            parent::deleteContents([], "{$this->getEndpointUrl()}/" . rawurlencode($eauRequestId), 204);
+            parent::deleteContents([], "{$this->getEndpointUrl()}/" . self::pathSegment($eauRequestId), 204);
         }, "Cancelling eAU request (ID: {$eauRequestId})");
     }
 }

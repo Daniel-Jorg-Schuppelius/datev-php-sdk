@@ -12,22 +12,22 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\AccountingDxsoJobs\Jobs;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Angelegter DXSO-Job (Datentransfer nach Belege online).
  */
 class DxsoJob extends NamedEntity {
-    protected string $id;
+    protected ?string $id;
 
-    protected int $account_length;
-
-    /** @var array<int, string> */
-    protected array $cash_ledger_names;
+    protected ?int $account_length;
 
     /** @var array<int, string> */
-    protected array $ledger_folder_names;
+    protected ?array $cash_ledger_names;
+
+    /** @var array<int, string> */
+    protected ?array $ledger_folder_names;
 
     /**
      * @param array<string, mixed>|object|null $data

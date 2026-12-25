@@ -12,17 +12,22 @@ declare(strict_types=1);
 
 namespace Datev\Entities\OrderManagement\Fees;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Fee extends NamedEntity {
     protected ?int $id;
     protected ?string $fee_position;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $fee_position_name;
     protected ?int $fee_plan_number;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $fee_plan_name;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $factor_from;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $factor_to;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?float $default_factor;
     protected ?int $order_id;
     protected ?int $suborder_id;
@@ -58,6 +63,7 @@ class Fee extends NamedEntity {
         return $this->fee_position ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getFeePositionName(): ?string {
         return $this->fee_position_name ?? null;
     }
@@ -66,10 +72,12 @@ class Fee extends NamedEntity {
         return $this->fee_plan_number ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getFeePlanName(): ?string {
         return $this->fee_plan_name ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getDefaultFactor(): ?float {
         return $this->default_factor ?? null;
     }

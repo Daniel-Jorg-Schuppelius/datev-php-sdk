@@ -42,7 +42,7 @@ class AccountingSumsAndBalancesEndpoint extends EndpointAbstract implements Sear
             $this->logErrorAndThrow(InvalidArgumentException::class, 'Fiscal Year ID is required');
         }
 
-        return "{$this->getEndpointUrl()}/{$this->clientId->toString()}/fiscal-years/{$this->fiscalYearId->toString()}/accounting-sums-and-balances";
+        return "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/fiscal-years/{$this->pathSegment($this->fiscalYearId->toString())}/accounting-sums-and-balances";
     }
 
     public function get(?ID $id = null): ?AccountingSumsAndBalance {
@@ -58,7 +58,7 @@ class AccountingSumsAndBalancesEndpoint extends EndpointAbstract implements Sear
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$id}");
+            $response = parent::getContents([], [], "{$this->getBaseUrl()}/{$this->pathSegment($id)}");
 
             if (empty($response) || $response === '[]') {
                 return null;

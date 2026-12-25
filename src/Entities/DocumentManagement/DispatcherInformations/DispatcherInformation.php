@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\DocumentManagement\DispatcherInformations;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class DispatcherInformation extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -29,14 +29,14 @@ class DispatcherInformation extends NamedEntity implements IdentifiableNamedEnti
     }
 
     public function getID(): ?ExternalDocumentID {
-        return $this->external_id;
+        return $this->external_id ?? null;
     }
 
-    public function getApplication(): string {
-        return $this->application;
+    public function getApplication(): ?string {
+        return $this->application ?? null;
     }
 
-    public function getComment(): string {
-        return $this->comment;
+    public function getComment(): ?string {
+        return $this->comment ?? null;
     }
 }

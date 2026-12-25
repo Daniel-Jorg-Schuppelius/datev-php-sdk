@@ -12,14 +12,14 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\HrEau\EauRequests;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Benachrichtigungsadresse für eAU-Rückmeldungen.
  */
 class Notification extends NamedEntity {
-    protected string $email;
+    protected ?string $email;
 
     /**
      * @param array<string, mixed>|object|null $data

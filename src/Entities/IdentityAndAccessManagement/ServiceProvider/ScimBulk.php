@@ -12,11 +12,11 @@ declare(strict_types=1);
 
 namespace Datev\Entities\IdentityAndAccessManagement\ServiceProvider;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class ScimBulk extends NamedEntity {
-    protected bool $supported;
+    protected ?bool $supported;
     protected ?int $max_operations;
     protected ?int $max_payload_size;
 
@@ -27,8 +27,8 @@ class ScimBulk extends NamedEntity {
         parent::__construct($data, $logger);
     }
 
-    public function isSupported(): bool {
-        return $this->supported;
+    public function isSupported(): ?bool {
+        return $this->supported ?? null;
     }
 
     public function getMaxOperations(): ?int {

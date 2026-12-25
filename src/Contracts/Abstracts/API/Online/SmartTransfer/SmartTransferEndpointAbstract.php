@@ -109,7 +109,7 @@ abstract class SmartTransferEndpointAbstract extends EndpointAbstract {
             $this->logErrorAndThrow(InvalidArgumentException::class, "{$label} is required");
         }
 
-        return rawurlencode($value);
+        return self::pathSegment($value);
     }
 
     /**

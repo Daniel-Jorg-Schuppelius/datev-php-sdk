@@ -12,18 +12,18 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Online\Accounting\Clients;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 /**
  * Verfügbarkeit der Buchführungs-Teilbereiche eines Mandanten.
  */
 class Ledgers extends NamedEntity {
-    protected bool $is_accounts_payable_ledger_available;
+    protected ?bool $is_accounts_payable_ledger_available;
 
-    protected bool $is_accounts_receivable_ledger_available;
+    protected ?bool $is_accounts_receivable_ledger_available;
 
-    protected bool $is_cash_ledger_available;
+    protected ?bool $is_cash_ledger_available;
 
     /**
      * @param array<string, mixed>|object|null $data

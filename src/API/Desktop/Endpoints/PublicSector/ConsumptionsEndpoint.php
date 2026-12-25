@@ -61,7 +61,7 @@ class ConsumptionsEndpoint extends EndpointAbstract implements SearchableEndpoin
         }
 
         return $this->logDebugWithTimer(function () use ($consumptionId) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/fees/{$this->feeId}/consumptions/{$consumptionId}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/fees/{$this->pathSegment($this->feeId)}/consumptions/{$this->pathSegment($consumptionId)}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -81,7 +81,7 @@ class ConsumptionsEndpoint extends EndpointAbstract implements SearchableEndpoin
         }
 
         return $this->logDebugWithTimer(function () use ($queryParams, $options) {
-            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/{$this->clientId->toString()}/citizen/{$this->citizenId->toString()}/fees/{$this->feeId}/consumptions/");
+            $response = parent::getContents($queryParams, $options, "{$this->getEndpointUrl()}/{$this->pathSegment($this->clientId->toString())}/citizen/{$this->pathSegment($this->citizenId->toString())}/fees/{$this->pathSegment($this->feeId)}/consumptions/");
 
             if (empty($response) || $response === '[]') {
                 return null;

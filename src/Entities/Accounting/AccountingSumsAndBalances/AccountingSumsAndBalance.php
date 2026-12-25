@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\AccountingSumsAndBalances;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class AccountingSumsAndBalance extends NamedEntity implements IdentifiableNamedEntityInterface {
     use MoneyAccessorTrait;
 
-    protected AccountingSumsAndBalancesID $id;
+    protected ?AccountingSumsAndBalancesID $id;
     protected ?int $account_number;
     protected ?MonthValues $accounting_sums_and_balances_month_values;
     protected ?float $annual_value_debit;
@@ -39,8 +39,8 @@ class AccountingSumsAndBalance extends NamedEntity implements IdentifiableNamedE
         parent::__construct($data, $logger);
     }
 
-    public function getID(): AccountingSumsAndBalancesID {
-        return $this->id;
+    public function getID(): ?AccountingSumsAndBalancesID {
+        return $this->id ?? null;
     }
 
     public function getAccountNumber(): ?int {

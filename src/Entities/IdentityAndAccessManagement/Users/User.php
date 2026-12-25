@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\IdentityAndAccessManagement\Users;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class User extends NamedEntity implements IdentifiableNamedEntityInterface {

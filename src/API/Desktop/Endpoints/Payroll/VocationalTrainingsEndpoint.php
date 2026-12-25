@@ -31,7 +31,7 @@ class VocationalTrainingsEndpoint extends PayrollEndpointAbstract implements Sea
         }
 
         return $this->logDebugWithTimer(function () use ($id) {
-            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$id->toString()}");
+            $response = parent::getContents([], [], "{$this->getEndpointUrl()}/{$this->endpointSuffix}/{$this->pathSegment($id->toString())}");
 
             if (empty($response) || $response === '[]') {
                 return null;
@@ -90,7 +90,7 @@ class VocationalTrainingsEndpoint extends PayrollEndpointAbstract implements Sea
 
     public function updateForEmployee(ID $employeeId, ID $id, VocationalTraining $vocationalTraining): bool {
         return $this->logDebugWithTimer(function () use ($employeeId, $id, $vocationalTraining) {
-            return parent::putContents($vocationalTraining->toArray(), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
+            return parent::putContents(self::payload($vocationalTraining), [], $this->employeeUrl($employeeId, $id), 204) === 'success';
         }, "Updating VocationalTraining (ID: {$id->toString()}) for Employee (ID: {$employeeId->toString()})");
     }
 

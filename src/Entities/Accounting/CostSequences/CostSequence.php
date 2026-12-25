@@ -12,17 +12,21 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Accounting\CostSequences;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class CostSequence extends NamedEntity implements IdentifiableNamedEntityInterface {
     protected CostSequenceID $id;
     protected ?string $description;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?DateTime $date_from;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?DateTime $date_to;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?string $initials;
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     protected ?bool $is_committed;
     protected ?string $accounting_reason;
     protected ?int $month;
@@ -35,26 +39,30 @@ class CostSequence extends NamedEntity implements IdentifiableNamedEntityInterfa
         parent::__construct($data, $logger);
     }
 
-    public function getID(): CostSequenceID {
-        return $this->id;
+    public function getID(): ?CostSequenceID {
+        return $this->id ?? null;
     }
 
     public function getDescription(): ?string {
         return $this->description ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getDateFrom(): ?DateTime {
         return $this->date_from ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getDateTo(): ?DateTime {
         return $this->date_to ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function getInitials(): ?string {
         return $this->initials ?? null;
     }
 
+    /** @deprecated Im Schema der OpenAPI-Spec nicht enthalten. */
     public function isCommitted(): ?bool {
         return $this->is_committed ?? null;
     }

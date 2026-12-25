@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 namespace Datev\Entities\Common\Errors;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Datev\Contracts\Abstracts\NamedEntity;
 use Datev\Entities\Common\AdditionalMessages\AdditionalMessages;
 use Datev\Entities\Common\RequestID;
 use Psr\Log\LoggerInterface;
@@ -33,7 +33,7 @@ class Error extends NamedEntity implements IdentifiableNamedEntityInterface {
     }
 
     public function getID(): ?RequestID {
-        return $this->request_id;
+        return $this->request_id ?? null;
     }
 
     public function getAdditionalMessages(): ?AdditionalMessages {
